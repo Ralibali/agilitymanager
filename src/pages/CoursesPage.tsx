@@ -7,6 +7,7 @@ import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { CourseMap } from "@/components/CourseMap";
 import { Seo } from "@/components/Seo";
+import { PAGE_SEO, seoProps } from "@/lib/pageSeo";
 import { courseFromBankEntry, type Sport } from "@/lib/course";
 import { COURSE_BANK } from "@/features/course-planner-v2/courseBank";
 import { getClassTemplate } from "@/features/course-planner-v2/config";
@@ -41,14 +42,12 @@ export default function CoursesPage() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <Seo
-        title="Banbibliotek — färdiga banor för agility och hoopers | AgilityManager"
-        description={IS_NATIVE_APP ? "Nivåmärkta banor för agility och hoopers, inspirerade av svenska klassnivåer. Banbiblioteket ingår i appen. Öppna i banplaneraren, justera och exportera utan konto." : "Nivåmärkta banor för agility och hoopers, inspirerade av svenska klassnivåer. Öppna direkt i banplaneraren, justera och exportera — gratis utan konto."}
-        canonicalPath="/banor"
+        {...seoProps(PAGE_SEO.courses)}
       />
       <SiteNav />
-      <PageHero kicker="Banbibliotek" title="Officiellt inspirerade banor — granskade mot regelverket.">
-        Tävlingsinspirerade banor och nollklasskurser byggda efter SAgiK/SKK och
-        Svenska Hooperssällskapets regler. Öppna direkt i planeraren, justera och
+      <PageHero kicker="Banbibliotek" title="Färdiga banor som klarar regelkontrollen.">
+        Banor för svenska klass 1–3, Nollklass och hoopers — egna original som klarar
+        planerarens kontroll mot SAgiK och SHoK. Öppna direkt i planeraren, justera och
         exportera. {IS_NATIVE_APP ? "Banbiblioteket ingår i appen och kan användas utan konto." : "Allt är gratis — även utan konto."}
       </PageHero>
 
@@ -60,7 +59,7 @@ export default function CoursesPage() {
                 key={f}
                 onClick={() => setSport(f)}
                 className={`rounded-full border-2 px-5 py-2.5 text-sm font-bold capitalize transition-all ${
-                  sport === f ? "border-ink bg-ink text-paper shadow-hard-sm" : "border-ink/15 bg-paper text-ink/60 hover:border-ink"
+                  sport === f ? "border-ink bg-ink text-paper shadow-hard-sm" : "border-ink/15 bg-paper text-ink/75 hover:border-ink"
                 }`}
               >
                 {f === "alla" ? "Alla sporter" : f}
@@ -72,7 +71,7 @@ export default function CoursesPage() {
                 key={f}
                 onClick={() => setKlass(f)}
                 className={`rounded-full border-2 px-4 py-2 text-xs font-bold transition-all ${
-                  klass === f ? "border-ink bg-forest text-paper shadow-hard-sm" : "border-ink/15 bg-paper text-ink/60 hover:border-ink"
+                  klass === f ? "border-ink bg-forest text-paper shadow-hard-sm" : "border-ink/15 bg-paper text-ink/75 hover:border-ink"
                 }`}
               >
                 {f === "alla" ? "Alla klasser" : f === "noll" ? "Nollklass" : `Klass ${f}`}
@@ -101,10 +100,10 @@ export default function CoursesPage() {
                   <div className="flex flex-1 items-center justify-between gap-4 p-6">
                     <div>
                       <h3 className="text-2xl font-extrabold tracking-tight">{c.name}</h3>
-                      <p className="mt-1 text-sm font-semibold text-ink/50">
+                      <p className="mt-1 text-sm font-semibold text-ink/75">
                         {getClassTemplate(entry.classTemplate)?.label} · {c.field[0]}×{c.field[1]} m
                       </p>
-                      <p className="mt-1 line-clamp-2 text-sm text-ink/60">{entry.description}</p>
+                      <p className="mt-1 line-clamp-2 text-sm text-ink/75">{entry.description}</p>
                     </div>
                     <Link
                       to={`/banplanerare?template=${entry.key}`}
@@ -121,7 +120,7 @@ export default function CoursesPage() {
         </div>
 
         {entries.length === 0 && (
-          <p className="mt-12 text-center text-lg font-semibold text-ink/50">
+          <p className="mt-12 text-center text-lg font-semibold text-ink/75">
             Inga banor matchar filtren — prova en annan kombination.
           </p>
         )}

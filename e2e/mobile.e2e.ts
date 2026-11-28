@@ -206,18 +206,23 @@ test("mobile JSON export preserves the imported local course", async ({ page }) 
   expect(download.suggestedFilename()).toMatch(/\.json$/);
 });
 
-test("3D uses a packaged font offline and returns to the same planner", async ({ page }, testInfo) => {
+test("3D renders offline with packaged fonts and returns to the same planner", async ({ page }, testInfo) => {
   const errors: string[] = [];
+  const external: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  // 3D-texten ritas på canvas med appens egna typsnitt — inget hämtas utifrån.
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.hostname !== "127.0.0.1" && url.hostname !== "localhost") external.push(url.href);
+  });
   await importCourse(page);
-  const fontResponse = page.waitForResponse(response => /\/Archivo[^/]*\.ttf$/.test(new URL(response.url()).pathname) && response.ok());
   await page.getByRole("button", { name: "Fler verktyg", exact: true }).click();
   await page.getByRole("menuitem", { name: /^3D-vy/ }).click();
   const scene = page.getByRole("dialog", { name: `3D-vy av ${course.name}`, exact: true });
   await expect(scene).toBeVisible();
   await expect(scene.locator("canvas")).toBeVisible();
-  await fontResponse;
   await page.screenshot({ path: testInfo.outputPath("offline-3d.png") });
+  expect(external).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(scene).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Banans namn" })).toHaveValue(course.name);

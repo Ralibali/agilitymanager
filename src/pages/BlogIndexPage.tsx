@@ -4,6 +4,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageHero } from "@/components/PageHero";
 import { Seo, SITE_URL } from "@/components/Seo";
+import { PAGE_SEO, seoProps } from "@/lib/pageSeo";
 import { Reveal } from "@/components/Reveal";
 import { PartnerAdCard } from "@/components/AffiliateBanner";
 import { ARTICLES } from "@/content/articles";
@@ -24,9 +25,7 @@ export default function BlogIndexPage() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <Seo
-        title="Blogg & kunskapsbank — agility, hoopers och banbyggande | AgilityManager"
-        description="Guider om agility, hoopers, regler och bandesign på svenska. Lär dig rita säkra träningsbanor, förstå regelverken och planera träningen smartare."
-        canonicalPath="/blogg"
+        {...seoProps(PAGE_SEO.blog)}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "Blog",
@@ -62,7 +61,7 @@ export default function BlogIndexPage() {
                   >
                     {a.category}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink/50">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink/75">
                     <Clock3 className="h-3.5 w-3.5" aria-hidden /> {a.readingMinutes} min
                   </span>
                 </div>
@@ -73,7 +72,7 @@ export default function BlogIndexPage() {
                 </h2>
                 <p className="mt-3 flex-1 leading-relaxed text-ink/65">{a.description}</p>
                 <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/50">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/75">
                     <CalendarDays className="h-4 w-4" aria-hidden /> {fmtDate(a.publishedAt)}
                   </span>
                   <Link

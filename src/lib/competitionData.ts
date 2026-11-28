@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getCountyForLocation } from "./swedishCityCounty";
 import { normalizeCounty } from "./swedishCounties";
 import { buildCompetitionSlug } from "./competitionSlug";
+import { localIsoDate } from "./format";
 
 export interface AgilityCompetition {
   id: string;
@@ -89,6 +90,20 @@ export function stripHtml(input: string | null | undefined): string {
     .trim();
 }
 
+/** Deduplicate repeated scraper labels without merging different judges. */
+export function normalizeJudges(values: (string | null | undefined)[]): string[] {
+  const names = values.flatMap(value => (value || '').split(/[,;\n]+/)).map(stripHtml).filter(Boolean).map(name => {
+    let previous = '';
+    while (previous !== name) {
+      previous = name;
+      // A repeated full name, e.g. "Malin Lindskog Malin Lindskog".
+      name = name.replace(/^(.+?\s+.+?)\s+\1$/i, '$1');
+    }
+    return name;
+  });
+  return names.filter((name, index) => names.findIndex(other => other.toLocaleLowerCase('sv') === name.toLocaleLowerCase('sv')) === index);
+}
+
 export function agilityToUnified(c: AgilityCompetition): UnifiedCompetition {
   const name = stripHtml(c.competition_name) || "Agilitytävling";
   const club = stripHtml(c.club_name);
@@ -105,7 +120,7 @@ export function agilityToUnified(c: AgilityCompetition): UnifiedCompetition {
     dateEnd: c.date_end,
     registrationCloses: c.last_registration_date,
     classes: [...(c.classes_agility ?? []), ...(c.classes_hopp ?? []), ...(c.classes_other ?? [])],
-    judges: (c.judges ?? []).map(stripHtml).filter(Boolean),
+    judges: normalizeJudges(c.judges ?? []),
     status: c.status,
     sourceUrl: c.source_url,
     path: `/tavlingar/${encodeURIComponent(c.id)}/${buildCompetitionSlug({
@@ -133,7 +148,7 @@ export function hoopersToUnified(c: HoopersCompetition): UnifiedCompetition {
     dateEnd: c.date,
     registrationCloses: c.registration_closes,
     classes: c.classes ?? [],
-    judges: c.judge ? [stripHtml(c.judge)] : [],
+    judges: normalizeJudges([c.judge]),
     status: c.registration_status,
     sourceUrl: c.source_url,
     path: `/tavlingar/hoopers/${encodeURIComponent(c.competition_id)}/${buildCompetitionSlug({
@@ -147,7 +162,7 @@ export function hoopersToUnified(c: HoopersCompetition): UnifiedCompetition {
 
 /** Hämtar kommande tävlingar för båda sporterna. */
 export async function fetchUpcomingCompetitions(): Promise<UnifiedCompetition[]> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localIsoDate();
   const [agility, hoopers] = await Promise.all([
     supabase
       .from("competitions")
@@ -213,7 +228,8 @@ export function dateRange(start: string | null, end: string | null): string {
 export function daysUntil(iso: string | null, now: Date = new Date()): number | null {
   if (!iso) return null;
   const target = new Date(`${iso.slice(0, 10)}T00:00:00`);
-  const today = new Date(now.toISOString().slice(0, 10) + "T00:00:00");
+  // Lokal midnatt i dag — inte UTC-datumet, som släpar efter strax efter midnatt.
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((target.getTime() - today.getTime()) / 86_400_000);
 }
 
@@ -273,7 +289,7 @@ export function buildIcs(comp: {
   url: string;
   description?: string;
 }): string {
-  const start = comp.dateStart ?? new Date().toISOString().slice(0, 10);
+  const start = comp.dateStart ?? localIsoDate();
   const end = comp.dateEnd ?? start;
   return [
     "BEGIN:VCALENDAR",

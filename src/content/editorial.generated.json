@@ -2,6 +2,90 @@
   {
     "schema_version": 1,
     "site": "agilitymanager",
+    "content_id": "editorial-20261010-arbetsfordelning-gemensamt-banbygge",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-10T08:50:49.988416+00:00",
+    "sources_checked_at": "2026-10-14T13:27:13.208658+00:00",
+    "search_intent": "Organisera människornas arbetsfördelning under ett gemensamt banbygge, skilt från materialinventering, banritning och överlämning av planeringsansvar.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "arbetsfordelning-gemensamt-banbygge",
+    "title": "Fördela arbetet när träningsgruppen bygger banan tillsammans",
+    "description": "Gör en enkel arbetsfördelning inför gruppens banbygge. Samla roller, frågor och avstämning så att alla arbetar från samma beslutade ritning.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "avsluta-traningsperiod-banarkiv",
+      "materiallista-gemensamt-banbygge"
+    ],
+    "cta": {
+      "heading": "Samordna gruppens banbygge",
+      "text": "Öppna banplaneraren för att utgå från samma ritning inför gruppens banbygge.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "När flera personer hjälps åt att bygga en träningsbana kan arbetet bli otydligt även om ritningen är färdig. Någon börjar bära material, någon flyttar en del som redan placerats och en tredje arbetar efter en annan utskrift. En kort arbetsfördelning gör det lättare att veta vem som gör vad och när gruppen behöver stämma av.\n\nUtgå från anläggningens instruktioner och den ansvariga tränarens beslut. Den här guiden fördelar praktiska uppgifter mellan människor. Den bestämmer inte hinderplacering, lyftmetod eller vilka övningar som är lämpliga för hundarna; sådana frågor behöver ansvariga hantera separat."
+      },
+      {
+        "type": "h2",
+        "text": "Utse en person som håller ihop ritningen"
+      },
+      {
+        "type": "p",
+        "text": "Bestäm vem som visar vilken version gruppen ska arbeta från och tar emot frågor om den. Rollen behöver inte innebära att personen gör allt arbete. Den ger gruppen en gemensam punkt för besked när två kopior skiljer sig eller när någon upptäcker något som behöver förklaras."
+      },
+      {
+        "type": "p",
+        "text": "Skriv filnamn och versionsdatum i arbetsunderlaget. Be deltagarna lägga undan kopior som inte längre gäller för dagens bygge. Om ritningen behöver ändras under arbetet ska ansvarig först bestämma hur alla får samma besked. Låt inte en muntlig ändring stanna hos de två personer som råkade stå närmast."
+      },
+      {
+        "type": "h2",
+        "text": "Dela upp uppgifterna i tydliga delmoment"
+      },
+      {
+        "type": "p",
+        "text": "Beskriv vad varje person eller par ska ordna och var uppgiften börjar och slutar. Skilj exempelvis hämtning av material från placering enligt ritningen och från efterföljande avstämning. Fördela bara uppgifter som deltagarna kan utföra enligt anläggningens instruktioner och sina förutsättningar."
+      },
+      {
+        "type": "p",
+        "text": "Använd gruppens [materiallista för gemensamt banbygge](/blogg/materiallista-gemensamt-banbygge) som underlag. Lägg till en ansvarig och en enkel status för varje delmoment: inte påbörjat, pågår eller klart för kontroll. Det visar arbetsläget utan att ordet klart används som ett påstående om att hela banan är färdig att använda."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm hur frågor stoppar och återstartar en uppgift"
+      },
+      {
+        "type": "p",
+        "text": "Ge deltagarna en tydlig väg för frågor. Om material saknas, en markering är oklar eller en uppgift inte går att genomföra som planerat, ska det framgå vem som tar emot frågan. Markera den berörda uppgiften som väntande och beskriv vad gruppen behöver få besked om."
+      },
+      {
+        "type": "p",
+        "text": "Skilj frågan från ett förslag på lösning. Anteckna exempelvis att ett angivet föremål saknas innan någon föreslår ett alternativ. Den ansvariga behöver kunna fatta beslut utifrån det verkliga hindret. Ett spontant byte får inte försvinna i arbetslistan som om det var det ursprungliga uppdraget."
+      },
+      {
+        "type": "h2",
+        "text": "Samla gruppen för en gemensam avstämning"
+      },
+      {
+        "type": "p",
+        "text": "När delmomenten är klara för kontroll går ansvarig igenom dem mot den beslutade ritningen och sina anvisningar. Fråga om någon del har ändrats eller lämnats ofärdig. Att alla har slutat arbeta är inte samma sak som att alla frågor är besvarade eller att tränaren har lämnat klartecken."
+      },
+      {
+        "type": "p",
+        "text": "Spara kort vad som underlättade arbetet och vilken uppgift som var otydlig inför nästa gång. Använd [AgilityManagers banplanerare](/banplanerare) när ritningarna förbereds. AI-assisterad originalguide för en manuell arbetsfördelning. Den beskriver ingen inbyggd uppgiftstilldelning eller automatisk säkerhetskontroll i banplaneraren."
+      }
+    ],
+    "publishedAt": "2026-10-14T13:27:13.208658+00:00",
+    "updatedAt": "2026-10-14T13:27:13.208658+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
     "content_id": "editorial-20260923-aterkoppling-banritning-gemensam-lista",
     "author": "ChatGPT",
     "status": "ready",
@@ -119,6 +203,102 @@
     ],
     "publishedAt": "2026-09-25T08:27:21.467864+00:00",
     "updatedAt": "2026-09-25T08:27:21.467864+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261008-avsluta-traningsperiod-banarkiv",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-08T07:55:27.143533+00:00",
+    "sources_checked_at": "2026-10-10T08:12:05.798291+00:00",
+    "search_intent": "Avsluta och avgränsa ett historiskt underlag för en träningsperiod, skilt från löpande filindex, återkoppling och byte av samordnare.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "avsluta-traningsperiod-banarkiv",
+    "title": "Avsluta träningsperioden med ett begripligt banarkiv",
+    "description": "Gör gruppens avslutade träningsperiod lätt att hitta tillbaka till. Spara beslutade versioner, användning och öppna frågor utan att blanda ihop dem.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "provoppna-banfil-infor-banbygge",
+      "banfiler-innehallslista-traningsgrupp"
+    ],
+    "cta": {
+      "heading": "Förbered nästa periods banritningar",
+      "text": "Öppna banplaneraren när gruppen går vidare med nya ritningar.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "När en träningsperiod är avslutad behöver gruppen inte behålla alla arbetsfiler som om de fortfarande vore aktuella. Samtidigt kan ritningar och praktiska anteckningar vara värdefulla nästa gång ni planerar en liknande period. En kort avslutning hjälper er att skilja historik från pågående arbete.\n\nUtgå från gruppens egna underlag och tillåtna lagringsplats. Guiden beskriver ordning i dokumentationen. Den bedömer inte hundars träning, banornas säkerhet eller vilka övningar som ska återanvändas. Det är frågor för ansvarig instruktör och verksamhetens egna rutiner."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm vilken period arkivet omfattar"
+      },
+      {
+        "type": "p",
+        "text": "Skriv periodens namn och de datum den avser. Ange om sammanställningen gäller hela gruppens planering eller bara vissa träningstillfällen. En rubrik som ”hösten” blir svår att tolka om mappar från flera år ligger tillsammans eller om två grupper använde samma anläggning."
+      },
+      {
+        "type": "p",
+        "text": "Bestäm också vilket datum ni avslutar sammanställningen. Senare kompletteringar kan fortfarande göras, men ska gå att känna igen som tillägg. Den som öppnar arkivet ska kunna förstå vilket underlag som fanns vid periodens slut och vad som dokumenterades först efteråt."
+      },
+      {
+        "type": "h2",
+        "text": "Peka ut de versioner som hör till genomförda tillfällen"
+      },
+      {
+        "type": "p",
+        "text": "Utgå från de besked gruppen faktiskt sparade om vilken version som skulle användas. Om ni vet att ritningen ändrades inför ett visst tillfälle, ange den kopplingen. En fil som råkar heta slutlig är inte ensam ett bevis på att just den versionen användes."
+      },
+      {
+        "type": "p",
+        "text": "Skilj sådant som var planerat från sådant som går att bekräfta. Om användningen är okänd kan filen sparas som planeringsunderlag med den noteringen. Undvik att döpa om ett osäkert utkast till genomförd bana bara för att få en obruten följd i arkivet."
+      },
+      {
+        "type": "h2",
+        "text": "Lägg en kort läsanvisning överst"
+      },
+      {
+        "type": "p",
+        "text": "Skriv var beslutade ritningar finns, hur tillfällena identifieras och vilka benämningar gruppen har använt. Hänvisa till er [innehållslista över banfiler](/blogg/banfiler-innehallslista-traningsgrupp) om en sådan redan finns. Läsanvisningen behöver förklara sammanhanget, inte upprepa varje filnamn i ännu ett långt dokument."
+      },
+      {
+        "type": "p",
+        "text": "Beskriv också vad som inte ingår. Kanske saknas underlag från ett inställt tillfälle eller från en planering som aldrig lämnades över. En tydlig lucka hjälper nästa läsare att förstå materialets gränser utan att behöva gissa varför något inte går att hitta."
+      },
+      {
+        "type": "h2",
+        "text": "Samla öppna frågor utan att göra dem till beslut"
+      },
+      {
+        "type": "p",
+        "text": "Flytta inte olösta frågor direkt till nästa periods beslutade plan. Spara dem som frågor med en kort bakgrund och vem som kan hjälpa till att reda ut dem. En kommentar om att något bör provas är ett förslag, även om den har följt med mellan flera dokument."
+      },
+      {
+        "type": "p",
+        "text": "Ta bara med personuppgifter och individuella anteckningar som hör till sammanställningens syfte och får delas med mottagarna. Gruppens praktiska banarkiv behöver inte bli en kopia av privata samtal. Följ verksamhetens befintliga ansvar för åtkomst och bevarande."
+      },
+      {
+        "type": "h2",
+        "text": "Prova att hitta ett äldre tillfälle"
+      },
+      {
+        "type": "p",
+        "text": "Välj ett datum och försök hitta tillhörande ritning, status och eventuell förklaring utan hjälp från den som skapade arkivet. Kontrollera också att länkarna fungerar för de personer som ska använda materialet. Justera läsanvisningen om någon måste kunna ett internt smeknamn för att komma rätt."
+      },
+      {
+        "type": "p",
+        "text": "Använd [AgilityManagers banplanerare](/banplanerare) när nästa periods ritningar ska tas fram, och håll historiken begriplig i gruppens valda dokumentation. AI-assisterad originalguide med en manuell arbetsmall. Den utlovar ingen automatisk arkivering eller återställning av tidigare banversioner."
+      }
+    ],
+    "publishedAt": "2026-10-10T08:12:05.798291+00:00",
+    "updatedAt": "2026-10-10T08:12:05.798291+00:00"
   },
   {
     "schema_version": 1,
@@ -337,6 +517,105 @@
     ],
     "publishedAt": "2026-09-29T16:19:53.774256+00:00",
     "updatedAt": "2026-09-29T16:19:53.774256+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261118-installt-agilitypass-gemensamt-besked",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-11-18T10:15:22.218848+00:00",
+    "sources_checked_at": "2026-11-21T13:26:51.732111+00:00",
+    "search_intent": "Samordna beslut och deltagarbesked vid inställt eller flyttat träningspass, skilt från tidplan för genomförd träning.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "installt-agilitypass-gemensamt-besked",
+    "title": "När agilitypasset ställs in: samla ett gemensamt besked",
+    "description": "En praktisk mall för träningsgruppen när ett agilitypass flyttas eller ställs in. Håll beslut, deltagarbesked och banunderlag samlade.",
+    "category": "Träning",
+    "readingMinutes": 3,
+    "related": [
+      "tidplan-agilitytraning-banbyte"
+    ],
+    "cta": {
+      "heading": "Förbered nästa träningspass",
+      "text": "Anpassa ritningen när det nya passets förutsättningar är bekräftade.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "När ett träningspass inte kan genomföras behöver gruppen veta vilket besked som gäller. Ett meddelande i en lång diskussion kan vara lätt att missa. Förbered därför vem som fattar beslutet och hur deltagarna får veta vad de ska göra. Texten är skriven med AI-stöd av ChatGPT."
+      },
+      {
+        "type": "h2",
+        "text": "Skriv vad beslutet gäller"
+      },
+      {
+        "type": "p",
+        "text": "Ange datum, tid och plats för passet som ändras. Skriv tydligt om det är inställt, flyttat eller om gruppen fortfarande väntar på beslut. Håll orsaken kort och lämna bort andra deltagares privata förhållanden."
+      },
+      {
+        "type": "p",
+        "text": "Om platsens ansvariga har lämnat ett besked, återge det korrekt. Mallen avgör inte om underlag, väder eller en hunds förutsättningar är lämpliga för träning. Den frågan behöver hanteras av den som ansvarar för passet."
+      },
+      {
+        "type": "h2",
+        "text": "Använd en tydlig väg till det senaste beskedet"
+      },
+      {
+        "type": "p",
+        "text": "Bestäm vilken av gruppens befintliga kontaktvägar som ska bära det gällande beskedet. Hänvisa dit om diskussionen fortsätter på andra ställen. Ange när meddelandet uppdaterades så att en gammal skärmbild inte ser ut som ett nytt beslut."
+      },
+      {
+        "type": "p",
+        "text": "Tänk på dem som redan kan vara på väg. Be deltagarna bekräfta att de har sett ändringen enligt gruppens vanliga rutin och följ upp dem som saknas. Den här arbetsmallen förutsätter ingen viss meddelandefunktion i AgilityManager."
+      },
+      {
+        "type": "h2",
+        "text": "Skilj avbokningen från en ny träningstid"
+      },
+      {
+        "type": "p",
+        "text": "Skriv vem som kontrollerar bokningen med anläggningen och vilka villkor som gäller för just ert pass. Ett meddelande till träningsgruppen ändrar inte i sig en bokning hos platsens ansvariga."
+      },
+      {
+        "type": "p",
+        "text": "Om ni diskuterar en ersättningstid, märk den som förslag tills plats och ansvar är bekräftade. Kopiera inte hela den gamla inbjudan med nya datum innan de praktiska förutsättningarna är klara. Kontrollera också att utrustning och planerat upplägg fortfarande passar den nya situationen."
+      },
+      {
+        "type": "h2",
+        "text": "Behåll banunderlaget men märk vad som ändrats"
+      },
+      {
+        "type": "p",
+        "text": "Spara ritningen så att den kan användas vid ett senare tillfälle. Lägg en kort anteckning till gruppens planering om varför den inte användes och vad som måste kontrolleras före nästa pass. Undvik att skriva över en äldre ritning när ni egentligen gör en ny version."
+      },
+      {
+        "type": "p",
+        "text": "När ett nytt pass är bestämt kan ni öppna banplaneraren och anpassa underlaget. Skicka sedan en ny sammanhängande inbjudan med rätt version. Låt inte deltagarna behöva kombinera delar från flera gamla meddelanden."
+      },
+      {
+        "type": "h2",
+        "text": "En beskedsmall att fylla i"
+      },
+      {
+        "type": "p",
+        "text": "Skriv meddelandet i fem korta rader: vilket pass det gäller, vilket beslut som är fattat, vad deltagaren behöver göra, var nästa besked finns och vem som följer upp. Lägg datum och klockslag för uppdateringen sist. Läs sedan meddelandet som om du bara såg det fristående i telefonen. Går det att förstå utan att läsa den tidigare diskussionen?"
+      },
+      {
+        "type": "p",
+        "text": "Gör en separat avstämning för det praktiska arbetet. Vem kontaktar anläggningen, vem informerar den som skulle ta med utrustning och vem kontrollerar att alla har fått besked? En uppgift är färdig när ansvarig har återkopplat, inte enbart när frågan har skickats vidare. Spara bara de anteckningar gruppen behöver för uppföljningen."
+      },
+      {
+        "type": "p",
+        "text": "När ersättningspasset är bekräftat hjälper guiden om tidplan och banbyte er att planera tiden. Den finns bland de relaterade artiklarna. Banplaneraren är kontrollerad som ritverktyg på agilitymanager.se/banplanerare; använd gruppens befintliga kontaktväg för deltagarbesked."
+      }
+    ],
+    "publishedAt": "2026-11-21",
+    "updatedAt": "2026-11-21"
   },
   {
     "schema_version": 1,
@@ -575,6 +854,186 @@
   {
     "schema_version": 1,
     "site": "agilitymanager",
+    "content_id": "editorial-20261014-olika-traningsmal-samma-banpass",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-14T14:11:00.287414+00:00",
+    "sources_checked_at": "2026-10-22T18:57:55.958097+00:00",
+    "search_intent": "Avgränsa olika deltagares träningsfrågor till ett gemensamt agilitypass, med tydliga val före banritningen och utan individuella tränings- eller hälsolöften.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "olika-traningsmal-samma-banpass",
+    "title": "Planera ett gemensamt banpass med olika träningsmål",
+    "description": "Samla gruppens träningsfrågor innan banan ritas. Välj ett gemensamt upplägg utan att alla behöver öva samma sak eller jämföra resultat.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "arbetsfordelning-gemensamt-banbygge",
+      "fran-banide-till-traningspass"
+    ],
+    "cta": {
+      "heading": "Planera gruppens nästa pass",
+      "text": "Öppna banplaneraren när ni har valt vad det gemensamma passet ska handla om.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "En träningsgrupp kan vilja använda samma bana men ha olika saker att arbeta med. En deltagare vill pröva en planerad väg, en annan vill få återkoppling på sin förberedelse och en tredje vill titta på hur en viss passage presenteras. Om önskemålen kommer först när banan är byggd blir det svårt att välja ett gemensamt upplägg.\n\nBörja därför med frågorna som passet ska hjälpa er att undersöka. Den här mallen handlar om gruppens planering. Den ersätter inte instruktörens bedömning av lämpliga övningar, hundens förutsättningar, hinderhöjder eller säkerheten på plats."
+      },
+      {
+        "type": "h2",
+        "text": "Be varje deltagare formulera en fråga"
+      },
+      {
+        "type": "p",
+        "text": "Skriv en kort mening per deltagare om vad personen vill kunna ta ställning till efter passet. Det kan vara en fråga om hur en tänkt sekvens ser ut på ritningen eller vad personen vill få återkoppling på. En fråga är lättare att diskutera än ett allmänt önskemål om att träna allt."
+      },
+      {
+        "type": "p",
+        "text": "Undvik att koppla målet till ett visst resultat innan ni har valt övning och pratat med ansvarig instruktör. Skriv också om någon främst vill observera. Gruppen behöver inte lägga samma tid på varje moment eller göra samma sak för att planeringen ska vara gemensam och begriplig."
+      },
+      {
+        "type": "h2",
+        "text": "Välj det som ryms i samma upplägg"
+      },
+      {
+        "type": "p",
+        "text": "Läs frågorna tillsammans och markera vilka som går att arbeta med inom ett gemensamt upplägg. Lägg andra önskemål i en separat lista för senare planering. Den listan är inte ett misslyckande; den visar vilka val ni faktiskt har gjort för dagens tillfälle."
+      },
+      {
+        "type": "p",
+        "text": "Ett fiktivt exempel är att två önskemål använder samma del av ritningen medan ett tredje kräver ett helt annat hinderarrangemang. Då kan gruppen välja en huvuduppgift och spara den andra till ett separat pass. Låt instruktören bedöma vad som är lämpligt i praktiken innan ni börjar bygga eller träna."
+      },
+      {
+        "type": "h2",
+        "text": "Knyt frågorna till en gemensam ritning"
+      },
+      {
+        "type": "p",
+        "text": "Öppna [AgilityManagers banplanerare](/banplanerare) för att arbeta med en gemensam ritning. Spara en kort planeringsanteckning vid sidan av ritningen med passets huvudfråga, vilka delar som ska diskuteras och vem som samordnar återkopplingen. Beskriv anteckningen som gruppens manuella underlag, inte som en särskild produktfunktion."
+      },
+      {
+        "type": "p",
+        "text": "Kontrollera att alla utgår från samma version. Om en ändring behövs, prata först om vilken fråga den ska hjälpa er att besvara. Det gör det lättare att skilja en motiverad ändring från en ny idé som egentligen hör till nästa pass. Både den gamla och den nya versionen kan behövas när ni följer upp beslutet."
+      },
+      {
+        "type": "h2",
+        "text": "Avsluta med vad ni vill göra nästa gång"
+      },
+      {
+        "type": "p",
+        "text": "Efter passet kan varje deltagare skriva vad som blev tydligare, vilken fråga som återstår och vilket underlag som behövs nästa gång. Håll isär observation och tolkning. Att en viss sak inträffade under ett pass räcker inte för att fastställa varför den inträffade eller vad som alltid kommer att fungera."
+      },
+      {
+        "type": "p",
+        "text": "Samla bara de slutsatser som är användbara för nästa planering. Om ni också behöver fördela arbetet med själva uppställningen finns guiden om [arbetsfördelning vid gemensamt banbygge](/blogg/arbetsfordelning-gemensamt-banbygge). Träningsfrågorna bestämmer vad ni vill undersöka; arbetsfördelningen bestämmer hur gruppen förbereder det överenskomna upplägget."
+      }
+    ],
+    "publishedAt": "2026-10-22T18:57:55.958097+00:00",
+    "updatedAt": "2026-10-22T18:57:55.958097+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261001-overlamna-banplanering-ny-samordnare",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-01T08:46:15.434899+00:00",
+    "sources_checked_at": "2026-10-06T07:14:28.801344+00:00",
+    "search_intent": "Byte av samordnare för gruppens banplanering: ansvar, åtkomsthänvisningar och första genomgång; skilt från att dela en enskild bana eller kommentera ritningen.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "overlamna-banplanering-ny-samordnare",
+    "title": "Lämna över gruppens banplanering till en ny samordnare",
+    "description": "Lämna över banfiler, kontaktvägar och öppna frågor när träningsgruppen byter samordnare. En praktisk mall för att komma vidare med rätt underlag.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "banfiler-innehallslista-traningsgrupp",
+      "materiallista-gemensamt-banbygge"
+    ],
+    "cta": {
+      "heading": "Fortsätt gruppens banplanering",
+      "text": "Öppna banplaneraren och behåll gruppens praktiska överlämning i ert gemensamma underlag.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "När en ny person tar över gruppens banplanering räcker det sällan att skicka en mapp. Filerna kan vara begripliga för den som skapade dem men svåra att placera i sammanhang för efterträdaren. Gör därför en kort överlämning som visar vad som är aktuellt, vad som är historik och vilka frågor som väntar på besked.\n\nBörja med det närmast planerade tillfället. Guiden handlar om gruppens dokument och arbetsfördelning. Den ersätter inte en instruktörs bedömning av träningen eller anläggningens besked om användning av utrustningen."
+      },
+      {
+        "type": "h2",
+        "text": "Avgränsa ansvaret tillsammans"
+      },
+      {
+        "type": "p",
+        "text": "Skriv vilka uppgifter den nya samordnaren faktiskt ska ta över. Det kan vara att hålla ordning på underlagen, samla gruppens frågor och se till att rätt version finns tillgänglig. Bestäm också vilka beslut som fortfarande ligger hos instruktören, klubben eller anläggningens ansvariga."
+      },
+      {
+        "type": "p",
+        "text": "Markera när ansvaret byts. Om den tidigare samordnaren fortsätter hjälpa till behöver båda veta vem som lämnar nästa samlade besked till gruppen. Två parallella kontaktvägar kan annars skapa olika versioner av samma planering."
+      },
+      {
+        "type": "h2",
+        "text": "Peka ut det aktuella underlaget"
+      },
+      {
+        "type": "p",
+        "text": "Använd gruppens [innehållslista över banfiler](/blogg/banfiler-innehallslista-traningsgrupp) för att hitta det senaste arbetsunderlaget. Skriv vilket tillfälle filen hör till och varför den är aktuell. Spara hänvisningar till äldre versioner där de behövs för sammanhanget."
+      },
+      {
+        "type": "p",
+        "text": "Skilj mellan en ritning som gruppen diskuterar och ett underlag som ansvarig person har bestämt ska användas. En fil som råkar ligga överst i en mapp är inte automatiskt det aktuella valet. Om statusen är oklar behöver den frågan få ett namn och en ansvarig."
+      },
+      {
+        "type": "h2",
+        "text": "Samla åtkomstfrågor utan att dela lösenord"
+      },
+      {
+        "type": "p",
+        "text": "Kontrollera att efterträdaren kan öppna de dokument och lagringsplatser som uppgiften kräver. Använd de vanliga inbjudnings- och behörighetsvägar som respektive verktyg erbjuder. Lägg inte lösenord eller privata inloggningsuppgifter i överlämningsdokumentet."
+      },
+      {
+        "type": "p",
+        "text": "Skriv vem som kan hjälpa till när en fil inte går att nå. Om någon ska få ny åtkomst behöver behörig ägare ordna det. Överlämningen ska beskriva behovet och kontaktvägen, inte fungera som ett gemensamt konto för hela gruppen."
+      },
+      {
+        "type": "h2",
+        "text": "Gör nästa tillfälle till ett konkret exempel"
+      },
+      {
+        "type": "p",
+        "text": "Gå igenom ett planerat tillfälle tillsammans: vilken fil behövs, vilken materiallista hör till och vilka besked saknas? Låt den nya samordnaren själv hitta underlagen medan den tidigare personen finns till hands för frågor."
+      },
+      {
+        "type": "p",
+        "text": "Anteckna bara sådant som behövs för att arbetet ska kunna fortsätta. Ett enkelt kort kan innehålla nästa datum, aktuell fil, kontaktpersoner, öppna frågor, ansvarig för varje fråga och var ett nytt besked ska skrivas in. Hänvisa till [materiallistan för gemensamt banbygge](/blogg/materiallista-gemensamt-banbygge) när det behövs mer detaljer om underlaget."
+      },
+      {
+        "type": "h2",
+        "text": "Bekräfta vad som återstår"
+      },
+      {
+        "type": "p",
+        "text": "Avsluta genomgången med en lista över sådant som ännu inte kunde lämnas över. Skriv ett nästa steg och en ansvarig för varje punkt. Blanda inte dessa luckor med uppgifter som efterträdaren redan har kunnat hitta och förstå."
+      },
+      {
+        "type": "p",
+        "text": "Gruppen kan [öppna banplaneraren](/banplanerare) för arbetet med själva ritningen och behålla överlämningen i sitt vanliga dokument. AI-assisterad originalguide med en arbetsmall. Den beskriver ingen automatisk överföring av ägarskap, behörigheter eller gruppfiler i AgilityManager."
+      }
+    ],
+    "publishedAt": "2026-10-06T07:14:28.801344+00:00",
+    "updatedAt": "2026-10-06T07:14:28.801344+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
     "content_id": "editorial-20260907-planera-tavlingssasong-agility",
     "author": "ChatGPT",
     "status": "ready",
@@ -712,6 +1171,491 @@
     },
     "publishedAt": "2026-09-15T17:30:27Z",
     "updatedAt": "2026-09-15T17:30:27Z"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261022-platsunderlag-infor-banritning",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-22T19:25:24.280565+00:00",
+    "sources_checked_at": "2026-10-24T07:24:24.850365+00:00",
+    "search_intent": "Dokumentera den tillgängliga träningsytans förutsättningar före banritningen, skilt från materiallista, träningsmål och praktisk arbetsfördelning.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "platsunderlag-infor-banritning",
+    "title": "Samla platsens förutsättningar innan du ritar agilitybanan",
+    "description": "Gör ett enkelt platsunderlag med bekräftade mått, begränsningar och öppna frågor innan gruppen börjar arbeta med sin banritning.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "arbetsfordelning-gemensamt-banbygge",
+      "olika-traningsmal-samma-banpass"
+    ],
+    "cta": {
+      "heading": "Börja med platsens förutsättningar",
+      "text": "Öppna banplaneraren när ni har samlat ert underlag.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "En banidé kan se tydlig ut på skärmen men ändå utgå från fel förutsättningar för platsen där gruppen ska träna. Innan ni börjar rita behöver ni veta vilken yta som faktiskt får användas och vilka frågor den platsansvariga behöver besvara. Ett litet platsunderlag hjälper er att hålla bekräftade uppgifter skilda från antaganden.\n\nDet här är en dokumentationsmall, inte en säkerhetsbedömning eller instruktion för hinderplacering. Ansvarig instruktör och anläggning behöver bedöma övningar, underlag, avstånd och säkerhet på plats. En ritning eller ett mått i ett dokument ersätter inte den kontrollen."
+      },
+      {
+        "type": "h2",
+        "text": "Identifiera vilken yta ni menar"
+      },
+      {
+        "type": "p",
+        "text": "Skriv platsens namn, vilken del av anläggningen det gäller och datumet för det planerade passet. Ett namn som stora planen kan vara otillräckligt om flera grupper använder olika delar av samma område. Be platsansvarig bekräfta att ni beskriver rätt yta."
+      },
+      {
+        "type": "p",
+        "text": "Ange vem uppgifterna kommer från och när de kontrollerades. Om ett gammalt dokument gäller hela hallen men gruppen bara får använda en del ska det framgå. Kopiera inte gamla mått till en ny ritning utan att först kontrollera vad måtten avser."
+      },
+      {
+        "type": "h2",
+        "text": "Skilj bekräftade mått från uppskattningar"
+      },
+      {
+        "type": "p",
+        "text": "Samla de mått som platsansvarig har bekräftat. Skriv enhet, vilken sträcka måttet beskriver och hur uppgiften togs fram. Markera en uppskattning uttryckligen som osäker. Om en uppgift saknas är en tydlig fråga mer användbar än en siffra som ser exakt ut."
+      },
+      {
+        "type": "p",
+        "text": "Undvik att utgå från ett fotografis perspektiv för att bestämma avstånd. Fotot kan däremot hjälpa er att förstå vilken del av platsen en anteckning gäller. Be om tillstånd innan ni delar bilder och välj material utan personer eller privata uppgifter när det räcker för uppgiften."
+      },
+      {
+        "type": "h2",
+        "text": "Samla begränsningar som behöver diskuteras"
+      },
+      {
+        "type": "p",
+        "text": "Notera sådant platsansvarig beskriver som relevant för planeringen, exempelvis avgränsade områden, entréer eller ytor som andra grupper använder. Ange vad som är ett bekräftat villkor och vad som fortfarande är en fråga. Beskriv inte en yta som godkänd bara för att den finns på en skiss."
+      },
+      {
+        "type": "p",
+        "text": "Skriv frågor om förvaring, uppställning och återställning separat från själva banidén. Då kan ansvarig person besvara dem utan att behöva tolka hela ritningen. Bestäm också vem i gruppen som samlar svaren, så att flera personer inte arbetar med olika besked."
+      },
+      {
+        "type": "h2",
+        "text": "Använd underlaget när ni börjar rita"
+      },
+      {
+        "type": "p",
+        "text": "Öppna [AgilityManagers banplanerare](/banplanerare) när ni har ett tillräckligt tydligt underlag för att diskutera banidén. Förvara platsuppgifterna vid sidan av ritningen och hänvisa till samma daterade version i gruppens planering. Det är en manuell arbetsrutin; guiden förutsätter ingen automatisk import eller kontroll av anläggningsdata."
+      },
+      {
+        "type": "p",
+        "text": "Gå igenom vilka frågor ritningen fortfarande lämnar öppna. En instruktion om hur platsen får användas ska inte försvinna när en ny banversion skapas. Om förutsättningarna ändras behöver ansvarig person bedöma vad som måste göras om före träningen."
+      },
+      {
+        "type": "h2",
+        "text": "Gör en sista avstämning inför passet"
+      },
+      {
+        "type": "p",
+        "text": "Be platsansvarig bekräfta uppgifter som kan ha ändrats sedan planeringen. Skriv datumet för avstämningen och vad som fortfarande återstår att kontrollera på plats. Låt en annan deltagare läsa underlaget och återberätta vilken yta och vilka villkor gruppen utgår från."
+      },
+      {
+        "type": "p",
+        "text": "När platsen och banidén är tillräckligt klara kan ni använda guiden om [arbetsfördelning vid gemensamt banbygge](/blogg/arbetsfordelning-gemensamt-banbygge). Ta bara med de uppgifter som hjälper gruppen genomföra det överenskomna passet. Spara sedan bekräftade förändringar inför nästa planering."
+      }
+    ],
+    "publishedAt": "2026-10-24T07:24:24.850365+00:00",
+    "updatedAt": "2026-10-24T07:24:24.850365+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261006-provoppna-banfil-infor-banbygge",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-06T07:48:50.887546+00:00",
+    "sources_checked_at": "2026-10-08T07:20:27.247238+00:00",
+    "search_intent": "Kontrollera läsbarhet och åtkomst till den redan valda banfilen på den enhet eller utskrift som ska användas vid bygget; skilt från ritningens utformning och materiallistan.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "provoppna-banfil-infor-banbygge",
+    "title": "Provöppna banfilen innan gruppen ska bygga",
+    "description": "Kontrollera att rätt banritning går att hitta, öppna och läsa där den ska användas. En praktisk kontroll inför gruppens gemensamma banbygge.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "banfiler-innehallslista-traningsgrupp",
+      "materiallista-gemensamt-banbygge"
+    ],
+    "cta": {
+      "heading": "Förbered gruppens byggunderlag",
+      "text": "Öppna banplaneraren och kontrollera det underlag ni väljer att använda.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "En banfil kan fungera på datorn där den skapades och ändå vara svår att använda när gruppen samlas. Fel version, en oläsbar utskrift eller en länk som kräver en annan inloggning upptäcks helst innan byggtillfället. Gör därför en liten provöppning av det underlag ni redan har valt.\n\nKontrollen gäller åtkomst och läsbarhet. Den ersätter inte instruktörens bedömning av banans utformning, träningens lämplighet eller anläggningens regler. Ett tydligt dokument är ett arbetsunderlag, inte ett besked om att banan är säker."
+      },
+      {
+        "type": "h2",
+        "text": "Utgå från den beslutade versionen"
+      },
+      {
+        "type": "p",
+        "text": "Be ansvarig peka ut vilken fil som ska användas och vilket tillfälle den hör till. Skriv ned filnamn, versionsdatum och var originalet finns. Välj inte automatiskt den fil som senast laddades ned; den kan vara en äldre kopia som öppnats på nytt."
+      },
+      {
+        "type": "p",
+        "text": "Ta hjälp av gruppens [innehållslista över banfiler](/blogg/banfiler-innehallslista-traningsgrupp). Om två dokument verkar aktuella behöver ansvarig avgöra vilket som gäller innan gruppen börjar kontrollera kopiorna. Låt den frågan stå öppen tills ett besked finns."
+      },
+      {
+        "type": "h2",
+        "text": "Prova på det sätt filen ska användas"
+      },
+      {
+        "type": "p",
+        "text": "Öppna underlaget på den enhet som ni tänker ha tillgänglig vid bygget. Om någon annan ska visa ritningen, låt den personen själv följa länken eller hitta filen. Då märker ni om åtkomsten råkar bygga på skaparens konto eller en plats som bara en person känner till."
+      },
+      {
+        "type": "p",
+        "text": "Om ni behöver en utskrift, prova en faktisk utskrift i det format ni tänker använda. Kontrollera att rubrik, kanter och förklaringar inte klipps bort. Förutsätt inte att en snygg förhandsvisning blir lika läsbar när papperets storlek eller orientering ändras."
+      },
+      {
+        "type": "h2",
+        "text": "Kontrollera läsbarheten utan att ändra banan"
+      },
+      {
+        "type": "p",
+        "text": "Går det att läsa de beteckningar och förklaringar som finns i originalet? Syns hela ritningen, och är skillnaden mellan olika markeringar begriplig? Kontrollera dokumentets presentation utan att själv flytta, tolka om eller komplettera hinderuppgifter. Saknas något behöver frågan gå tillbaka till ansvarig."
+      },
+      {
+        "type": "p",
+        "text": "Om ni använder både skärm och papper, jämför att de visar samma version. Skriv gärna versionsnamnet på den tillhörande arbetslistan. En beskuren detaljbild behöver en tydlig hänvisning till hela ritningen så att gruppen vet vilket sammanhang den hör till."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm vad som händer om filen inte går att nå"
+      },
+      {
+        "type": "p",
+        "text": "Skriv vem som kontaktas om länken slutar fungera eller enheten inte kan öppna filen. Om ert verktyg tillåter att ni sparar en lokal kopia kan ansvarig bedöma om det är lämpligt. Guiden utlovar ingen offlinefunktion eller viss exportmöjlighet i ett särskilt verktyg."
+      },
+      {
+        "type": "p",
+        "text": "Lägg inte lösenord i gruppens byggunderlag. Behöver en person åtkomst ska den ordnas av behörig ägare genom verktygets vanliga väg. En misslyckad provöppning är en konkret fråga att lösa, inte ett skäl att dela privata konton."
+      },
+      {
+        "type": "h2",
+        "text": "Spara ett kort kontrollbesked"
+      },
+      {
+        "type": "p",
+        "text": "Notera vilken version som provades, på vilket sätt den öppnades, datumet och eventuella kvarstående frågor. Upprepa kontrollen om den valda versionen byts eller om ni ändrar hur underlaget ska visas."
+      },
+      {
+        "type": "p",
+        "text": "Öppna [AgilityManagers banplanerare](/banplanerare) för arbetet med ritningen och behåll åtkomstkontrollen i gruppens vanliga underlag. AI-assisterad originalguide med en praktisk arbetsrutin; den beskriver ingen automatisk filkontroll eller bedömning av banans säkerhet."
+      }
+    ],
+    "publishedAt": "2026-10-08",
+    "updatedAt": "2026-10-08"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261024-provskriv-banritning-lasbar-utskrift",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-24T07:57:02.890182+00:00",
+    "sources_checked_at": "2026-10-29T21:26:31.385637+00:00",
+    "search_intent": "Kontrollera läsbarhet och identifiering på en fysisk provutskrift av banritningen, skilt från filöppning, banritningens innehåll och säkerhetsbedömning.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "provskriv-banritning-lasbar-utskrift",
+    "title": "Provskriv banritningen innan träningsgruppen behöver den",
+    "description": "Kontrollera att en utskriven banritning går att läsa och identifiera på papper. En enkel genomgång av beskärning, text och rätt version.",
+    "category": "Verktyg",
+    "readingMinutes": 4,
+    "related": [
+      "platsunderlag-infor-banritning",
+      "arbetsfordelning-gemensamt-banbygge"
+    ],
+    "cta": {
+      "heading": "Arbeta vidare med banritningen",
+      "text": "Öppna banplaneraren och kontrollera vilken version gruppen ska använda.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "En banritning som ser tydlig ut på en stor skärm kan bli svårläst när den skrivs ut. Gör därför en provutskrift med samma papper och skrivare som gruppen tänker använda. Syftet är att kontrollera läsbarhet och version, inte att godkänna banans säkerhet eller tävlingsmässighet."
+      },
+      {
+        "type": "p",
+        "text": "Den här arbetsmallen är skriven med AI-stöd av ChatGPT. Den beskriver en manuell kontroll och lovar inte att banplaneraren eller skrivaren automatiskt upptäcker fel."
+      },
+      {
+        "type": "h2",
+        "text": "Välj vilken ritning ni faktiskt ska använda"
+      },
+      {
+        "type": "p",
+        "text": "Börja med att skilja originalet från kopior som ligger i mejl, nedladdningar eller en gruppchatt. Anteckna filnamn, datum och vem som bekräftar att ritningen är den avsedda. Om två filer verkar lika, kontrollera den del som senast ändrades innan någon skriver ut flera exemplar."
+      },
+      {
+        "type": "p",
+        "text": "Bestäm också vilken information som behöver följa med på papperet. Ett versionsnamn eller en kort notering på baksidan kan hjälpa gruppen hålla ihop exemplaren. Använd inte en ny utskrift som bevis för att innehållet är en ny version; samma gamla fil kan ha skrivits ut igen."
+      },
+      {
+        "type": "h2",
+        "text": "Titta på hela arket först"
+      },
+      {
+        "type": "p",
+        "text": "Lägg utskriften framför dig utan att samtidigt ha skärmen som facit. Syns hela den avsedda ritningen? Kontrollera kanter, hörn, numrering och text som ligger nära sidans ytterkant. En beskuren detalj kan vara lätt att missa om resten av banan ser välbekant ut."
+      },
+      {
+        "type": "p",
+        "text": "Om något saknas, gå tillbaka till utskriftens förhandsvisning och kontrollera papper, orientering och skalning. Ändra en inställning i taget så att du vet vad som gjorde skillnad. Anteckna inställningen som fungerade med just den skrivaren; anta inte att samma val fungerar överallt."
+      },
+      {
+        "type": "h2",
+        "text": "Prova det som är svårast att läsa"
+      },
+      {
+        "type": "p",
+        "text": "Välj några detaljer som ligger tätt, har liten text eller skiljs åt med färg. Be en annan person beskriva vad hen ser på papperet. Om svaret kräver att du pekar på skärmen finns ett läsbarhetsproblem att lösa före gruppens genomgång."
+      },
+      {
+        "type": "p",
+        "text": "Ska vissa exemplar skrivas ut i svartvitt behöver även en sådan kopia provas. Information som bara skiljs åt genom färg kan bli svårare att tolka. Dokumentera vad som är oklart och välj en tydligare presentation eller kompletterande förklaring där det behövs."
+      },
+      {
+        "type": "h2",
+        "text": "Skilj papperskontroll från kontroll av banan"
+      },
+      {
+        "type": "p",
+        "text": "Att linjer och nummer går att läsa säger inget i sig om hinderplacering, avstånd eller lämplighet för hundarna som ska träna. Den bedömningen behöver göras separat av ansvarig person med de förutsättningar som gäller för passet."
+      },
+      {
+        "type": "p",
+        "text": "Mät inte ett avstånd på utskriften och behandla det som ett verkligt avstånd utan att skala och utskriftsinställningar är fastställda. Papperet är ett kommunikationsunderlag. Det ersätter inte kontroll på plats eller tillämpliga regler för den aktivitet ni planerar."
+      },
+      {
+        "type": "h2",
+        "text": "Spara det som gruppen har kommit överens om"
+      },
+      {
+        "type": "p",
+        "text": "När provutskriften fungerar, skriv upp vilken fil och vilka inställningar som användes. Låt personen som delar ut kopiorna kontrollera att samma version används. Håll äldre provtryck åtskilda från exemplaren för passet så att ingen råkar arbeta från fel underlag."
+      },
+      {
+        "type": "p",
+        "text": "Efter träningen kan ni samla de läsbarhetsproblem som faktiskt uppstod: exempelvis en otydlig siffra eller en detalj nära kanten. Rätta det konkreta problemet inför nästa utskrift. I AgilityManagers banplanerare kan ni arbeta vidare med ritningen; kontrollera den nya versionen på papper igen om presentationen ändras."
+      }
+    ],
+    "publishedAt": "2026-10-29T21:26:31.385637+00:00",
+    "updatedAt": "2026-10-29T21:26:31.385637+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261029-tidplan-agilitytraning-banbyte",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-10-29T21:54:08.914127+00:00",
+    "sources_checked_at": "2026-11-08T20:59:56.944014+00:00",
+    "search_intent": "Fördela ett bokat träningspass mellan bygge, träning, banbyte och återställning; skilt från ansvarsfördelning och val av träningsmål.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "tidplan-agilitytraning-banbyte",
+    "title": "Gör en tidplan för agilitypasset när banan behöver ändras",
+    "description": "Räkna bakifrån från sluttiden och välj vad som får plats i agilitypasset. En arbetsmall för banbyten, gemensam genomgång och återställning.",
+    "category": "Träning",
+    "readingMinutes": 4,
+    "related": [
+      "arbetsfordelning-gemensamt-banbygge",
+      "olika-traningsmal-samma-banpass"
+    ],
+    "cta": {
+      "heading": "Förbered banan för passet",
+      "text": "Använd banplaneraren som ritunderlag och håll tidplanen separat.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "När en träningsgrupp bokar en yta är hela tiden sällan tillgänglig för att träna. Banan ska byggas, deltagarna behöver förstå upplägget och utrustningen ska lämnas enligt platsens rutiner. Den här arbetsmallen är skriven med AI-stöd av ChatGPT och hjälper gruppen att planera tiden. Den ger inga generella gränser för hur länge en hund bör arbeta eller vila."
+      },
+      {
+        "type": "h2",
+        "text": "Börja med tiden då platsen ska vara lämnad"
+      },
+      {
+        "type": "p",
+        "text": "Skriv upp när gruppen får tillgång till ytan och när den ska vara återställd. Fråga den som ansvarar för platsen vad återställningen omfattar. Att träningen slutar vid en viss tid betyder inte automatiskt att gruppen får fortsätta plocka undan efteråt."
+      },
+      {
+        "type": "p",
+        "text": "Räkna bakifrån: först slutkontroll och undanplockning, därefter sista träningsdelen. Låt en del av tiden vara obokad i planeringen. Det är en marginal för sådant ni inte kunnat uppskatta, ingen anledning att hoppa över pauser eller kontroller."
+      },
+      {
+        "type": "h2",
+        "text": "Beskriv momenten som faktiskt tar tid"
+      },
+      {
+        "type": "p",
+        "text": "Dela upp passet i ankomst och förberedelser, bygge, gemensam genomgång, träning, eventuellt banbyte och återställning. Lägg inte hela förberedelsetiden på den första deltagaren. Gruppen behöver veta om den ska vara på plats vid bokningens början eller vid en senare överenskommen tid."
+      },
+      {
+        "type": "p",
+        "text": "Om ni har anteckningar från ett liknande pass kan de ge ett underlag. Skriv vad som var annorlunda då, exempelvis antal deltagare eller hur långt utrustningen behövde bäras. En uppskattning ska stå som uppskattning tills ni har prövat den."
+      },
+      {
+        "type": "h2",
+        "text": "Välj vad som ska ändras mellan delarna"
+      },
+      {
+        "type": "p",
+        "text": "Jämför om ni behöver bygga om hela banan eller om passet kan genomföras med färre förändringar. Beslut om övningarnas innehåll och lämplighet behöver tas av den som leder träningen. Tidplanen ersätter inte den bedömningen."
+      },
+      {
+        "type": "p",
+        "text": "Skriv en kort lista över de delar som ska flyttas och vem som leder bytet. Märk vilken banversion som gäller före och efter ändringen. Bestäm också hur gruppen får besked om att bytet är klart och att genomgången kan börja."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm vad som utgår om passet blir försenat"
+      },
+      {
+        "type": "p",
+        "text": "Välj i förväg vilken del som kan tas bort. Det kan vara ett extra planerat banalternativ, om träningsledaren bedömer att huvudsyftet ändå uppnås. Då slipper gruppen försöka pressa in varje planerad aktivitet i en kortare tid."
+      },
+      {
+        "type": "p",
+        "text": "Gör ingen generell regel om att alla ekipage ska hinna lika många försök. Anpassningar för hund och förare behöver göras av ansvarig träningsledare. Om tidplanen kräver att någon skyndar förbi en viktig kontroll är upplägget för omfattande."
+      },
+      {
+        "type": "h2",
+        "text": "Ta med en enkel tidrad till nästa pass"
+      },
+      {
+        "type": "p",
+        "text": "Skriv ner planerad start för varje del och lämna en tom ruta för den faktiska starten. Efter passet räcker det att markera den största avvikelsen och dess orsak. Syftet är att göra nästa planering bättre, inte att bedöma deltagarnas prestationer."
+      },
+      {
+        "type": "p",
+        "text": "Rita det valda upplägget i [AgilityManagers banplanerare](/banplanerare) och håll tidraden i gruppens vanliga dokument. Den här guiden påstår inte att banplaneraren skapar scheman, räknar pauser eller avgör när en hund är redo att träna. Stäm av planeringen med gruppen innan nästa bokning."
+      }
+    ],
+    "publishedAt": "2026-11-08T20:59:56.944014+00:00",
+    "updatedAt": "2026-11-08T20:59:56.944014+00:00"
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261121-underlag-gasttranare-agility",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-11-21T13:52:08.517352+00:00",
+    "sources_checked_at": "2026-11-25T16:23:43.325913+00:00",
+    "search_intent": "Ge en gästande tränare ett begripligt gruppunderlag innan passet planeras; skilt från att besöka annan anläggning eller lämna över samordnaransvar.",
+    "source_urls": [
+      "https://agilitymanager.se/banplanerare"
+    ],
+    "slug": "underlag-gasttranare-agility",
+    "title": "Inför gästtränaren: skriv ett kort underlag om agilitygruppen",
+    "description": "Samla träningsmål, platsförutsättningar och frågor i ett underlag till en gästande agilitytränare. Skilj önskemål från bekräftat upplägg.",
+    "category": "Träning",
+    "readingMinutes": 3,
+    "related": [
+      "olika-traningsmal-samma-banpass",
+      "platsunderlag-infor-banritning"
+    ],
+    "cta": {
+      "heading": "Gör ritningen begriplig för gästande tränare",
+      "text": "Samla först de bekräftade förutsättningarna och rita sedan underlaget.",
+      "label": "Öppna banplaneraren",
+      "to": "/banplanerare"
+    },
+    "blocks": [
+      {
+        "type": "p",
+        "text": "En gästande tränare behöver förstå både gruppens önskemål och platsens praktiska förutsättningar. Ett kort, samlat underlag gör de obesvarade frågorna synliga innan någon ritar eller bygger banan. Texten är skriven med AI-stöd av ChatGPT."
+      },
+      {
+        "type": "h2",
+        "text": "Börja med uppdraget för just det här passet"
+      },
+      {
+        "type": "p",
+        "text": "Skriv varför gruppen har bjudit in tränaren och vad deltagarna vill kunna arbeta vidare med efteråt. Håll er till några få konkreta frågor. Formuleringen vi vill bli bättre säger mindre än att gruppen vill få hjälp att välja mellan två sätt att lägga upp en viss träningsövning. Låt tränaren bedöma vilket upplägg som är lämpligt."
+      },
+      {
+        "type": "p",
+        "text": "Skilj gruppens önskemål från det som redan är överenskommet. En idé i underlaget är inte automatiskt ett löfte om vad tränaren ska hinna med. Markera vilka frågor ni behöver få svar på innan ni skickar den slutliga informationen till deltagarna."
+      },
+      {
+        "type": "h2",
+        "text": "Beskriv gruppen utan onödiga privata uppgifter"
+      },
+      {
+        "type": "p",
+        "text": "Ange vilka träningsförutsättningar som faktiskt är relevanta för planeringen, exempelvis antal ekipage, hur tiden ska fördelas och om gruppen behöver olika uppgifter på samma bana. Undvik att rangordna deltagarna med oklara etiketter. Beskriv hellre vad gruppen har övat på och vilka frågor som fortfarande är öppna."
+      },
+      {
+        "type": "p",
+        "text": "Be deltagarna ta individuella frågor direkt med ansvarig när det behövs. Samla inte känsliga personuppgifter i ett allmänt gruppdokument. Den här mallen ger inget besked om en hunds eller förares lämplighet att delta; sådana frågor behöver bedömas av rätt person i den konkreta situationen."
+      },
+      {
+        "type": "h2",
+        "text": "Skicka ett platsunderlag som går att lita på"
+      },
+      {
+        "type": "p",
+        "text": "Ange bekräftad plats, tillgänglig yta och vilken utrustning som faktiskt finns där. Skilj uppgifter från anläggningen från sådant ni ännu antar. Skriv när ni kontrollerade informationen och vem som kan besvara praktiska frågor. Om ni skickar en skiss, förklara vad måtten avser."
+      },
+      {
+        "type": "p",
+        "text": "Lägg inte en tidigare banritning i underlaget utan förklaring. Skriv om den visar ett förslag, ett tidigare genomfört pass eller enbart exempel på utrustningen. Gästtränaren ska kunna avgöra vilket material som går att använda och vad som måste kontrolleras innan en ny ritning tas fram."
+      },
+      {
+        "type": "h2",
+        "text": "Samla praktiska besked hos en kontaktperson"
+      },
+      {
+        "type": "p",
+        "text": "Utse någon som samlar svar om ankomst, tillträde, byggtid och det som ska vara klart före starten. Om flera personer hjälper till, skriv vem som gör vad. Det är lättare att följa upp en namngiven uppgift än en rad om att gruppen ordnar resten."
+      },
+      {
+        "type": "p",
+        "text": "Bestäm också var den aktuella versionen av underlaget finns. Skicka en sammanhängande uppdatering när en förutsättning ändras och markera vad som är nytt. Undvik att be tränaren pussla ihop en ritning från ett meddelande och nya mått från ett annat."
+      },
+      {
+        "type": "h2",
+        "text": "Avsluta med tre frågor att bekräfta"
+      },
+      {
+        "type": "p",
+        "text": "Läs igenom underlaget med tre kontrollfrågor: vilket mål är överenskommet, vilka praktiska förutsättningar är bekräftade och vilka beslut återstår? Be om besked på de öppna punkterna innan gruppen behandlar förslaget som ett färdigt pass. Spara den bekräftade versionen tillsammans med ritningen."
+      },
+      {
+        "type": "p",
+        "text": "När förutsättningarna är klara kan ni använda banplaneraren på agilitymanager.se/banplanerare för ritunderlaget. Relaterade guider om olika träningsmål och platsunderlag hjälper till med förberedelserna. Kommunikation med tränaren sker genom den kontaktväg ni redan använder; mallen förutsätter ingen särskild meddelande- eller bokningsfunktion i AgilityManager."
+      }
+    ],
+    "quality_checked_at": "2026-11-25T16:23:43.325913+00:00",
+    "publishedAt": "2026-11-25",
+    "updatedAt": "2026-11-25"
   },
   {
     "schema_version": 1,

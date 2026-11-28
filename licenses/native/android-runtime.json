@@ -9,7 +9,7 @@
     "node_modules/@capacitor/filesystem/android/build.gradle": "24664002af2a281eda5e1ad727540f77e4c51463b386aeb8ad3facb7d3d3bd2d",
     "node_modules/@capacitor/network/android/build.gradle": "c095f7a59dd40b27ab8a7846ed3f9360bbc69e1f56f6403e61e9c2a620e8270e",
     "node_modules/@capacitor/share/android/build.gradle": "d36553fa36af6ee80727cecacc190bf7bb21b45d18bc30c138dd34520db6ba41",
-    "package-lock.json": "f21eb50a39d989718bedf31ba89266fbb2dfac146c558fe403ea18e947afe255",
+    "package-lock.json": "46b620ec6e6a37177ca8e321847cc5772d00a97332294563ed5ec62f857f4424",
     "android/app/build.gradle": "478940ed5c06331812b923b727a8d6d234d3e079c26f268f58099815d395179c"
   },
   "coordinates": [

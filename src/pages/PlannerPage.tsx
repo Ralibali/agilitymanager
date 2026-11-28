@@ -100,10 +100,15 @@ import {
 import { NoteDialog } from "@/components/course-planner-v2/NoteDialog";
 import type { GeneratedCourse } from "@/features/course-planner-v2/generator";
 import type { GenerateSettings } from "@/components/course-planner-v2/GenerateCourseDialog";
+import type { GeneratedExercise } from "@/features/course-planner-v2/exerciseGenerator";
+import { MIN_EXERCISE_OBSTACLES, exerciseLevelName } from "@/features/course-planner-v2/exerciseLevels";
 
-// Generatorns dialog laddas först när den öppnas — den behövs inte för att rita.
+// Generatorernas dialoger laddas först när de öppnas — de behövs inte för att rita.
 const GenerateCourseDialog = lazy(() =>
   import("@/components/course-planner-v2/GenerateCourseDialog").then((m) => ({ default: m.GenerateCourseDialog })),
+);
+const GenerateExercisesDialog = lazy(() =>
+  import("@/components/course-planner-v2/GenerateExercisesDialog").then((m) => ({ default: m.GenerateExercisesDialog })),
 );
 
 // ── Banmodell (v2) ──────────────────────────────────────────────────────────
@@ -136,7 +141,8 @@ const PLANNER_JSON_LD = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "SEK" },
   featureList: [
     "Banor i meterskala för agility och hoopers",
-    "Bangenerator: regelriktig bana för vald klass på en sekund",
+    "Bangenerator: regelriktig tävlingsbana för vald klass eller träningsbana med fokus",
+    "Övningsgenerator: lätt, medel och svår på hindren som står ute",
     "Regelkontroll enligt SAgiK, SHoK och FCI",
     "Hundens väg, avstånd och banlängd",
     "Förarlinje, framför-, bakom- och blindbyten och anteckningar",
@@ -435,6 +441,7 @@ export default function PlannerPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
+  const [generateExercisesOpen, setGenerateExercisesOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -1815,12 +1822,13 @@ export default function PlannerPage() {
 
   // ── Bangenerator ───────────────────────────────────────────
   const applyGenerated = (res: GeneratedCourse, s: GenerateSettings) => {
-    const tpl = getRuleSet(s.ruleSetId)?.classTemplates.find((t) => t.key === s.classTemplate);
+    const tpl = s.classTemplate ? getRuleSet(s.ruleSetId)?.classTemplates.find((t) => t.key === s.classTemplate) : undefined;
+    const label = tpl?.label ?? (s.classTemplate ? "Bana" : "Träningsbana");
     commitDraft((d) => ({
       ...d,
       // Ett eget namn behålls — standardnamnet byts mot klassens.
       name: !d.name.trim() || d.name === "Min bana" || d.name.endsWith(" · genererad")
-        ? `${tpl?.label ?? "Bana"} · genererad`
+        ? `${label}${s.focusLabel && s.focusLabel !== "Blandat" ? ` · ${s.focusLabel.toLowerCase()}` : ""} · genererad`
         : d.name,
       sport: s.sport,
       ruleSetId: s.ruleSetId,
@@ -1844,11 +1852,57 @@ export default function PlannerPage() {
     setLastSavedAt(null);
     resetCourseIdentity(null);
     resetView();
-    track("course_created", { method: "generator", template: s.classTemplate, style: res.style });
-    toast.success(`${tpl?.label ?? "Bana"} med ${res.obstacleCount} hinder`, {
+    track("course_created", {
+      method: "generator", template: s.classTemplate ?? "training", style: res.style,
+      ...(s.classTemplate ? {} : { focus: s.focus }),
+    });
+    toast.success(`${label} med ${res.obstacleCount} hinder`, {
       description: res.issues.length === 0
-        ? "Regelkontrollen har inga anmärkningar. Ångra med Ctrl+Z."
+        ? `${s.focusLabel ? `Fokus: ${s.focusLabel}. ` : ""}Regelkontrollen har inga anmärkningar. Ångra med Ctrl+Z.`
         : `${res.issues.length} anmärkningar att se över i regelkontrollen.`,
+    });
+  };
+
+  // ── Övningsgenerator ───────────────────────────────────────
+  const exerciseRoom = EXERCISE_LIMITS.exercises - exercises.length;
+  const canGenerateExercises = competingCount >= MIN_EXERCISE_OBSTACLES && exerciseRoom > 0;
+  const existingExerciseSteps = useMemo(() => exercises.map((e) => e.steps), [exercises]);
+
+  const openExerciseGenerator = () => {
+    if (competingCount < MIN_EXERCISE_OBSTACLES) {
+      toast(`Placera minst ${MIN_EXERCISE_OBSTACLES} hinder först`, { description: "Övningarna byggs av hindren som står på banan." });
+      return;
+    }
+    if (exerciseRoom <= 0) {
+      toast(`Banan har redan ${EXERCISE_LIMITS.exercises} övningar`, { description: "Ta bort en övning för att generera nya." });
+      return;
+    }
+    setPlacing(null);
+    setNumbering(null);
+    setMeasureMode(false);
+    setMultiMode(false);
+    setMarkupTool(null);
+    setExerciseEditing(false);
+    setPlaybackActive(false);
+    setGenerateExercisesOpen(true);
+  };
+
+  const applyGeneratedExercises = (list: GeneratedExercise[]) => {
+    const names = exercises.map((e) => e.name);
+    const created: CourseExercise[] = [];
+    for (const g of list.slice(0, Math.max(0, exerciseRoom))) {
+      const name = exerciseLevelName(g.level, [...names, ...created.map((c) => c.name)]);
+      created.push({ id: uid(), name, steps: g.steps.slice(0, EXERCISE_LIMITS.steps) });
+    }
+    setGenerateExercisesOpen(false);
+    if (created.length === 0) return;
+    // Alla nya övningar i ett och samma ångra-steg.
+    updateExercises((l) => [...l, ...created]);
+    setLayer("exercises");
+    selectExercise(created[0].id);
+    track("exercises_generated", { count: created.length, sport, levels: list.map((g) => g.level).join(",") });
+    toast.success(created.length === 1 ? `${created[0].name} tillagd` : `${created.length} övningar tillagda`, {
+      description: `${created.map((c) => c.name).join(", ")} — välj en övning för att se den. Ångra med Ctrl+Z.`,
     });
   };
 
@@ -2196,7 +2250,7 @@ export default function PlannerPage() {
     { id: "save-course-as", label: "Spara bana som…", group: "Bana", run: handleSaveAs, disabled: !hasObstacles, hint: hasObstacles ? undefined : "Lägg till hinder först" },
     { id: "open-course", label: "Öppna sparad bana", group: "Bana", shortcut: ["Ctrl", "O"], run: () => setOpenCourseOpen(true) },
     { id: "new-course", label: "Ny bana", group: "Bana", run: handleNewCourse },
-    { id: "generate", label: "Generera bana för vald klass", group: "Bana", shortcut: ["G"], icon: <Sparkles className="h-4 w-4" />, run: () => setGenerateOpen(true), hint: "Regelriktig bana med förhandsvisning" },
+    { id: "generate", label: "Generera bana", group: "Bana", shortcut: ["G"], icon: <Sparkles className="h-4 w-4" />, run: () => setGenerateOpen(true), hint: "Tävlingsbana för vald klass eller träningsbana med fokus", keywords: ["generator", "träning", "slalom", "kontaktfält", "automatisk"] },
     { id: "issues", label: "Visa regelkontroll", group: "Granska", icon: <ShieldCheck className="h-4 w-4" />, run: () => setIssuesOpen(true) },
     { id: "library", label: "Öppna banbibliotek", group: "Bana", icon: <BookOpen className="h-4 w-4" />, run: () => setLibraryOpen(true) },
     { id: "share", label: "Dela bana via länk", group: "Bana", icon: <Share2 className="h-4 w-4" />, run: openShare, disabled: !hasObstacles, hint: hasObstacles ? undefined : "Lägg till hinder först" },
@@ -2222,6 +2276,7 @@ export default function PlannerPage() {
     })),
     { id: "markup-visible", label: showMarkup ? "Dölj förarplanen" : "Visa förarplanen", group: "Förarplan", run: () => setShowMarkup((v) => !v) },
     { id: "markup-clear", label: "Rensa förarplanen", group: "Förarplan", run: () => setConfirmClearMarkupOpen(true), disabled: isMarkupEmpty(activeMarkup), hint: isMarkupEmpty(activeMarkup) ? "Förarplanen är tom" : undefined },
+    { id: "exercise-generate", label: "Generera övningar: lätt, medel och svår", group: "Övningar", shortcut: ["Shift", "G"], icon: <Sparkles className="h-4 w-4" />, run: openExerciseGenerator, disabled: !canGenerateExercises, hint: competingCount < MIN_EXERCISE_OBSTACLES ? `Placera minst ${MIN_EXERCISE_OBSTACLES} hinder först` : exerciseRoom <= 0 ? "Max 12 övningar per bana" : "Tre förslag på hindren som står ute", keywords: ["övning", "sekvens", "träning", "nivå", "generator"] },
     { id: "exercise-new", label: "Ny övning på samma uppställning", group: "Övningar", icon: <Route className="h-4 w-4" />, run: addExercise, disabled: exercises.length >= EXERCISE_LIMITS.exercises || competingCount < 2, hint: competingCount < 2 ? "Placera minst två hinder först" : "Tryck hindren i ordning — samma hinder får tas igen", keywords: ["övning", "sekvens", "träning", "variant"] },
     { id: "exercise-main", label: "Visa huvudbanan", group: "Övningar", run: () => selectExercise(null), disabled: !activeExercise },
     ...exercises.map((ex) => ({ id: `exercise-${ex.id}`, label: `Visa ${ex.name}`, group: "Övningar", run: () => { setLayer("exercises"); selectExercise(ex.id); } })),
@@ -2311,7 +2366,9 @@ export default function PlannerPage() {
         return;
       }
       if (interactive) return;
-      if (key === "g") setGenerateOpen(true);
+      if (key === "g") {
+        if (e.shiftKey) openExerciseGenerator(); else setGenerateOpen(true);
+      }
       if (key === "p") chooseMarkupTool(markupTool?.kind === "pen" ? null : { kind: "pen" });
       if (key === "n") toggleNumbering();
       if (key === "m") toggleMeasure();
@@ -2702,6 +2759,8 @@ export default function PlannerPage() {
               info={exerciseInfo}
               onSelect={selectExercise}
               onAdd={addExercise}
+              onGenerate={openExerciseGenerator}
+              canGenerate={canGenerateExercises}
               onRename={renameExercise}
               onDuplicate={duplicateExercise}
               onDelete={deleteExercise}
@@ -2717,7 +2776,7 @@ export default function PlannerPage() {
               type="button"
               onClick={() => setGenerateOpen(true)}
               className="pressable shadow-hard-sm inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border-2 border-ink bg-paper text-sm font-bold transition-colors hover:bg-cream"
-              title="Bygg en regelriktig bana för vald klass automatiskt (G)"
+              title="Bygg en tävlings- eller träningsbana automatiskt (G)"
             >
               <Sparkles className="h-4 w-4 text-forest" /> Generera bana
             </button>
@@ -3712,7 +3771,7 @@ export default function PlannerPage() {
                 <button
                   onClick={() => setGenerateOpen(true)}
                   className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-ink/15 bg-white"
-                  aria-label="Generera bana för vald klass"
+                  aria-label="Generera bana"
                 >
                   <Sparkles className="h-5 w-5 text-forest" />
                   <span className="text-[9px] font-bold leading-tight">Generera</span>
@@ -3820,9 +3879,18 @@ export default function PlannerPage() {
                     );
                   })}
                   <button
+                    onClick={openExerciseGenerator}
+                    disabled={!canGenerateExercises}
+                    className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-ink bg-forest text-paper disabled:opacity-30"
+                    aria-label="Generera övningar: lätt, medel och svår"
+                  >
+                    <Sparkles className="h-5 w-5" />
+                    <span className="text-[9px] font-bold leading-tight">Generera</span>
+                  </button>
+                  <button
                     onClick={addExercise}
                     disabled={exercises.length >= EXERCISE_LIMITS.exercises}
-                    className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-ink bg-forest text-paper disabled:opacity-30"
+                    className="flex w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-ink/15 bg-white disabled:opacity-30"
                   >
                     <Route className="h-5 w-5" />
                     <span className="text-[9px] font-bold leading-tight">Ny övning</span>
@@ -3950,6 +4018,22 @@ export default function PlannerPage() {
             arenaHeightM={h}
             replacing={obstacles.length > 0}
             onApply={applyGenerated}
+          />
+        </Suspense>
+      )}
+      {generateExercisesOpen && (
+        <Suspense fallback={null}>
+          <GenerateExercisesDialog
+            open={generateExercisesOpen}
+            onOpenChange={setGenerateExercisesOpen}
+            sport={sport}
+            ruleSetId={draft.ruleSetId}
+            obstacles={obstacles}
+            arenaWidthM={w}
+            arenaHeightM={h}
+            existing={existingExerciseSteps}
+            room={exerciseRoom}
+            onApply={applyGeneratedExercises}
           />
         </Suspense>
       )}

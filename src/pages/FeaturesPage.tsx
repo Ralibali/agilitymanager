@@ -28,7 +28,8 @@ const GROUPS = [
     title: "Hela banan — inte halva.",
     text: "Ritar du bara hundens väg har du ritat halva banan. Planera föraren, bygg flera övningar på samma uppställning och låt generatorn ge dig en regelriktig start.",
     items: [
-      { icon: Sparkles, t: "Generera bana", d: "Välj klass, antal hinder och stil — få en bana som klarar regelkontrollen för agility, nollklass och hoopers (SHoK och FCI). Förhandsvisa, slumpa ny och bygg vidare." },
+      { icon: Sparkles, t: "Generera bana", d: "Tävlingsbana för vald klass — agility, nollklass och hoopers (SHoK och FCI) — eller träningsbana med fokus på slalom, kontaktfält, tunnlar eller tunnor på din egen yta. Varje förslag klarar regelkontrollen. Förhandsvisa, slumpa ny och bygg vidare." },
+      { icon: Sparkles, t: "Generera övningar", d: "Lätt, medel och svår på hindren som redan står ute — inget hinder flyttas. Svårare nivåer får skarpare svängar, sidbyten och fällor, och hundlinjen går aldrig över ett hinder som inte ingår." },
       { icon: Users, t: "Förarplan", d: "Rita förarens linje och markera framförbyte, bakombyte, blindbyte, förarposition, belöning och anteckningar. Planeraren visar var du korsar hundens linje." },
       { icon: Route, t: "Övningar på samma uppställning", d: "Tre nivåer av samma tema utan att flytta ett hinder. Ett hinder får tas flera gånger, varje övning får egen hundlinje, förarplan och sida i tränings-PDF:en." },
       { icon: Magnet, t: "Smarta stödlinjer", d: "Hinder snäpper i linje med varandra och mot banans mittlinjer när du drar dem — och avståndet till föregående och nästa hinder syns medan du flyttar." },

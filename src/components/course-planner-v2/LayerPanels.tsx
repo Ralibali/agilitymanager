@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import {
-  Copy, Eraser, Eye, EyeOff, ListOrdered, PenLine, Plus, Route, Trash2,
+  Copy, Eraser, Eye, EyeOff, ListOrdered, PenLine, Plus, Route, Sparkles, Trash2,
 } from "lucide-react";
 import type { CourseExercise, MarkupStats } from "@/features/course-planner-v2/courseExtras";
 import { CueGlyph } from "./MarkupLayer";
@@ -184,7 +184,7 @@ export interface ExerciseRowInfo {
 }
 
 export function ExercisesPanel({
-  exercises, activeId, editing, mainInfo, info, onSelect, onAdd, onRename, onDuplicate, onDelete, onEdit, maxReached,
+  exercises, activeId, editing, mainInfo, info, onSelect, onAdd, onGenerate, canGenerate, onRename, onDuplicate, onDelete, onEdit, maxReached,
 }: {
   exercises: CourseExercise[];
   activeId: string | null;
@@ -193,6 +193,9 @@ export function ExercisesPanel({
   info: Map<string, ExerciseRowInfo>;
   onSelect: (id: string | null) => void;
   onAdd: () => void;
+  /** Öppna "Generera övningar". */
+  onGenerate: () => void;
+  canGenerate: boolean;
   onRename: (id: string, name: string) => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
@@ -205,6 +208,7 @@ export function ExercisesPanel({
     <div className="flex-1 space-y-3" data-panel="exercises">
       <div className="rounded-xl bg-cream px-3 py-2 text-xs font-semibold leading-relaxed text-ink/75">
         Bygg flera övningar på samma uppställning — tre nivåer av samma tema utan att flytta ett enda hinder. Ett hinder får tas flera gånger.
+        {" "}<strong className="font-black text-ink">Generera övningar</strong> föreslår lätt, medel och svår åt dig.
       </div>
 
       <button type="button" onClick={() => onSelect(null)} className={`${row(activeId === null)} block w-full text-left`} aria-pressed={activeId === null}>
@@ -274,9 +278,18 @@ export function ExercisesPanel({
 
       <button
         type="button"
+        onClick={onGenerate}
+        disabled={!canGenerate}
+        className="pressable shadow-hard-sm inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-forest text-sm font-bold text-paper disabled:opacity-40"
+        title="Tre förslag — lätt, medel och svår — på hindren som står ute (Shift+G)"
+      >
+        <Sparkles className="h-4 w-4" /> Generera övningar
+      </button>
+      <button
+        type="button"
         onClick={onAdd}
         disabled={maxReached}
-        className="pressable shadow-hard-sm inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-forest text-sm font-bold text-paper disabled:opacity-40"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-paper text-sm font-bold transition-colors hover:bg-cream disabled:opacity-40"
       >
         <Plus className="h-4 w-4" /> Ny övning
       </button>

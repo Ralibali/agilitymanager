@@ -167,7 +167,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
         <div className="flex gap-2"><input aria-label="Sök lokala banor" placeholder="Sök bana…" className="min-w-0 flex-1 rounded-lg border p-2" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} /><select className="rounded-lg border p-2" aria-label="Sortera lokala banor" value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}><option value="updated">Senast ändrad</option><option value="name">Namn A–Ö</option></select></div>
         <p className="text-xs">{rows.length} banor</p>
         {loading && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-ink/60" role="status">
+          <p className="flex items-center gap-2 text-sm font-semibold text-ink/75" role="status">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Hämtar banor…
           </p>
         )}
@@ -188,14 +188,14 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
         )}
 
         {empty && (
-          <p className="rounded-xl border-2 border-dashed border-ink/20 p-4 text-sm font-semibold text-ink/60">
+          <p className="rounded-xl border-2 border-dashed border-ink/20 p-4 text-sm font-semibold text-ink/75">
             Du har inga sparade banor än. Bygg klart en bana och välj <strong>Spara</strong> i bana-menyn.
           </p>
         )}
 
         {local.length > 0 && (
           <section>
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink/50">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink/75">
               <HardDrive className="h-3.5 w-3.5" aria-hidden="true" /> På den här enheten
             </p>
             <ul className="space-y-2">
@@ -206,7 +206,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                     className="min-h-11 flex-1 rounded-xl border-2 border-ink/15 bg-white px-3 py-2 text-left transition-colors hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
                   >
                     <span className="block text-sm font-bold">{c.name}</span>
-                    <span className="block text-xs font-semibold text-ink/60">
+                    <span className="block text-xs font-semibold text-ink/75">
                       {c.obstacleCount} hinder · {c.sport} · {when(c.updatedAt)}
                     </span>
                   </button>
@@ -221,7 +221,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                       <button
                         onClick={() => setConfirmDeleteId(null)}
                         aria-label={`Behåll ${c.name}`}
-                        className="min-h-11 rounded-xl border-2 border-ink/15 px-3 text-xs font-bold text-ink/60 hover:border-ink"
+                        className="min-h-11 rounded-xl border-2 border-ink/15 px-3 text-xs font-bold text-ink/75 hover:border-ink"
                       >
                         Behåll
                       </button>
@@ -231,7 +231,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                       onClick={() => setConfirmDeleteId(c.id)}
                       aria-label={`Ta bort ${c.name}`}
                       title={`Ta bort ${c.name}`}
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 text-ink/60 transition-colors hover:border-ember hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 text-ink/75 transition-colors hover:border-ember hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -244,7 +244,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
 
         {shared.length > 0 && (
           <section>
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink/50">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink/75">
               <CloudCheck className="h-3.5 w-3.5" aria-hidden="true" /> På din profil
             </p>
             <ul className="space-y-2">
@@ -257,12 +257,12 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                     <span className="flex items-center gap-2 text-sm font-bold">
                       <span className="truncate">{c.name}</span>
                       {!c.is_public && (
-                        <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/50">
+                        <span className="shrink-0 rounded-full border border-ink/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/75">
                           Privat
                         </span>
                       )}
                     </span>
-                    <span className="block text-xs font-semibold text-ink/60">
+                    <span className="block text-xs font-semibold text-ink/75">
                       {c.sport} · {when(c.updated_at)}
                     </span>
                   </button>
@@ -277,7 +277,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                       <button
                         onClick={() => setConfirmDeleteSharedId(null)}
                         aria-label={`Behåll ${c.name}`}
-                        className="min-h-11 rounded-xl border-2 border-ink/15 px-3 text-xs font-bold text-ink/60 hover:border-ink"
+                        className="min-h-11 rounded-xl border-2 border-ink/15 px-3 text-xs font-bold text-ink/75 hover:border-ink"
                       >
                         Behåll
                       </button>
@@ -287,7 +287,7 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
                       onClick={() => setConfirmDeleteSharedId(c.id)}
                       aria-label={`Ta bort ${c.name}`}
                       title={`Ta bort ${c.name}`}
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 text-ink/60 transition-colors hover:border-ember hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 text-ink/75 transition-colors hover:border-ember hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -299,8 +299,8 @@ export function OpenCourseDialog({ open, onOpenChange, onPickLocal, onPickShared
         )}
 
         {!profile && !loading && (
-          <p className="rounded-xl border-2 border-ink/10 bg-cream/40 p-3 text-xs font-semibold leading-5 text-ink/60">
-            Banprofilen är valfri och används för communityn. För sparning mellan enheter använder du ditt vanliga konto.
+          <p className="rounded-xl border-2 border-ink/10 bg-cream/40 p-3 text-xs font-semibold leading-5 text-ink/75">
+            Banprofilen är valfri och används för communityn — välj <strong>Spara &amp; dela</strong> i verktygsraden för att dela publikt. För sparning mellan enheter använder du ditt vanliga konto.
           </p>
         )}
         <nav aria-label="Sidindelning för lokala banor" className="flex items-center justify-between text-sm"><button disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Föregående</button><span>Sida {currentPage + 1} av {pages}</span><button disabled={currentPage + 1 >= pages} onClick={() => setPage(currentPage + 1)}>Nästa</button></nav>

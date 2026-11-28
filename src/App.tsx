@@ -67,10 +67,10 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/integritet" element={<CookieInformationPage />} />
           <Route path="/cookies" element={<CookieInformationPage />} />
           <Route path="/cookieinstallningar" element={<CookieInformationPage openSettings />} />
           <Route path="/villkor" element={<InformationPage kind="terms" />} />
-          <Route path="/integritet" element={<InformationPage kind="privacy" />} />
           <Route path="/om-oss" element={<InformationPage kind="about" />} />
           <Route path="/auth/bekrafta" element={<AuthConfirmPage />} />
 

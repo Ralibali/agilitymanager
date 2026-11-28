@@ -14,12 +14,6 @@ const pages = {
     ['Delning och innehåll', 'Du väljer själv när du delar en länk eller publicerar en bana. Alla med en delningslänk kan läsa dess innehåll. Dela bara material som du har rätt att använda och undvik personuppgifter om andra.'],
     ['Konto och hjälp', 'Skydda dina inloggningsuppgifter och använd ditt eget konto. Kontakta oss om du upptäcker ett fel, vill rapportera innehåll eller behöver hjälp med dina uppgifter.'],
   ] },
-  privacy: { title: 'Integritet', path: '/integritet', intro: 'Den här sidan beskriver uppgifter i AgilityManagers webbversion. Aurora Media AB ansvarar för tjänsten. Frågor om dina uppgifter kan skickas till info@auroramedia.se.', sections: [
-    ['Konto och sparat innehåll', 'När du skapar konto behandlas din e-postadress och uppgifter för inloggning. Banor, versioner, profiler, träning och resultat behandlas när du använder dessa funktioner. Uppgifterna används för att tillhandahålla funktionerna du väljer. Konto och molnlagring hanteras med Supabase.'],
-    ['Utkast och delning', 'Utkast och inställningar sparas lokalt i webbläsaren. Molnsparade banor är privata som standard. Om du väljer att publicera kan andra läsa den publicerade banan. En delningslänk innehåller en kopia av banan som mottagaren kan spara vidare.'],
-    ['Lagring och dina frågor', 'Lokala uppgifter finns kvar tills du tar bort dem eller rensar webbplatsens lagring. Sparat kontoinnehåll finns kvar tills det tas bort. På kontosidan kan du exportera tillgängliga kontouppgifter. Kontakta oss för hjälp med tillgång, rättelse eller radering och frågor om lagring.'],
-    ['Valfri statistik', 'Du kan använda tjänsten med enbart nödvändig lagring. Google Analytics laddas när du godkänner statistik. Läs mer om lagring och ändra ditt val på sidan om cookies.'],
-  ] },
 };
 
 export default function InformationPage({ kind }: { kind: keyof typeof pages }) {

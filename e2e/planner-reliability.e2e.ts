@@ -106,7 +106,7 @@ test('sharing uses the visible obstacles, ignores the placement preview, and an 
 test('404 routes resolve and expired confirmation offers a new link on desktop and mobile', async ({ page }) => {
   await page.goto('/villkor');
   await expect(page.getByRole('heading', { name: 'Villkor för AgilityManager', exact: true })).toBeVisible();
-  await page.goto('/integritet'); await expect(page.getByRole('heading', { name: 'Integritet', exact: true })).toBeVisible();
+  await page.goto('/integritet'); await expect(page.getByRole('heading', { name: 'Integritet, cookies och lokal lagring', exact: true })).toBeVisible();
   await page.goto('/om-oss'); await expect(page.getByRole('heading', { name: 'Om AgilityManager', exact: true })).toBeVisible();
   await page.goto('/cookieinstallningar');
   await expect(page.getByRole('dialog', { name: 'Valfri statistik' })).toBeVisible();

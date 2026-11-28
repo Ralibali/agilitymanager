@@ -83,7 +83,7 @@ export default function AccountPage() {
           <p className="mt-3 leading-relaxed text-ink/70">
             Banprofilen används för communityn och kommentarer. Den är separat från ditt konto och behövs inte för att rita eller molnspara banor. Äldre banprofilers åtkomst är knuten till den här webbläsaren.
           </p>
-          <p className="mt-4 text-sm font-semibold text-ink/60">
+          <p className="mt-4 text-sm font-semibold text-ink/75">
             {profile ? `Inloggad som ${profile.name}` : "Ingen banprofil i den här webbläsaren."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -118,7 +118,7 @@ export default function AccountPage() {
             Med ett konto (e-post och lösenord) kan banor sparas i molnet, kommenteras
             och delas med klubben — och följa med mellan dina enheter.
           </p>
-          <p className="mt-4 text-sm font-semibold text-ink/60">
+          <p className="mt-4 text-sm font-semibold text-ink/75">
             {loading ? "Kontrollerar…" : user ? `Inloggad som ${user.email}` : "Inte inloggad."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ export default function AccountPage() {
               </button>
             )}
           </div>
-          <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-ink/55">
+          <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-ink/75">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
             Banan du ritar just nu sparas alltid lokalt i din webbläsare, med eller utan konto.
           </p>

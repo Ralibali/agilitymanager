@@ -12,6 +12,8 @@ import { courseFromBankEntry, type Sport } from "@/lib/course";
 import { COURSE_BANK } from "@/features/course-planner-v2/courseBank";
 import { getClassTemplate } from "@/features/course-planner-v2/config";
 
+const IS_NATIVE_APP = import.meta.env.VITE_NATIVE_APP === "true";
+
 type SportFilter = "alla" | Sport;
 type ClassFilter = "alla" | "1" | "2" | "3" | "noll";
 
@@ -46,7 +48,7 @@ export default function CoursesPage() {
       <PageHero kicker="Banbibliotek" title="Färdiga banor som klarar regelkontrollen.">
         Banor för svenska klass 1–3, Nollklass och hoopers — egna original som klarar
         planerarens kontroll mot SAgiK och SHoK. Öppna direkt i planeraren, justera och
-        exportera. Allt är gratis — även utan konto.
+        exportera. {IS_NATIVE_APP ? "Banbiblioteket ingår i appen och kan användas utan konto." : "Allt är gratis — även utan konto."}
       </PageHero>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
@@ -110,7 +112,7 @@ export default function CoursesPage() {
                       <PenLine className="h-4 w-4" /> Redigera
                     </Link>
                   </div>
-                <Link to={`/traning?template=${encodeURIComponent(entry.key)}`} className="mx-6 mb-5 inline-flex font-bold underline">Planera träning med banan</Link>
+                  {!IS_NATIVE_APP && <Link to={`/traning?template=${encodeURIComponent(entry.key)}`} className="mx-6 mb-5 inline-flex font-bold underline">Planera träning med banan</Link>}
                 </article>
               </Reveal>
             );
@@ -134,12 +136,12 @@ export default function CoursesPage() {
             >
               Öppna tom plan <ArrowRight className="h-5 w-5" />
             </Link>
-            <Link
+            {!IS_NATIVE_APP && <Link
               to="/delade-banor"
               className="pressable shadow-hard inline-flex h-14 items-center gap-2 rounded-full border-2 border-ink bg-paper px-8 text-lg font-bold text-ink"
             >
               Se banor från communityn
-            </Link>
+            </Link>}
           </div>
         </Reveal>
 

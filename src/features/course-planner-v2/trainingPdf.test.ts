@@ -2,8 +2,7 @@
  * Tränings-PDF:en med förarplan och övningar: en extra sida per övning med
  * minst två steg, och inga krascher när lagren saknas.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
-import jsPDF from "jspdf";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { exportTrainingPdf } from "./trainingPdf";
 import type { ObstacleLite } from "./validation";
 
@@ -21,28 +20,23 @@ const base = {
   arenaWidthM: 30, arenaHeightM: 40, classTemplate: null, obstacles,
 };
 
-/**
- * jsPDF kopierar metoderna i `jsPDF.API` till varje ny instans — en egen
- * `save` där fångar dokumentet i stället för att försöka ladda ner det.
- */
-const api = jsPDF.API as unknown as Record<string, unknown>;
-function captureSave() {
-  const saved: Array<{ pages: number; name: string; text: string }> = [];
-  api.save = function (this: jsPDF, name?: string) {
-    saved.push({ pages: this.getNumberOfPages(), name: name ?? "", text: this.output() });
-    return this;
-  };
-  return saved;
+/** Exporten går via den gemensamma webb/app-hjälparen — fånga filen där. */
+const exportFile = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/exportFile", () => ({ exportFile }));
+
+async function exported(i: number) {
+  const [blob, name] = exportFile.mock.calls[i] as [Blob, string];
+  const text = await blob.text();
+  return { name, pages: (text.match(/\/Type \/Page\b/g) ?? []).length };
 }
 
-afterEach(() => {
-  delete api.save;
-  vi.restoreAllMocks();
+beforeEach(() => {
+  exportFile.mockReset();
+  exportFile.mockResolvedValue(undefined);
 });
 
 describe("tränings-PDF med förarplan och övningar", () => {
   it("lägger en sida per övning med minst två steg", async () => {
-    const saved = captureSave();
     await exportTrainingPdf({
       ...base,
       markup: {
@@ -59,25 +53,23 @@ describe("tränings-PDF med förarplan och övningar", () => {
         { id: "e3", name: "Nivå 3", steps: ["a", "b", "c", "d", "b"], markup: { strokes: [], cues: [{ id: "x", kind: "blind_cross", x: 14, y: 24 }] } },
       ],
     });
-    expect(saved).toHaveLength(1);
-    expect(saved[0].name).toBe("Övningstest_traning.pdf");
+    expect(exportFile).toHaveBeenCalledTimes(1);
+    const withExercises = await exported(0);
+    expect(withExercises.name).toBe("Övningstest_traning.pdf");
     // Sida 1 (+ ev. anteckningssida) och två övningssidor — "Bara ett steg" hoppas över.
-    const withoutExercises = captureSave();
     await exportTrainingPdf({ ...base, markup: undefined, exercises: undefined });
-    expect(saved[0].pages - withoutExercises[0].pages).toBe(2);
+    expect(withExercises.pages - (await exported(1)).pages).toBe(2);
   });
 
   it("fungerar utan förarplan och övningar", async () => {
-    const saved = captureSave();
     await exportTrainingPdf(base);
-    expect(saved).toHaveLength(1);
-    expect(saved[0].pages).toBeGreaterThanOrEqual(1);
+    expect(exportFile).toHaveBeenCalledTimes(1);
+    expect((await exported(0)).pages).toBeGreaterThanOrEqual(1);
   });
 
   it("antal sidor växer med antal övningar", async () => {
-    const saved = captureSave();
     await exportTrainingPdf(base);
     await exportTrainingPdf({ ...base, exercises: [{ id: "e1", name: "A", steps: ["a", "b"] }, { id: "e2", name: "B", steps: ["b", "c"] }] });
-    expect(saved[1].pages - saved[0].pages).toBe(2);
+    expect((await exported(1)).pages - (await exported(0)).pages).toBe(2);
   });
 });

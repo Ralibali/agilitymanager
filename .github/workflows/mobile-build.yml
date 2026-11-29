@@ -29,7 +29,9 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 saknar Chromium för Ubuntu 26.04 (dagens ubuntu-latest) —
+    # samma låsning som Planner CI.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

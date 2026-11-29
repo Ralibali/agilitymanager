@@ -23,7 +23,7 @@ describe("ångra-historik för hela utkastet", () => {
   it("snapshot omfattar ytmått, storlek, klass, regelverk, förarplan och övningar", () => {
     const snap = snapshotDraft(base);
     expect(Object.keys(snap).sort()).toEqual([
-      "arenaHeightM", "arenaWidthM", "classTemplate", "exercises", "markup", "obstacles", "ruleSetId", "sizeClass", "sport",
+      "arenaHeightM", "arenaWidthM", "classTemplate", "exercises", "markup", "obstacles", "planningSpeedMs", "ruleSetId", "sizeClass", "sport", "targetLengthM",
     ]);
   });
 

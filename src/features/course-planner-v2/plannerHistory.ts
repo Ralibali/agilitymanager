@@ -12,6 +12,8 @@ import type { ClassTemplateKey, SizeClassKey, Sport } from "./config";
 import type { CourseExercise, CourseMarkup } from "./courseExtras";
 
 export interface DraftLike {
+  targetLengthM?: number;
+  planningSpeedMs?: number;
   name: string;
   sport: Sport;
   sizeClass: SizeClassKey;
@@ -31,6 +33,8 @@ export const HISTORY_LIMIT = 50;
 
 export function snapshotDraft(d: DraftLike): DraftSnapshot {
   return {
+    targetLengthM: d.targetLengthM,
+    planningSpeedMs: d.planningSpeedMs,
     sport: d.sport,
     sizeClass: d.sizeClass,
     arenaWidthM: d.arenaWidthM,

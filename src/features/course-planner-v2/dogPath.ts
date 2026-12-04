@@ -397,6 +397,28 @@ export function computeDogPathPairDistances(
   return result;
 }
 
+/**
+ * Straight chord between passage points. For extended obstacles we use the
+ * oriented exit/entry as an approximation; the rule text does not define those anchors.
+ */
+export function straightAgilityGap(a: ObstacleAnchors, b: ObstacleAnchors): number {
+  const from = a.obstacle.type === "jump" ? a.center : a.exit;
+  const to = b.obstacle.type === "jump" ? b.center : b.entry;
+  return distance(from, to);
+}
+
+export function computeStraightAgilityPairs(obstacles: DogPathObstacle[]): DogPathPairDistance[] {
+  const { anchors } = buildDogPath(obstacles);
+  return anchors.slice(0, -1).map((a, i) => {
+    const b = anchors[i + 1];
+    return {
+      fromId: a.obstacle.id, toId: b.obstacle.id,
+      fromNumber: a.obstacle.number as number, toNumber: b.obstacle.number as number,
+      distanceM: straightAgilityGap(a, b),
+    };
+  });
+}
+
 function finalize(
   points: Vec2[],
   anchors: ObstacleAnchors[],

@@ -59,7 +59,7 @@ test("editing and deleting keep each result tied to its dog", async ({ page }) =
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_dog_results")!).results.some((run: { id: string }) => run.id === "run-rio"))).toBe(false);
 });
 
-test("invalid numbers and failed storage keep the result form open", async ({ page }) => {
+test("invalid numbers and failed storage keep the result form open", async ({ page }, testInfo) => {
   await page.goto("/resultat", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Endast nödvändiga", exact: true }).click();
   await page.getByRole("button", { name: "Logga lopp", exact: true }).click();
@@ -92,4 +92,5 @@ test("invalid numbers and failed storage keep the result form open", async ({ pa
   await expect(page.getByRole("button", { name: "Spara loppet", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_dog_results")!).results[0]))
     .toMatchObject({ competitionName: "Resultat som ska sparas", timeSec: 38.52, faults: null });
+  await page.screenshot({ path: testInfo.outputPath("results.png"), fullPage: true });
 });

@@ -95,8 +95,15 @@ En manuell rättning av databasen ersätter inte en fungerande daglig import.
 ```sh
 npx vitest run src/lib/competitionData.test.ts src/lib/competitionSaved.test.ts supabase/functions/_shared/competition-import.test.ts supabase/functions/_shared/competition-push-target.test.ts --maxWorkers=1
 node scripts/verify-competition-import-db.mjs
-deno check supabase/functions/scrape-competitions/index.ts supabase/functions/scrape-hoopers-competitions/index.ts supabase/functions/send-competition-push/index.ts
+deno check --node-modules-dir=none --no-config --no-lock supabase/functions/scrape-competitions/index.ts supabase/functions/scrape-hoopers-competitions/index.ts supabase/functions/send-competition-push/index.ts
 ```
+
+Edge-kontrollen använder Denos globala npm-cache. Repots `package.json` får
+annars Deno att leta i frontendens manuellt installerade `node_modules`, där
+edgepaketet `web-push` inte finns. Flaggorna håller kontrollen fristående från
+frontendens installation och skapar ingen separat låsfil i projektroten.
+Alla tre funktionerna typkontrolleras fortfarande. Se
+<https://docs.deno.com/runtime/fundamentals/node/#control-node_modules>.
 
 SQL-testet kör verklig Postgres via PGlite. Det testar transaktioner, bevarade
 ID:n, skydd för andra källor, entydiga alias, återaktivering, upprepade körningar,

@@ -33,7 +33,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("calendar distinguishes a failed fetch from an empty list and retries", async ({ page }) => {
+test("calendar distinguishes a failed fetch from an empty list and retries", async ({ page }, testInfo) => {
   let fails = true;
   await mockCalendar(page, () => fails);
   await page.goto("/tavlingar");
@@ -44,6 +44,7 @@ test("calendar distinguishes a failed fetch from an empty list and retries", asy
   await expect(page.getByRole("link", { name: agility.competition_name, exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: hoopers.competition_name, exact: true })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("calendar.png"), fullPage: true });
 
   fails = true;
   await page.getByRole("button", { name: "Uppdatera listan", exact: true }).click();

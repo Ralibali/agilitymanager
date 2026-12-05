@@ -65,6 +65,14 @@ jobs:
       - name: Typecheck and production build
         run: npm run build
 
+      - name: Production preview for visual review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: production-preview
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
@@ -88,23 +96,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install locked dependencies
-        run: npm ci --no-audit --no-fund
-
       - name: Setup Deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
           deno-version: v2.x
 
       - name: Typecheck planner-social Edge Function
-        run: deno check supabase/functions/planner-social/index.ts
+        run: deno check --node-modules-dir=none --no-config --no-lock supabase/functions/planner-social/index.ts
 
       - name: Typecheck competition import Edge Functions
-        run: deno check supabase/functions/scrape-competitions/index.ts supabase/functions/scrape-hoopers-competitions/index.ts supabase/functions/send-competition-push/index.ts
+        run: deno check --node-modules-dir=none --no-config --no-lock supabase/functions/scrape-competitions/index.ts supabase/functions/scrape-hoopers-competitions/index.ts supabase/functions/send-competition-push/index.ts
 

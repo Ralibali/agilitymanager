@@ -55,3 +55,24 @@ test("failed sign in keeps the form open with a clear error", async ({ page }) =
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Logga in", exact: true })).toBeEnabled();
 });
+
+test("training keeps a completed session after reloading", async ({ page }, testInfo) => {
+  await page.goto("/traning");
+  await page.getByRole("button", { name: "Nytt träningspass", exact: true }).click();
+  await page.getByLabel("Passets namn", { exact: true }).fill("Trygg slalomingång");
+  await page.getByLabel("Hund / ekipage", { exact: true }).fill("Rio");
+  await page.getByLabel("Mål för passet", { exact: true }).fill("Tre lugna ingångar från båda sidor.");
+  await page.getByRole("button", { name: "Spara pass", exact: true }).click();
+  await expect(page.getByText("Sparat i den här webbläsaren", { exact: true })).toBeVisible();
+  await page.getByLabel("Passet är genomfört", { exact: true }).check();
+  await page.getByLabel("Nästa steg", { exact: true }).fill("Öka avståndet ett steg.");
+  await page.getByRole("button", { name: "Spara pass", exact: true }).click();
+  await expect(page.getByText("Sparat i den här webbläsaren", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "0 planerade · 1 genomförda", exact: true })).toBeVisible();
+  await expect(page.getByText("Trygg slalomingång", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_training_sessions_v1")!).sessions[0]))
+    .toMatchObject({ title: "Trygg slalomingång", dog: "Rio", completed: true, nextStep: "Öka avståndet ett steg." });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("training.png"), fullPage: true });
+});

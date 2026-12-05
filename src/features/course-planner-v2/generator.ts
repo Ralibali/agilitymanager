@@ -20,6 +20,11 @@
  * Deterministisk: samma seed + inställningar ger samma bana (tidsbudgeten är
  * bara ett skyddsnät för mycket långsamma enheter).
  *
+ * **Träningsbana** (`classTemplate: null`): 4–14 hinder på valfri yta med ett
+ * fokus (slalom, kontaktfält, tunnlar …). Samma säkerhetsavstånd och
+ * hundlinje som tävlingsbanorna, men utan klasskraven (antal hinder,
+ * hoppassager, ansats på 6 m och banytans minimimått).
+ *
  * OBS: generatorn är ett planeringsverktyg. Den följer samma maskinellt
  * kontrollerbara regler som regelkontrollen — domarens bedömning på plats
  * ersätts inte.
@@ -48,14 +53,58 @@ export const GENERATOR_STYLES: Array<{ key: GeneratorStyle; label: string; hint:
   { key: "technical", label: "Teknisk", hint: "Skarpa svängar, korsande linjer och fler byten" },
 ];
 
+export type TrainingFocus = "mixed" | "jumps" | "weave" | "contacts" | "hoops" | "tunnels" | "barrels";
+
+export const TRAINING_FOCUS: Record<Sport, Array<{ key: TrainingFocus; label: string; hint: string }>> = {
+  agility: [
+    { key: "mixed", label: "Blandat", hint: "Hopp, tunnel och ett specialhinder" },
+    { key: "jumps", label: "Hopp & tunnel", hint: "Linjer och svängar" },
+    { key: "weave", label: "Slalom", hint: "In- och utgångar" },
+    { key: "contacts", label: "Kontaktfält", hint: "A-hinder, balansbom eller gunga" },
+  ],
+  hoopers: [
+    { key: "mixed", label: "Blandat", hint: "Hoops, tunnel och tunna" },
+    { key: "hoops", label: "Bara hoops", hint: "Rena linjer och dirigering" },
+    { key: "tunnels", label: "Tunnlar", hint: "Tunnelingångar på avstånd" },
+    { key: "barrels", label: "Tunnor", hint: "Runda tunnan åt båda hållen" },
+  ],
+};
+
+/** Träningsbana: tillåtet antal hinder och standardvärdet. */
+export const TRAINING_OBSTACLE_RANGE: readonly [number, number] = [4, 14];
+export const DEFAULT_TRAINING_COUNT = 8;
+
+/**
+ * Flest hinder som får plats på ytan med tävlingsbanornas säkerhetsavstånd
+ * (ungefär 34 m² per hinder i agility, 28 m² i hoopers — långa slalom och
+ * kontaktfält tar mer plats).
+ */
+export function trainingMaxObstacles(sport: Sport, arenaWidthM: number, arenaHeightM: number, focus?: TrainingFocus): number {
+  const perObstacle = sport === "hoopers" ? 28 : focus === "contacts" ? 40 : focus === "weave" ? 36 : 34;
+  const [lo, hi] = TRAINING_OBSTACLE_RANGE;
+  return Math.max(lo, Math.min(hi, Math.floor((arenaWidthM * arenaHeightM) / perObstacle)));
+}
+
+/** Standardantal för en träningsbana på ytan. */
+export function defaultTrainingCount(sport: Sport, arenaWidthM: number, arenaHeightM: number, focus?: TrainingFocus): number {
+  return Math.min(DEFAULT_TRAINING_COUNT, trainingMaxObstacles(sport, arenaWidthM, arenaHeightM, focus));
+}
+/** Träningsbana: ansats före första och utgång efter sista hindret (m). */
+const TRAINING_RUNUP_M = 3.0;
+/** Klasskrav som inte gäller en träningsbana (banytans minimimått). */
+const TRAINING_IGNORED_CODES = new Set(["hoopers_arena_below_min", "hoopers_arena_short_side_below_min"]);
+
 export interface GenerateOptions {
   sport: Sport;
   ruleSetId?: string;
-  classTemplate: ClassTemplateKey;
+  /** Klassmall — `null` ger en träningsbana utan klasskrav. */
+  classTemplate: ClassTemplateKey | null;
+  /** Träningsbana: vad passet fokuserar på (default "mixed"). */
+  focus?: TrainingFocus;
   sizeClass: SizeClassKey;
   arenaWidthM: number;
   arenaHeightM: number;
-  /** Antal tävlingshinder. Saknas → mitt i klassens intervall. */
+  /** Antal hinder. Saknas → mitt i klassens intervall (träning: 8). */
   obstacleCount?: number;
   style?: GeneratorStyle;
   seed?: number;
@@ -73,6 +122,9 @@ export interface GeneratedCourse {
   seed: number;
   attempts: number;
   style: GeneratorStyle;
+  /** "training" när banan saknar klassmall. */
+  mode: "competition" | "training";
+  focus?: TrainingFocus;
   obstacleCount: number;
   difficultyScore: number;
   flowScore: number;
@@ -149,14 +201,14 @@ function segSegDist(a1: V, a2: V, b1: V, b2: V): number {
   return Math.min(segPointDist(a1, b1, b2), segPointDist(a2, b1, b2), segPointDist(b1, a1, a2), segPointDist(b2, a1, a2));
 }
 
-function segmentsIntersect(a1: V, a2: V, b1: V, b2: V): boolean {
+export function segmentsIntersect(a1: V, a2: V, b1: V, b2: V): boolean {
   const d = (p: V, q: V, r: V) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
   const d1 = d(b1, b2, a1), d2 = d(b1, b2, a2), d3 = d(a1, a2, b1), d4 = d(a1, a2, b2);
   return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
 }
 
 /** Avstånd från punkt `p` i riktning `dir` till banområdets kant. */
-function rayToBoundary(p: V, dir: V, w: number, h: number): number {
+export function rayToBoundary(p: V, dir: V, w: number, h: number): number {
   const hits: number[] = [];
   if (Math.abs(dir.x) > 1e-9) for (const x of [0, w]) { const t = (x - p.x) / dir.x; if (t >= 0) hits.push(t); }
   if (Math.abs(dir.y) > 1e-9) for (const y of [0, h]) { const t = (y - p.y) / dir.y; if (t >= 0) hits.push(t); }
@@ -164,7 +216,7 @@ function rayToBoundary(p: V, dir: V, w: number, h: number): number {
 }
 
 /** Hindrets "skelett": polylinje + radie — för avstånd mellan hinder och hundlinje. */
-interface Skeleton { pts: V[]; r: number }
+export interface Skeleton { pts: V[]; r: number }
 
 function skeletonGap(a: Skeleton, b: Skeleton): number {
   let best = Infinity;
@@ -174,7 +226,7 @@ function skeletonGap(a: Skeleton, b: Skeleton): number {
   return best - a.r - b.r;
 }
 
-function pointToSkeleton(p: V, s: Skeleton): number {
+export function pointToSkeleton(p: V, s: Skeleton): number {
   if (s.pts.length === 1) return dist(p, s.pts[0]) - s.r;
   let best = Infinity;
   for (let i = 1; i < s.pts.length; i++) best = Math.min(best, segPointDist(p, s.pts[i - 1], s.pts[i]));
@@ -216,7 +268,7 @@ function aabbOf(ob: PlacedObstacle): AABB {
   return rotatedAabb({ x: ob.x, y: ob.y }, w, d, ob.rotation);
 }
 
-function skeletonOf(ob: PlacedObstacle): Skeleton {
+export function skeletonOf(ob: PlacedObstacle): Skeleton {
   const { w, d } = obstacleSizeM(ob, 0.4);
   const c = { x: ob.x, y: ob.y };
   switch (ob.type) {
@@ -308,7 +360,8 @@ function landingPoints(g: Pick<GenObstacle, "anchors" | "ob">): V[] {
 
 interface Constraints {
   sport: Sport;
-  tpl: ClassTemplate;
+  /** `null` = träningsbana. */
+  tpl: ClassTemplate | null;
   rs: RuleSet;
   w: number;
   h: number;
@@ -330,16 +383,19 @@ function resolveTemplate(rs: RuleSet, key: ClassTemplateKey): ClassTemplate | un
   return rs.classTemplates.find((t) => t.key === key) ?? CLASS_TEMPLATES.find((t) => t.key === key);
 }
 
-function constraintsFor(opts: GenerateOptions, rs: RuleSet, tpl: ClassTemplate, rng: Rng): Constraints {
+function constraintsFor(opts: GenerateOptions, rs: RuleSet, tpl: ClassTemplate | null, rng: Rng): Constraints {
   const w = opts.arenaWidthM;
   const h = opts.arenaHeightM;
   if (opts.sport === "hoopers") {
     const s = rs.safetyRules;
-    const min = s.hoopersConsecutiveMinMByClass?.[tpl.key] ?? s.minSafeM ?? 5;
-    const max = s.hoopersConsecutiveMaxMByClass?.[tpl.key] ?? min + 2;
+    // Träningsbanor följer regelverkets första (lägsta) klass: kortast
+    // avstånd och dirigeringsområde närmast hindren.
+    const key = tpl?.key ?? rs.classTemplates.find((t) => t.sport === "hoopers")?.key ?? "hoopers_1";
+    const min = s.hoopersConsecutiveMinMByClass?.[key] ?? s.minSafeM ?? 5;
+    const max = s.hoopersConsecutiveMaxMByClass?.[key] ?? min + 2;
     const isSmall = opts.sizeClass === "XS" || opts.sizeClass === "S";
-    const maxZone = (isSmall ? s.hoopersMaxDistanceFromHandlerZoneMByClassSmall?.[tpl.key] : undefined)
-      ?? s.hoopersMaxDistanceFromHandlerZoneMByClass?.[tpl.key] ?? 20;
+    const maxZone = (isSmall ? s.hoopersMaxDistanceFromHandlerZoneMByClassSmall?.[key] : undefined)
+      ?? s.hoopersMaxDistanceFromHandlerZoneMByClass?.[key] ?? 20;
     const zoneMin = (s.hoopersHandlerZoneMinM ?? 3) + 0.4;
     const center = {
       x: round2(w / 2 + (rng() - 0.5) * Math.min(4, w * 0.12)),
@@ -361,10 +417,11 @@ function constraintsFor(opts: GenerateOptions, rs: RuleSet, tpl: ClassTemplate, 
   const maxM = rs.courseRules?.maxConsecutiveM ?? minM + 2;
   return {
     sport: "agility", tpl, rs, w, h,
-    dLo: minM + 0.25, dHi: maxM - 0.4,
+    // Träning: samma minsta avstånd som tävling, men längre raksträckor tillåts.
+    dLo: minM + 0.25, dHi: tpl ? maxM - 0.4 : maxM + 0.6,
     metric: "path",
     borderM: (rs.courseRules?.minBorderClearanceM ?? 1) + 0.1,
-    runUpM: (rs.courseRules?.minRunUpM ?? 6) + 0.35,
+    runUpM: (tpl ? rs.courseRules?.minRunUpM ?? 6 : TRAINING_RUNUP_M) + 0.35,
     pathClearM: 1.0,
     offSequenceMinM: 3.0,
   };
@@ -420,10 +477,19 @@ export function buildRecipe(sport: Sport, tpl: ClassTemplate, count: number, rng
       if (allowed.has("combo")) specials.push("combo");
     }
   }
-  if (n < 2 || specials.length > n - 2) return null;
+  return placeSpecials(sport, n, filler, specials, 2, rng);
+}
 
-  // Fördela specialhindren på plats 2..n−1 (index 1..n−2) med regler för
-  // ordningen. Några försök med full spridning, sedan mjukare krav.
+/**
+ * Fördela specialhindren på plats 2..n−1 (index 1..n−2) med regler för
+ * ordningen: aldrig två kontaktfält i rad, slalom inte för nära start/mål
+ * (`weaveGap` platser), helst inte två specialhinder intill varandra.
+ * Några försök med full spridning, sedan mjukare krav.
+ */
+function placeSpecials(
+  sport: Sport, n: number, filler: ObstacleTypeV2, specials: ObstacleTypeV2[], weaveGap: number, rng: Rng,
+): ObstacleTypeV2[] | null {
+  if (n < 2 || specials.length > n - 2) return null;
   const inner = n - 2;
   for (let attempt = 0; attempt < 80; attempt++) {
     const relaxed = attempt >= 40;
@@ -438,7 +504,7 @@ export function buildRecipe(sport: Sport, tpl: ClassTemplate, count: number, rng
         const prev = i > 0 ? slots[i - 1] : null;
         const next = i < inner - 1 ? slots[i + 1] : null;
         if (CONTACTS.has(t) && ((prev && CONTACTS.has(prev)) || (next && CONTACTS.has(next)))) continue;
-        if (t.startsWith("weave") && (pos <= 1 || pos >= n - 2)) continue;
+        if (t.startsWith("weave") && (pos < weaveGap || pos > n - 1 - weaveGap)) continue;
         if (!relaxed && (prev || next)) continue;
         if (sport === "hoopers" && (prev === t || next === t)) continue;
         candidates.push(i);
@@ -449,6 +515,50 @@ export function buildRecipe(sport: Sport, tpl: ClassTemplate, count: number, rng
     if (ok) return [filler, ...slots.map((s) => s ?? filler), filler];
   }
   return null;
+}
+
+/** Träningsbanans hinder i banordning — hopp/hoop först och sist. */
+export function buildTrainingRecipe(
+  sport: Sport, focus: TrainingFocus, count: number, rng: Rng, arena?: { w: number; h: number },
+): ObstacleTypeV2[] | null {
+  const n = Math.round(count);
+  // Balansbommen är 10,7 m lång — på en liten yta blir den sällan bra.
+  const roomy = !arena || (Math.min(arena.w, arena.h) >= 20 && arena.w * arena.h >= 550);
+  const specials: ObstacleTypeV2[] = [];
+  if (sport === "hoopers") {
+    const f = TRAINING_FOCUS.hoopers.some((x) => x.key === focus) ? focus : "mixed";
+    const tunnels = f === "tunnels" ? (n >= 8 ? 2 : 1) : f === "mixed" && n >= 5 ? 1 : 0;
+    const barrels = f === "barrels" ? (n >= 8 ? 2 : 1) : f === "mixed" && n >= 6 ? 1 : 0;
+    for (let i = 0; i < tunnels; i++) specials.push("tunnel");
+    for (let i = 0; i < barrels; i++) specials.push("barrel");
+    return placeSpecials(sport, n, "hoop", specials, 1, rng);
+  }
+  const f = TRAINING_FOCUS.agility.some((x) => x.key === focus) ? focus : "mixed";
+  const contactWeights = [["aframe", 0.45], ["dogwalk", roomy ? 0.4 : 0.05], ["seesaw", 0.15]] as const;
+  const contact = () => weighted(rng, contactWeights);
+  if (f === "jumps") {
+    const tunnels = n >= 9 ? 2 : n >= 5 ? 1 : 0;
+    for (let i = 0; i < tunnels; i++) specials.push("tunnel");
+    if (n >= 7 && rng() < 0.5) specials.push("combo");
+  } else if (f === "weave") {
+    specials.push("weave_12");
+    if (n >= 6) specials.push("tunnel");
+  } else if (f === "contacts") {
+    const first = contact();
+    specials.push(first);
+    if (n >= 10) {
+      const second = weighted(rng, contactWeights.filter(([t]) => t !== first));
+      specials.push(second);
+    }
+    if (n >= 6) specials.push("tunnel");
+  } else {
+    if (n >= 5) specials.push("tunnel");
+    if (n >= 11) specials.push("tunnel");
+    const pool: ObstacleTypeV2[] = roomy ? ["weave_12", "aframe", "dogwalk", "tire", "wall"] : ["weave_12", "aframe", "tire", "wall"];
+    if (n >= 6) specials.push(pick(rng, pool));
+    if (n >= 11) specials.push(pick(rng, pool.filter((t) => t !== specials[specials.length - 1])));
+  }
+  return placeSpecials(sport, n, "jump", specials, 1, rng);
 }
 
 /* ───────────── Svängar per stil ───────────── */
@@ -880,13 +990,15 @@ export function generateCourse(opts: GenerateOptions): GeneratedCourse | null {
   const rs = getRuleSet(opts.ruleSetId ?? getDefaultRuleSetIdForSport(opts.sport))
     ?? getRuleSet(getDefaultRuleSetIdForSport(opts.sport));
   if (!rs || rs.sport !== opts.sport) return null;
-  const tpl = resolveTemplate(rs, opts.classTemplate);
-  if (!tpl || tpl.sport !== opts.sport) return null;
+  const training = opts.classTemplate == null;
+  const tpl = opts.classTemplate == null ? null : resolveTemplate(rs, opts.classTemplate) ?? null;
+  if (!training && (!tpl || tpl.sport !== opts.sport)) return null;
+  const focus: TrainingFocus = opts.focus ?? "mixed";
   const seed = Math.floor(opts.seed ?? Date.now()) >>> 0;
   const rng = mulberry32(seed);
-  const style = opts.style ?? defaultStyleFor(tpl.key);
-  const [minN, maxN] = tpl.obstacleRange;
-  const count = clamp(Math.round(opts.obstacleCount ?? defaultObstacleCount(tpl)), minN, maxN);
+  const style = opts.style ?? (tpl ? defaultStyleFor(tpl.key) : "balanced");
+  const [minN, maxN] = tpl ? tpl.obstacleRange : TRAINING_OBSTACLE_RANGE;
+  const count = clamp(Math.round(opts.obstacleCount ?? (tpl ? defaultObstacleCount(tpl) : DEFAULT_TRAINING_COUNT)), minN, maxN);
   const maxAttempts = opts.maxAttempts ?? 70;
   const budget = opts.budgetMs ?? 2500;
   const deadline = now() + budget;
@@ -901,7 +1013,9 @@ export function generateCourse(opts: GenerateOptions): GeneratedCourse | null {
   while (attempts < maxAttempts && accepted.length < 4) {
     attempts++;
     const c = constraintsFor(opts, rs, tpl, rng);
-    const recipe = buildRecipe(opts.sport, tpl, count, rng);
+    const recipe = tpl
+      ? buildRecipe(opts.sport, tpl, count, rng)
+      : buildTrainingRecipe(opts.sport, focus, count, rng, { w: opts.arenaWidthM, h: opts.arenaHeightM });
     if (!recipe) break;
     const ctx: BuildContext = { c, style, rng, placed: [], turnBalance: 0 };
     const placed = construct(ctx, recipe);
@@ -909,8 +1023,8 @@ export function generateCourse(opts: GenerateOptions): GeneratedCourse | null {
     if (obstacles) {
       const issues = validateCourse({
         sport: opts.sport, sizeClass: opts.sizeClass, arenaWidthM: opts.arenaWidthM, arenaHeightM: opts.arenaHeightM,
-        classTemplate: tpl.key, obstacles: obstacles.map((o) => ({ ...o })), ruleSetId: rs.id,
-      }).filter((i) => i.level !== "info");
+        classTemplate: tpl?.key ?? null, obstacles: obstacles.map((o) => ({ ...o })), ruleSetId: rs.id,
+      }).filter((i) => i.level !== "info" && !(training && TRAINING_IGNORED_CODES.has(i.code)));
       const analysis = analyzeCourse(obstacles.filter((o) => o.number != null).map((o) => ({ ...o })));
       const result: Result = { obstacles, issues, analysis, fit: styleFit(style, analysis) };
       if (issues.length === 0) {
@@ -934,6 +1048,8 @@ export function generateCourse(opts: GenerateOptions): GeneratedCourse | null {
     seed,
     attempts,
     style,
+    mode: training ? "training" : "competition",
+    ...(training ? { focus } : {}),
     obstacleCount: count,
     difficultyScore: chosen.analysis.difficultyScore,
     flowScore: chosen.analysis.flowScore,

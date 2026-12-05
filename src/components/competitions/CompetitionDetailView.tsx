@@ -9,7 +9,7 @@ import { MatchExplainer } from "./MatchExplainer";
 import {
   buildIcs,
   dateRange,
-  deadlineInfo,
+  competitionRegistration,
   downloadIcs,
   longDate,
   relativeUpdated,
@@ -44,7 +44,7 @@ export function CompetitionDetailView({
   related: UnifiedCompetition[];
   notes?: string;
 }) {
-  const deadline = deadlineInfo(comp.registrationCloses);
+  const deadline = competitionRegistration(comp);
   const provisional = (comp.status ?? "").toLowerCase().includes("ansökt");
   const todayIso = new Date().toLocaleDateString("sv-SE");
   const started = !!comp.dateStart && comp.dateStart.slice(0, 10) <= todayIso;
@@ -161,7 +161,7 @@ export function CompetitionDetailView({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border-2 border-ink/15 px-6 py-3 text-sm font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
               >
-                Till anmälan <ExternalLink className="h-4 w-4" />
+                {comp.sport === "agility" ? "Visa i Agida" : "Visa hos arrangören"} <ExternalLink className="h-4 w-4" />
               </a>
             )}
           </div>

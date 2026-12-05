@@ -61,6 +61,8 @@ export interface UnifiedCompetition {
   dateStart: string | null;
   dateEnd: string | null;
   registrationCloses: string | null;
+  registrationOpens?: string | null;
+  statusCode?: string | null;
   classes: string[];
   judges: string[];
   status: string | null;
@@ -122,6 +124,7 @@ export function agilityToUnified(c: AgilityCompetition): UnifiedCompetition {
     classes: [...(c.classes_agility ?? []), ...(c.classes_hopp ?? []), ...(c.classes_other ?? [])],
     judges: normalizeJudges(c.judges ?? []),
     status: c.status,
+    statusCode: c.status_code,
     sourceUrl: c.source_url,
     path: `/tavlingar/${encodeURIComponent(c.id)}/${buildCompetitionSlug({
       club,
@@ -147,6 +150,7 @@ export function hoopersToUnified(c: HoopersCompetition): UnifiedCompetition {
     dateStart: c.date,
     dateEnd: c.date,
     registrationCloses: c.registration_closes,
+    registrationOpens: c.registration_opens,
     classes: c.classes ?? [],
     judges: normalizeJudges([c.judge]),
     status: c.registration_status,
@@ -250,9 +254,49 @@ export function deadlineInfo(registrationCloses: string | null, now: Date = new 
   return { tone: "open", label: `Anmälan öppen — ${days} dagar kvar` };
 }
 
-/** Sant när anmälan bevisligen är öppen. Saknat datum räknas inte som öppet. */
-export function registrationOpen(registrationCloses: string | null, now: Date = new Date()): boolean {
-  const tone = deadlineInfo(registrationCloses, now).tone;
+const sourceLabel = (label?: string | null) => stripHtml(label).normalize("NFC").toLocaleLowerCase("sv");
+
+type SourceRegistration = "cancelled" | "closed" | "pending" | "open" | "unknown";
+
+export function competitionRegistrationSource(c: UnifiedCompetition): SourceRegistration {
+  const values = [sourceLabel(c.status), sourceLabel(c.statusCode)];
+  const has = (labels: string[]) => values.some((value) => labels.includes(value));
+  if (has(["inställd", "inställd tävling", "tävlingen är inställd"])) return "cancelled";
+  if (has(["stängd", "stängd för anmälan", "anmälan stängd"])) return "closed";
+  if (has(["ansökt", "godkänd", "ännu inte öppen för anmälan", "inte öppen för anmälan"])) return "pending";
+  if (has(["öppen", "öppen för anmälan", "anmälan öppen"])) return "open";
+  return "unknown";
+}
+
+const stockholmDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" });
+
+function dateOnly(value: string | null | undefined): string | null {
+  const date = value?.slice(0, 10);
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === date ? date : null;
+}
+
+export function competitionRegistration(c: UnifiedCompetition, now = new Date()): DeadlineInfo {
+  const source = competitionRegistrationSource(c);
+  if (source === "cancelled") return { tone: "closed", label: "Tävlingen är inställd" };
+  const today = stockholmDate.format(now);
+  const close = dateOnly(c.registrationCloses);
+  const opens = c.sport === "hoopers" ? dateOnly(c.registrationOpens) : null;
+  if (source === "closed" || (close && close < today)) return { tone: "closed", label: "Anmälan stängd" };
+  if (opens && opens > today) return { tone: "unknown", label: `Anmälan öppnar ${opens}` };
+  if (source === "pending") return { tone: "unknown", label: "Anmälan har inte öppnat" };
+  // SHoK anger öppnings- och stängningsdag separat, till skillnad från Agida.
+  const shokWindow = c.sport === "hoopers" && opens && close && opens <= today && close >= today
+    && !sourceLabel(c.status);
+  if (source !== "open" && !shokWindow) return { tone: "unknown", label: "Anmälningsstatus okänd" };
+  if (!close) return { tone: "open", label: "Öppen enligt källan" };
+  const [year, month, day] = today.split("-").map(Number);
+  return deadlineInfo(close, new Date(year, month - 1, day, 12));
+}
+
+export function registrationOpen(c: UnifiedCompetition, now = new Date()): boolean {
+  const tone = competitionRegistration(c, now).tone;
   return tone === "open" || tone === "urgent";
 }
 

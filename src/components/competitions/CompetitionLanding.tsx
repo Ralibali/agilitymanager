@@ -62,7 +62,7 @@ export function CompetitionLanding({
   const comps = useMemo(() => all.filter(match), [all, match]);
   const text = (value: LandingText) => (typeof value === "function" ? value(comps) : value);
   const seoTitleText = text(seoTitle);
-  const openCount = comps.filter((c) => registrationOpen(c.registrationCloses)).length;
+  const openCount = comps.filter((c) => registrationOpen(c)).length;
 
   const groups = useMemo(() => {
     const byMonth = new Map<string, UnifiedCompetition[]>();

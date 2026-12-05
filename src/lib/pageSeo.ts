@@ -19,7 +19,7 @@ export const PAGE_SEO = {
     title: FIRST_BYTE_ROUTES["/"].title,
     description: FIRST_BYTE_ROUTES["/"].description,
     canonicalPath: "/",
-    h1: "Hitta tävlingen. Rita banan. Träna smartare.",
+    h1: "Planera banor. Hitta tävlingar.",
     intro: "AgilityManager samlar banplanerare, tävlingskalender, träning och kunskapsbank för agility och hoopers i Sverige.",
   },
   planner: {

@@ -14,6 +14,7 @@ export default defineConfig({
   reporter: process.env.CI ? "list" : "line",
   use: {
     baseURL: "http://127.0.0.1:8080",
+    launchOptions: { args: ["--disable-dev-shm-usage"] },
     trace: "retain-on-failure",
   },
   projects: [

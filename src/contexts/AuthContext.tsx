@@ -29,18 +29,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadSupabase()
       .then((supabase) => {
         if (!mounted) return;
-        supabase.auth.getSession().then(({ data }) => {
-          if (!mounted) return;
-          setUser(data.session?.user ?? null);
-          setLoading(false);
-        }).catch(() => {
-          if (mounted) setLoading(false);
-        });
+        let receivedAuthEvent = false;
         const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!mounted) return;
+          receivedAuthEvent = true;
           setUser(session?.user ?? null);
           setLoading(false);
         });
         unsubscribe = () => sub.subscription.unsubscribe();
+        supabase.auth.getSession().then(({ data, error }) => {
+          // A slow initial read cannot restore a session after a newer sign-out.
+          if (!mounted || receivedAuthEvent) return;
+          if (error) { setLoading(false); return; }
+          setUser(data.session?.user ?? null);
+          setLoading(false);
+        }).catch(() => {
+          if (mounted && !receivedAuthEvent) setLoading(false);
+        });
       })
       .catch(() => {
         if (mounted) setLoading(false);
@@ -54,7 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     if (!isSupabaseConfigured) return;
     const supabase = await loadSupabase();
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
   return (

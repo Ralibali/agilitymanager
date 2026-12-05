@@ -45,7 +45,7 @@ export function CanvasText({
   const { texture, aspect } = useMemo(() => {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    const font = `${fontWeight} ${PX_PER_EM}px Archivo, "Helvetica Neue", Arial, sans-serif`;
+    const font = `${fontWeight} ${PX_PER_EM}px Roboto, "Helvetica Neue", Arial, sans-serif`;
     const outlinePx = outlineWidth > 0 ? Math.max(2, (outlineWidth / fontSize) * PX_PER_EM * 2) : 0;
     let width = PX_PER_EM;
     if (ctx) {

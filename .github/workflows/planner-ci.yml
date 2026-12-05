@@ -59,6 +59,9 @@ jobs:
       - name: Full test suite
         run: npm test
 
+      - name: Competition import database regressions
+        run: node scripts/verify-competition-import-db.mjs
+
       - name: Typecheck and production build
         run: npm run build
 
@@ -101,4 +104,7 @@ jobs:
 
       - name: Typecheck planner-social Edge Function
         run: deno check supabase/functions/planner-social/index.ts
+
+      - name: Typecheck competition import Edge Functions
+        run: deno check supabase/functions/scrape-competitions/index.ts supabase/functions/scrape-hoopers-competitions/index.ts supabase/functions/send-competition-push/index.ts
 

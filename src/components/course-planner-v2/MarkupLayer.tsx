@@ -39,7 +39,7 @@ export function CueGlyph({ kind, text, detail }: { kind: CueKind; text?: string;
   const r = 0.62 * detail;
   const def = getCueDef(kind);
   const label = (fs: number, fill: string) => (
-    <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="900" fill={fill} fontFamily="Archivo, sans-serif">
+    <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="900" fill={fill} fontFamily="Roboto, sans-serif">
       {def.short}
     </text>
   );
@@ -97,7 +97,7 @@ export function CueGlyph({ kind, text, detail }: { kind: CueKind; text?: string;
               fontSize={fs}
               fontWeight="700"
               fill="#161812"
-              fontFamily="Archivo, sans-serif"
+              fontFamily="Roboto, sans-serif"
             >
               {line}
             </text>

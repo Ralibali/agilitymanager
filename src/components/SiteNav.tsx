@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { Menu, X, ArrowRight, ChevronDown, UserRound } from "lucide-react";
-import { Paw } from "./Marquee";
 
 /**
  * Huvudnavigationen är grupperad i fyra produktområden plus kontoytan, så att
@@ -59,13 +58,12 @@ const ACCOUNT_LINK = { to: "/mitt-agilitymanager", label: "Mitt AgilityManager" 
 
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label="AgilityManager – startsida">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-tang text-ink shadow-hard-sm transition-transform duration-300 group-hover:rotate-[-8deg]">
-        <Paw className="h-5 w-5" />
-      </span>
-      <span className={`font-display text-[1.45rem] leading-none tracking-[0.05em] ${dark ? "text-paper" : "text-ink"}`}>
-        Agility<span className="text-forest">Manager</span>
-      </span>
+    <Link to="/" className={`am-brand ${dark ? "text-paper" : "text-ink"}`} aria-label="AgilityManager – startsida">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="currentColor" strokeWidth="2.2" />
+        <path d="M12 22C12 16.5 15 12 19.5 12C22.5 12 24.5 14 24.5 16.8C24.5 19.5 22 21.5 18.5 21.5C16.2 21.5 14.8 20.2 14.8 18.4C14.8 16.6 16.2 15.4 18 15.4C19.8 15.4 21 16.8 21 18.8C21 21.5 22.8 23.2 25 23.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+      <span>agilitymanager</span>
     </Link>
   );
 }
@@ -111,16 +109,14 @@ function DesktopGroup({ group, active }: { group: NavGroup; active: boolean }) {
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); requestAnimationFrame(() => ref.current?.querySelector('a')?.focus()); }
         }}
-        className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-          active ? "bg-ink text-paper" : "text-ink/70 hover:bg-ink/5 hover:text-ink"
-        }`}
+        className={`am-nav-link ${active ? "is-active" : ""}`}
       >
         {group.label}
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open ? (
         <div className="absolute left-0 top-full w-[19rem] pt-2">
-          <ul id={menuId} className="overflow-hidden rounded-2xl border-2 border-ink bg-paper p-1.5 shadow-hard">
+          <ul id={menuId} className="am-nav-dropdown">
             {group.links.map((l) => (
               <li key={l.to}>
                 <Link
@@ -162,6 +158,13 @@ export function SiteNav() {
   }, []);
 
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     if (!open) return;
     const focusable = () => Array.from(mobileMenu.current?.querySelectorAll<HTMLElement>('a[href], button') || []);
@@ -192,43 +195,45 @@ export function SiteNav() {
 
   return (
     <>
+      <a href="#innehall" className="am-skip-link" onClick={(event) => {
+        const content = document.querySelector<HTMLElement>("main") ?? document.querySelector<HTMLElement>("h1");
+        if (content) { event.preventDefault(); content.setAttribute("tabindex", "-1"); content.focus(); }
+      }}>Hoppa till innehållet</a>
       <header className="fixed inset-x-0 top-0 z-50 transition-all duration-300">
         <div
           className={`border-b transition-all duration-300 ${
             scrolled
               ? "border-ink/10 bg-paper backdrop-blur-md"
-              : "border-transparent bg-paper backdrop-blur-sm"
+              : "border-ink/10 bg-paper"
           }`}
         >
-          <div className="mx-auto flex h-[4.25rem] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="am-topbar mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-9">
           <Logo />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Huvudmeny">
             {NAV_GROUPS.map((g) => (
               <DesktopGroup key={g.label} group={g} active={isGroupActive(g)} />
             ))}
-            <NavLink to="/priser" className="rounded-full px-3 py-2 text-sm font-semibold text-ink/80">Priser</NavLink>
+            <NavLink to="/priser" className={({ isActive }) => `am-nav-link ${isActive ? "is-active" : ""}`}>Gratis</NavLink>
             <NavLink
               to={ACCOUNT_LINK.to}
               className={({ isActive }) =>
-                `flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-                  isActive ? "bg-ink text-paper" : "text-ink/70 hover:bg-ink/5 hover:text-ink"
-                }`
+                `am-account-link ml-3 ${isActive ? "is-active" : ""}`
               }
             >
-              <UserRound className="h-4 w-4" aria-hidden /> {ACCOUNT_LINK.label}
+              <UserRound className="h-4 w-4" aria-hidden /> Min översikt
             </NavLink>
           </nav>
           <div className="flex items-center gap-2.5">
             <Link
               to="/banplanerare"
-              className={`pressable shadow-hard-sm hidden items-center gap-2 rounded-full border-2 border-ink whitespace-nowrap px-4 py-2.5 text-[0.84rem] font-bold text-ink sm:inline-flex ${location.pathname.startsWith("/tavlingar") ? "bg-paper" : "bg-tang"}`}
+              className="am-nav-cta hidden sm:inline-flex"
             >
               Rita gratis <ArrowRight className="h-4 w-4" />
             </Link>
             <button
               ref={mobileTrigger}
               onClick={() => setOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-paper lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-xl border border-ink/15 bg-white lg:hidden"
               aria-label="Öppna meny"
               aria-expanded={open}
               aria-controls="mobile-site-menu"
@@ -253,7 +258,7 @@ export function SiteNav() {
         inert={!open}
         aria-hidden={!open}
       >
-        <div className="flex h-[4.25rem] items-center justify-between px-4 sm:px-6">
+        <div className="am-topbar flex shrink-0 items-center justify-between px-4 sm:px-6">
           <Logo dark />
           <button
             onClick={() => setOpen(false)}

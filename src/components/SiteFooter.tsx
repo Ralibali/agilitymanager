@@ -1,6 +1,6 @@
 import { AffiliateBanner } from "./AffiliateBanner";
 import { Link } from "react-router";
-import { Paw } from "./Marquee";
+import { Logo } from "./SiteNav";
 import { openCookieSettings } from "@/lib/privacyConsent";
 
 const COLS: { title: string; links: { to: string; label: string }[] }[] = [
@@ -52,26 +52,19 @@ export function SiteFooter() {
   return (
     <>
     <AffiliateBanner />
-    <footer className="relative overflow-hidden bg-ink text-paper">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 sm:pt-20">
+    <footer className="am-footer">
+      <div className="am-footer-grid">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-tang text-ink">
-                <Paw className="h-5 w-5" />
-              </span>
-              <span className="font-display text-2xl tracking-[0.05em]">
-                Agility<span className="text-tang">Manager</span>
-              </span>
-            </div>
-            <p className="mt-5 max-w-sm leading-relaxed text-paper/60">
+            <Logo />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink/65">
               Ett smartare sätt att planera, träna och tävla i agility och hoopers —
               banplanerare, tävlingskalender, träning och kunskapsbank.
               Banplaneraren är gratis.
             </p>
             <Link
               to="/banplanerare"
-              className="pressable pressable-light shadow-hard-paper mt-7 inline-flex items-center gap-2 rounded-full bg-tang px-6 py-3.5 font-bold text-ink"
+              className="am-nav-cta mt-6"
             >
               Börja rita gratis
             </Link>
@@ -79,7 +72,7 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {COLS.map((col) => (
               <div key={col.title}>
-                <h3 className="text-xs font-bold uppercase tracking-[0.22em] text-paper/75">
+                <h3 className="am-footer-title">
                   {col.title}
                 </h3>
                 <ul className="mt-4 space-y-2.5">
@@ -87,7 +80,7 @@ export function SiteFooter() {
                     <li key={l.label}>
                       <Link
                         to={l.to}
-                        className="-my-1.5 inline-block py-1.5 text-[0.95rem] font-medium text-paper/75 transition-colors hover:text-tang"
+                        className="am-footer-link"
                       >
                         {l.label}
                       </Link>
@@ -99,19 +92,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-16 select-none overflow-hidden" aria-hidden="true">
-          <div className="whitespace-nowrap font-display text-[19vw] leading-[0.85] tracking-[0.02em] text-paper/75 lg:text-[13rem]">
-            AGILITYMANAGER
-          </div>
-        </div>
-
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-paper/10 pt-6 text-sm text-paper/75 sm:flex-row sm:items-center">
+        <div className="am-footer-bottom">
           <p>© {new Date().getFullYear()} AgilityManager<br />Aurora Media AB · Org.nr 559272-0220</p>
-          <a href="mailto:info@auroramedia.se" className="underline hover:text-tang">info@auroramedia.se</a>
-          <button type="button" onClick={openCookieSettings} className="underline hover:text-tang">
+          <a href="mailto:info@auroramedia.se" className="py-2 underline underline-offset-4">info@auroramedia.se</a>
+          <button type="button" onClick={openCookieSettings} className="py-2 underline underline-offset-4">
             Cookieinställningar
           </button>
-          <p className="text-paper/75">Byggt för svensk agility och hoopers</p>
+          <p>För svensk agility och hoopers</p>
         </div>
       </div>
     </footer></>

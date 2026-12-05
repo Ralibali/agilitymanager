@@ -129,6 +129,7 @@ export function filterMatching(
 const STORAGE_KEY = "am_match_dog_profile";
 const STORE_KEY = "am_match_dog_profiles";
 const EVENT = "am:dog-profile";
+export const DOG_PROFILE_STORAGE_ERROR_EVENT = "am:dog-profile-storage-error";
 export const MAX_DOG_PROFILES = 6;
 
 /** En sparad matchningsprofil. Flera per användare, en är aktiv. */
@@ -141,6 +142,14 @@ export interface DogProfileStore {
   activeId: string;
   /** Tidpunkt (ms) för senaste ändringen — används vid synk mellan enheter. */
   updatedAt?: number;
+}
+
+// Keep failed edits for this page session, including edits from another mounted
+// profile control. Reading the old storage value must not erase the user's input.
+let unsavedProfileStore: DogProfileStore | null = null;
+
+export function hasUnsavedDogProfiles(): boolean {
+  return unsavedProfileStore !== null;
 }
 
 function newId(): string {
@@ -185,6 +194,7 @@ export function sanitizeStore(raw: unknown): DogProfileStore | null {
 }
 
 export function readProfileStore(): DogProfileStore {
+  if (unsavedProfileStore) return unsavedProfileStore;
   if (typeof window === "undefined") {
     const first = createProfile();
     return { profiles: [first], activeId: first.id };
@@ -209,19 +219,30 @@ export function readProfileStore(): DogProfileStore {
 export function writeProfileStore(
   store: DogProfileStore,
   options: { keepTimestamp?: boolean } = {},
-): void {
-  if (typeof window === "undefined") return;
+): boolean {
+  if (typeof window === "undefined") return false;
   const stamped: DogProfileStore = options.keepTimestamp
     ? store
     : { ...store, updatedAt: Date.now() };
   try {
-    window.localStorage.setItem(STORE_KEY, JSON.stringify(stamped));
+    const serialized = JSON.stringify(stamped);
+    window.localStorage.setItem(STORE_KEY, serialized);
+    if (window.localStorage.getItem(STORE_KEY) !== serialized) {
+      throw new Error("Hundprofilen kunde inte sparas på den här enheten.");
+    }
+  } catch {
+    unsavedProfileStore = stamped;
+    window.dispatchEvent(new CustomEvent(DOG_PROFILE_STORAGE_ERROR_EVENT));
+    return false;
+  }
+  unsavedProfileStore = null;
+  // The compatibility copy is optional once the full profile store is saved.
+  try {
     const active = stamped.profiles.find((p) => p.id === stamped.activeId);
     if (active) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(active));
-  } catch {
-    /* lagring kan vara blockerad – matchningen fungerar ändå i sessionen */
-  }
+  } catch { /* The full profile store above remains durable. */ }
   window.dispatchEvent(new CustomEvent(EVENT));
+  return true;
 }
 
 export function activeProfile(store: DogProfileStore): SavedDogProfile {
@@ -270,21 +291,34 @@ export function useDogProfile() {
     const first = createProfile();
     return { profiles: [first], activeId: first.id };
   });
+  const [storageError, setStorageError] = useState(hasUnsavedDogProfiles);
 
   useEffect(() => {
-    const sync = () => setStore(readProfileStore());
+    const sync = () => {
+      setStore(readProfileStore());
+      setStorageError(hasUnsavedDogProfiles());
+    };
     queueMicrotask(sync);
     window.addEventListener(EVENT, sync);
+    window.addEventListener(DOG_PROFILE_STORAGE_ERROR_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
       window.removeEventListener(EVENT, sync);
+      window.removeEventListener(DOG_PROFILE_STORAGE_ERROR_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);
 
   const commit = useCallback((next: DogProfileStore) => {
-    setStore(next);
-    writeProfileStore(next);
+    const saved = writeProfileStore(next);
+    setStore(readProfileStore());
+    setStorageError(!saved);
+  }, []);
+
+  const retrySave = useCallback(() => {
+    const saved = writeProfileStore(readProfileStore(), { keepTimestamp: true });
+    setStore(readProfileStore());
+    setStorageError(!saved);
   }, []);
 
   const update = useCallback(
@@ -312,6 +346,8 @@ export function useDogProfile() {
     profile: activeProfile(store),
     profiles: store.profiles,
     activeId: store.activeId,
+    storageError,
+    retrySave,
     update,
     select,
     add,

@@ -2894,7 +2894,7 @@ export default function PlannerPage() {
                       />
                       <text
                         y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800"
-                        fill={level === "error" ? "#FFFFFF" : "#161812"} fontFamily="Archivo, sans-serif"
+                        fill={level === "error" ? "#FFFFFF" : "#161812"} fontFamily="Roboto, sans-serif"
                       >
                         {text}
                       </text>
@@ -2921,7 +2921,7 @@ export default function PlannerPage() {
                       data-obstacle-ref={ob.id}
                     >
                       <rect x={-width / 2} y={-r} width={width} height={2 * r} rx={r} fill={exerciseEditing && latest ? "#006937" : "#1D4ED8"} stroke="#F6F1E7" strokeWidth={0.08 * detail} />
-                      <text y={0.25 * detail} textAnchor="middle" fontSize={0.66 * detail} fontWeight="800" fill="#F6F1E7" fontFamily="Archivo, sans-serif">
+                      <text y={0.25 * detail} textAnchor="middle" fontSize={0.66 * detail} fontWeight="800" fill="#F6F1E7" fontFamily="Roboto, sans-serif">
                         {text}
                       </text>
                     </g>
@@ -2954,7 +2954,7 @@ export default function PlannerPage() {
                       <text
                         y={0.25 * detail} textAnchor="middle" fontSize={0.7 * detail} fontWeight="800"
                         fill={done === false ? "#161812" : "#F6F1E7"} fillOpacity={done === false ? 0.55 : 1}
-                        fontFamily="Archivo, sans-serif"
+                        fontFamily="Roboto, sans-serif"
                       >
                         {ob.number}
                       </text>
@@ -3035,7 +3035,7 @@ export default function PlannerPage() {
                       ))}
                       <g transform={`translate(${mx} ${my})`}>
                         <rect x={-pillW / 2} y={-pillH / 2} width={pillW} height={pillH} rx={pillH / 2} fill="#006937" />
-                        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F6F1E7" fontFamily="Archivo, sans-serif">
+                        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F6F1E7" fontFamily="Roboto, sans-serif">
                           {text}
                         </text>
                       </g>

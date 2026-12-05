@@ -2,17 +2,18 @@ import { downloadAccountData } from '@/lib/accountExport';
 import { useState } from "react";
 import { Link } from "react-router";
 import {
-  ArrowRight, CalendarDays, CloudUpload, LayoutGrid, LogIn, LogOut, NotebookPen,
-  ShieldCheck, Trophy, UserRound, Users,
+  ArrowRight, CalendarDays, LayoutGrid, LogIn, LogOut, NotebookPen,
+  ShieldCheck, Trophy, Users,
 } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { PageHero } from "@/components/PageHero";
+import { AccountOverview } from "@/components/AccountOverview";
 import { Seo } from "@/components/Seo";
 import { AuthDialog } from "@/components/AuthDialog";
 import { PlannerProfileDialog } from "@/features/planner-social/PlannerProfileDialog";
 import { plannerApi, usePlannerProfile } from "@/lib/plannerProfile";
 import { useAuth } from "@/hooks/useAuth";
+import "@/styles/account-experience.css";
 
 /**
  * "Mitt AgilityManager" — en enda ingång till konto, banprofil och de
@@ -28,145 +29,160 @@ const SHORTCUTS = [
   { to: "/resultat", icon: Trophy, title: "Resultat & meriter", text: "Dina lopp, felfria, placeringar och meriter." },
   { to: "/traning", icon: NotebookPen, title: "Träning", text: "Träningsplaner, pass och historik." },
   { to: "/instruktor", icon: Users, title: "Instruktör", text: "Grupper, elever, uppgifter och feedback." },
+  { to: "/elev", icon: NotebookPen, title: "Mina uppgifter", text: "Träningsuppgifter och återkoppling från din instruktör." },
 ];
+
+type Feedback = { text: string; error?: boolean } | null;
+
+function ActionFeedback({ message }: { message: Feedback }) {
+  return message ? <p role={message.error ? "alert" : "status"} className={`mt-4 text-sm ${message.error ? "text-red-700" : "text-forest"}`}>{message.text}</p> : null;
+}
 
 export default function AccountPage() {
   const { user, loading, signOut } = useAuth();
   const { profile, signOut: forgetProfile } = usePlannerProfile();
   const [exporting, setExporting] = useState(false);
-  const [exportMessage, setExportMessage] = useState('');
+  const [accountMessage, setAccountMessage] = useState<Feedback>(null);
+  const [profileMessage, setProfileMessage] = useState<Feedback>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const exportData = async () => {
+    setAccountMessage(null);
     setExporting(true);
-    try { const result = await downloadAccountData(); setExportMessage(result.unavailable.length ? 'Exporten är hämtad. Vissa uppgifter behöver begäras via verksamheten.' : 'Exporten är hämtad.'); }
-    catch (error) { setExportMessage(error instanceof Error ? error.message : 'Exporten misslyckades.'); }
+    try { const result = await downloadAccountData(); setAccountMessage({ text: result.unavailable.length ? 'Exporten är hämtad. Vissa uppgifter behöver begäras via verksamheten.' : 'Exporten är hämtad.' }); }
+    catch (error) { setAccountMessage({ error: true, text: error instanceof Error ? error.message : 'Exporten misslyckades.' }); }
     finally { setExporting(false); }
+  };
+  const logOut = async () => {
+    setAccountMessage(null);
+    setSigningOut(true);
+    try { await signOut(); setAccountMessage({ text: "Du har loggat ut. Dina lokala uppgifter finns kvar i webbläsaren." }); }
+    catch { setAccountMessage({ error: true, text: "Kunde inte logga ut. Försök igen." }); }
+    finally { setSigningOut(false); }
   };
   const [profileBusy, setProfileBusy] = useState(false);
   const profileData = async (remove: boolean) => {
     if (remove && !window.confirm('Radera banprofilen och dess banor, kommentarer och betyg? Detta kan inte ångras.')) return;
+    setProfileMessage(null);
     setProfileBusy(true);
     try {
-      if (remove) { await plannerApi('delete-profile'); forgetProfile(); setExportMessage('Banprofilen har raderats.'); }
+      if (remove) { await plannerApi('delete-profile'); forgetProfile(); setProfileMessage({ text: 'Banprofilen har raderats.' }); }
       else {
         const data = await plannerApi('export-profile');
         const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
         const link = document.createElement('a'); link.href = url; link.download = 'min-banprofil.json'; link.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setProfileMessage({ text: "Banprofilen är hämtad." });
       }
-    } catch (error) { setExportMessage(error instanceof Error ? error.message : 'Åtgärden misslyckades.'); }
+    } catch (error) { setProfileMessage({ error: true, text: error instanceof Error ? error.message : 'Åtgärden misslyckades.' }); }
     finally { setProfileBusy(false); }
   };
   const [authOpen, setAuthOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="am-personal min-h-screen bg-paper text-ink">
       <Seo
         title="Mitt AgilityManager — konto, banprofil och sparade saker"
         description="Din ingång till AgilityManager: konto, banprofil, sparade banor, favorittävlingar och träning."
         noIndex
       />
       <SiteNav />
-      <PageHero kicker="Mitt AgilityManager" title="Allt ditt på ett ställe.">
-        Du kan rita banor, läsa guider och bläddra i tävlingskalendern helt utan konto.
-        Ett AgilityManager-konto behövs när du vill spara och synka dina saker mellan
-        dator och telefon.
-      </PageHero>
+      <main>
+      <AccountOverview name={profile?.name} />
 
-      <section className="mx-auto grid max-w-5xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2">
+      <section className="am-shortcut-section">
+        <h2 className="am-card-title">Dina verktyg</h2>
+        <div className="am-shortcut-grid">
+          {SHORTCUTS.map((s) => (
+            <Link
+              key={s.to}
+              to={s.to}
+              className="am-shortcut"
+            >
+              <s.icon size={18} strokeWidth={1.5} aria-hidden />
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="am-account-settings" aria-label="Konto och banprofil">
         {/* Banprofil */}
-        <div className="rounded-3xl border-2 border-ink bg-[#FCFAF4] p-7 shadow-hard-sm">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-tang text-ink">
-            <UserRound className="h-5 w-5" />
-          </span>
-          <h2 className="mt-4 font-display text-3xl leading-tight">Banprofil</h2>
-          <p className="mt-3 leading-relaxed text-ink/70">
+        <div className="am-overview-card am-card-white" aria-busy={profileBusy}>
+          <h2 className="am-card-title">Din banprofil</h2>
+          <p className="am-settings-description">
             Namn och e-post räcker för att spara banor på en profil, dela dem och få
             kommentarer. Inget lösenord behövs. E-posten visas aldrig för andra och
             används inte till utskick.
           </p>
-          <p className="mt-4 text-sm font-semibold text-ink/75">
+          <p className="am-account-state">
             {profile ? `Inloggad som ${profile.name}` : "Ingen banprofil i den här webbläsaren."}
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="am-settings-actions">
             <button
               onClick={() => setProfileOpen(true)}
-              className="pressable shadow-hard-sm inline-flex items-center gap-2 rounded-full bg-tang px-5 py-3 text-sm font-bold text-ink"
+              disabled={profileBusy}
+              className="am-button am-button-secondary"
             >
               {profile ? "Ändra profil" : "Skapa banprofil"} <ArrowRight className="h-4 w-4" />
             </button>
             {profile ? (
               <button
-                onClick={forgetProfile}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink px-5 py-3 text-sm font-bold"
+                disabled={profileBusy}
+                onClick={() => { forgetProfile(); setProfileMessage({ text: "Profilen har glömts på den här enheten. Den har inte raderats." }); }}
+                className="am-button am-button-secondary"
               >
                 <LogOut className="h-4 w-4" /> Glöm profilen här
               </button>
             ) : null}
-            {profile ? <button type="button" disabled={profileBusy} onClick={() => profileData(false)} className="rounded-full border-2 border-ink px-5 py-3 text-sm font-bold">Hämta banprofil (JSON)</button> : null}
-            {profile ? <button type="button" disabled={profileBusy} onClick={() => profileData(true)} className="rounded-full border-2 border-ink px-5 py-3 text-sm font-bold">Radera banprofil</button> : null}
-            {profile ? (<span role="status" className="text-sm">{exportMessage}</span>
-            ) : null}
+            {profile ? <button type="button" disabled={profileBusy} onClick={() => profileData(false)} className="am-button am-button-secondary">Hämta banprofil (JSON)</button> : null}
+            {profile ? <button type="button" disabled={profileBusy} onClick={() => profileData(true)} className="am-button am-button-danger">Radera banprofil</button> : null}
           </div>
+          <ActionFeedback message={profileMessage} />
         </div>
 
         {/* Konto / molnsynk */}
-        <div className="rounded-3xl border-2 border-ink bg-[#FCFAF4] p-7 shadow-hard-sm">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-forest text-paper">
-            <CloudUpload className="h-5 w-5" />
-          </span>
-          <h2 className="mt-4 font-display text-3xl leading-tight">Konto & synk</h2>
-          <p className="mt-3 leading-relaxed text-ink/70">
-            Med ett konto (e-post och lösenord) kan banor sparas i molnet, kommenteras
-            och delas med klubben — och följa med mellan dina enheter.
+        <div className="am-overview-card am-card-white" aria-busy={loading || signingOut || exporting}>
+          <h2 className="am-card-title">Ditt konto</h2>
+          <p className="am-settings-description">
+            Logga in med e-post och lösenord för att synka hundprofilerna i
+            tävlingskalendern mellan dina enheter. Träningspass, resultat och
+            favorittävlingar sparas lokalt i webbläsaren.
           </p>
-          <p className="mt-4 text-sm font-semibold text-ink/75">
+          <p className="am-account-state">
             {loading ? "Kontrollerar…" : user ? `Inloggad som ${user.email}` : "Inte inloggad."}
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="am-settings-actions">
             {user ? (
               <button
-                onClick={() => void signOut()}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink px-5 py-3 text-sm font-bold"
+                onClick={() => void logOut()}
+                disabled={signingOut || exporting}
+                className="am-button am-button-secondary"
               >
-                <LogOut className="h-4 w-4" /> Logga ut
+                <LogOut className="h-4 w-4" /> {signingOut ? "Loggar ut…" : "Logga ut"}
               </button>
             ) : null}
-            {user ? <button type="button" disabled={exporting} onClick={exportData} className="rounded-full border-2 border-ink px-5 py-3 text-sm font-bold">{exporting ? 'Hämtar…' : 'Hämta mina personuppgifter (JSON)'}</button> : null}
-            {user ? ( <span role="status" className="text-sm">{exportMessage}</span>
-            ) : (
+            {user ? <button type="button" disabled={exporting || signingOut} onClick={exportData} className="am-button am-button-secondary">{exporting ? 'Hämtar…' : 'Hämta mina personuppgifter (JSON)'}</button> : null}
+            {!user && !loading ? (
               <button
                 onClick={() => setAuthOpen(true)}
-                className="pressable shadow-hard-sm inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-bold text-paper"
+                className="am-button am-button-primary"
               >
                 <LogIn className="h-4 w-4" /> Logga in eller skapa konto
               </button>
-            )}
+            ) : null}
           </div>
-          <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-ink/75">
+          <ActionFeedback message={accountMessage} />
+          <p className="am-storage-note">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
             Banan du ritar just nu sparas alltid lokalt i din webbläsare, med eller utan konto.
           </p>
         </div>
       </section>
 
-      <p role="status" className="mx-auto max-w-5xl px-4 text-sm">{exportMessage}</p>
-      <section className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
-        <h2 className="font-display text-4xl">Dina ytor</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SHORTCUTS.map((s) => (
-            <Link
-              key={s.to}
-              to={s.to}
-              className="group rounded-2xl border-2 border-ink bg-white p-5 shadow-hard-sm transition-transform hover:-translate-y-0.5"
-            >
-              <s.icon className="h-5 w-5 text-forest" />
-              <h3 className="mt-3 font-display text-2xl leading-tight">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink/65">{s.text}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+
+      </main>
 
       <AuthDialog
         open={authOpen}

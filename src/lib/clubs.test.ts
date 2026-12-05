@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildClubDirectory, filterClubs, groupClubsByCounty } from "./clubs";
-import { registrationOpen, type UnifiedCompetition } from "./competitionData";
-
-const NOW = new Date("2026-09-29T12:00:00");
+import { type UnifiedCompetition } from "./competitionData";
 
 function comp(patch: Partial<UnifiedCompetition>): UnifiedCompetition {
   return {
@@ -24,15 +22,6 @@ function comp(patch: Partial<UnifiedCompetition>): UnifiedCompetition {
     ...patch,
   };
 }
-
-describe("registrationOpen", () => {
-  it("räknar bara känt, framtida sista anmälningsdatum som öppet", () => {
-    expect(registrationOpen("2026-10-20", NOW)).toBe(true);
-    expect(registrationOpen("2026-09-29", NOW)).toBe(true);
-    expect(registrationOpen("2026-09-01", NOW)).toBe(false);
-    expect(registrationOpen(null, NOW)).toBe(false);
-  });
-});
 
 describe("buildClubDirectory", () => {
   it("slår ihop stavningsvarianter och sammanfattar klubbens tävlingar", () => {

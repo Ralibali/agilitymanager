@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { CalendarDays, MapPin } from "lucide-react";
-import { deadlineInfo, shortDate, type UnifiedCompetition } from "@/lib/competitionData";
+import { competitionRegistration, shortDate, type UnifiedCompetition } from "@/lib/competitionData";
 import { FavoriteButton } from "./FavoriteButton";
 import { MatchExplainer } from "./MatchExplainer";
 import { MatchScoreBadge } from "./MatchScoreBadge";
@@ -13,7 +13,7 @@ const TONE_STYLE: Record<string, string> = {
 };
 
 export function CompetitionCard({ comp, showMatch = true }: { comp: UnifiedCompetition; showMatch?: boolean }) {
-  const deadline = deadlineInfo(comp.registrationCloses);
+  const deadline = competitionRegistration(comp);
   const d = shortDate(comp.dateStart);
 
   return (

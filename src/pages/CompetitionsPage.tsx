@@ -11,7 +11,7 @@ import { Seo, SITE_URL } from "@/components/Seo";
 import { PartnerAdCard } from "@/components/AffiliateBanner";
 import { CompetitionCard } from "@/components/competitions/CompetitionCard";
 import {
-  deadlineInfo,
+  registrationOpen,
   downloadIcs,
   fetchUpcomingCompetitions,
   monthLabel,
@@ -142,7 +142,7 @@ export default function CompetitionsPage() {
     return all.filter((c) => {
       if (county !== "alla" && c.county !== county) return false;
       if (onlyFavorites && !favoriteKeys.includes(c.key)) return false;
-      if (onlyOpen && deadlineInfo(c.registrationCloses).tone === "closed") return false;
+      if (onlyOpen && !registrationOpen(c)) return false;
       if (q) {
         const hay = `${c.name} ${c.club} ${c.location} ${c.county ?? ""} ${c.judges.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -221,7 +221,7 @@ export default function CompetitionsPage() {
 
 
   const openCount = useMemo(
-    () => all.filter((c) => deadlineInfo(c.registrationCloses).tone !== "closed").length,
+    () => all.filter((c) => registrationOpen(c)).length,
     [all],
   );
 

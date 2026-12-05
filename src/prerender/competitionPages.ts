@@ -3,7 +3,7 @@
 // beskrivning och innehåll, så att sökmotorer ser sidan utan JavaScript.
 // React ersätter innehållet i #root när appen startar.
 import { buildClubDirectory, groupClubsByCounty } from "@/lib/clubs";
-import { dateRange, longDate, monthLabel, type UnifiedCompetition } from "@/lib/competitionData";
+import { competitionRegistrationSource, dateRange, longDate, monthLabel, type UnifiedCompetition } from "@/lib/competitionData";
 import {
   calendarSeo,
   clubSeo,
@@ -136,8 +136,10 @@ function competitionPage(c: UnifiedCompetition): PrerenderedPage {
     ["Sport", c.sport === "agility" ? "Agility" : "Hoopers"],
   ];
   const clubSlug = slugify(c.club);
+  const source = competitionRegistrationSource(c);
+  if (source === "cancelled") facts.push(["Status", "Tävlingen är inställd"]);
   const links = [
-    c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" rel="noopener">Till anmälan</a>` : "",
+    c.sourceUrl ? `<a href="${esc(c.sourceUrl)}" rel="noopener">${c.sport === "agility" ? "Visa i Agida" : "Visa hos arrangören"}</a>` : "",
     clubSlug ? `<a href="/tavlingar/klubb/${clubSlug}">Alla tävlingar från ${esc(c.club)}</a>` : "",
     c.county ? `<a href="/tavlingar/lan/${countySlug(c.county)}">Tävlingar i ${esc(c.county)} län</a>` : "",
     '<a href="/tavlingar">Tävlingskalendern</a>',

@@ -46,7 +46,7 @@ export function buildClubDirectory(comps: UnifiedCompetition[]): ClubSummary[] {
         county: mostCommon(list.map((c) => c.county).filter((c): c is string => !!c)),
         sports: (["agility", "hoopers"] as const).filter((s) => list.some((c) => c.sport === s)),
         upcoming: list.length,
-        openRegistration: list.filter((c) => registrationOpen(c.registrationCloses)).length,
+        openRegistration: list.filter((c) => registrationOpen(c)).length,
         nextDate: dates[0] ?? null,
         locations: [...new Set(list.map((c) => c.location.trim()).filter(Boolean))].sort((a, b) =>
           a.localeCompare(b, "sv"),

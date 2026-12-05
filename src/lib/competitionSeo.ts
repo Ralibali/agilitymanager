@@ -2,7 +2,7 @@
 // Delas av React-sidorna och byggets förrendering, så att HTML:en Google
 // läser utan JavaScript alltid stämmer med sidan besökaren ser.
 import { SITE_ORIGIN } from "./firstByteSeo";
-import { longDate, type UnifiedCompetition } from "./competitionData";
+import { competitionRegistrationSource, longDate, type UnifiedCompetition } from "./competitionData";
 import type { CountyInfo } from "./swedishCounties";
 
 export interface PageSeo {
@@ -49,6 +49,7 @@ export function clubSeo(name: string, slug: string): PageSeo {
 }
 
 export function competitionSeo(comp: UnifiedCompetition): PageSeo & { jsonLd: Record<string, unknown> } {
+  const source = competitionRegistrationSource(comp);
   const agility = comp.sport === "agility";
   const date = comp.dateStart ? comp.dateStart.slice(0, 10) : "";
   const title = (
@@ -71,7 +72,9 @@ export function competitionSeo(comp: UnifiedCompetition): PageSeo & { jsonLd: Re
       name: comp.name,
       startDate: comp.dateStart ?? undefined,
       endDate: (agility ? comp.dateEnd : null) ?? comp.dateStart ?? undefined,
-      eventStatus: "https://schema.org/EventScheduled",
+      eventStatus: source === "cancelled" ? "https://schema.org/EventCancelled"
+        : source === "open" || source === "closed" || comp.statusCode === "GODKÄND"
+          ? "https://schema.org/EventScheduled" : undefined,
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       sport: agility ? "Dog agility" : "Dog hoopers",
       location: {

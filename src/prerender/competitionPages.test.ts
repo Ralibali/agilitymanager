@@ -58,6 +58,15 @@ describe("buildCompetitionPages", () => {
     expect(byPath.get("/tavlingar/lan/gotlands")!.body).toContain("Inga kommande tävlingar");
   });
 
+  it("källänken lovar inte anmälan och en inställd tävling märks ut", () => {
+    const cancelled = comp({ status: "Inställd", statusCode: "ÖPPEN" });
+    const details = buildCompetitionPages([cancelled], NOW).find((p) => p.canonicalPath === cancelled.path)!;
+    expect(details.body).toContain("Tävlingen är inställd");
+    expect(details.body).toContain("Visa i Agida");
+    expect(details.body).not.toContain("Till anmälan");
+    expect(details.jsonLd?.eventStatus).toBe("https://schema.org/EventCancelled");
+  });
+
   it("tävlingssidan har fakta, länkar och SportsEvent-data", () => {
     const page = byPath.get("/tavlingar/1/kungalvs-bk-hostagility-2026-10-10")!;
     expect(page.body).toContain("<h1>Höstagility</h1>");

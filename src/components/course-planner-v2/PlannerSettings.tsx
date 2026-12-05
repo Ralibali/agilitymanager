@@ -130,7 +130,7 @@ export function PlannerSettings({
               >
                 {rs.organization ?? rs.name}
                 <span className="block text-[10px] font-semibold text-ink/75">
-                  {rs.country === "SE" ? "Svenska regler" : "Internationellt"}
+                  {sport === "agility" ? `${rs.validFrom.slice(0, 4)}–${rs.validTo?.slice(0, 4) ?? "nu"}` : rs.country === "SE" ? "Svenska regler" : "Internationellt"}
                 </span>
               </button>
             ))}

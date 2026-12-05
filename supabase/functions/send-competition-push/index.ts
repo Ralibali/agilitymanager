@@ -1,3 +1,4 @@
+import { supportedPushEndpoint } from "../_shared/push-endpoint.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -80,6 +81,12 @@ function buildReminders(
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  if (req.method !== "POST") return new Response(null, { status: 405 });
+  const token = req.headers.get("x-push-job-token");
+  if (!token || token.length > 128) return new Response(null, { status: 403 });
+  const { data: allowed, error } = await supabase.rpc("verify_competition_push_job", { candidate: token });
+  if (error || allowed !== true) return new Response(null, { status: error ? 503 : 403 });
+
   const today = new Date();
 
   const { data: subs, error: subsError } = await supabase
@@ -139,6 +146,7 @@ Deno.serve(async (req) => {
   let removed = 0;
 
   for (const sub of subs ?? []) {
+    if (!supportedPushEndpoint(sub.endpoint)) continue;
     for (const key of sub.competition_keys ?? []) {
       for (const reminder of reminders.get(key) ?? []) {
         const { error: dupError } = await supabase.from("push_notifications_sent").insert({

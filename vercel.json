@@ -5,6 +5,7 @@
     { "source": "/blogg/borja-med-hoopers", "destination": "/blogg/hoopers-for-nyborjare", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/", "destination": "/_home.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"

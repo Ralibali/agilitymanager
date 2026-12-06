@@ -10,11 +10,22 @@ test.beforeEach(async ({ page }) => {
 test("home opens real course templates and fits the viewport", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Planera banor. Hitta tävlingar." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Börja rita en bana", exact: true })).toHaveAttribute("href", "/banplanerare");
+  const plannerLink = page.getByRole("link", { name: "Öppna i planeraren", exact: true });
+  const steps = page.getByRole("group", { name: "Gå banan hinder för hinder" });
+  const map = page.getByRole("img", { name: /Bankarta: Hoppklass 2/ });
+  await expect(map).toBeVisible();
+  const box = await map.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await expect(page.getByRole("link", { name: "Hitta tävling", exact: true })).toHaveAttribute("href", "/tavlingar");
-  await expect(page.getByRole("link", { name: "Öppna och anpassa banan", exact: true })).toHaveAttribute("href", "/banplanerare?template=sv_hopp_2_teknik_01");
-  await page.getByRole("group", { name: "Visa exempelbana för gren" }).getByRole("button", { name: "Hoopers", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Öppna och anpassa banan", exact: true })).toHaveAttribute("href", "/banplanerare?template=hoopers_1_basic");
+  await expect(plannerLink).toHaveAttribute("href", "/banplanerare?template=sv_hopp_2_teknik_01");
+  await expect(steps.getByRole("button", { name: "Föregående hinder" })).toBeDisabled();
+  await steps.getByRole("button", { name: "Nästa hinder" }).click();
+  await expect(steps).toContainText("Hinder 2 av");
+  await page.getByRole("button", { name: "Balans & flyt" }).click();
+  await expect(plannerLink).toHaveAttribute("href", "/banplanerare?template=sv_agility_1_balans_01");
+  await expect(steps).toContainText("Hinder 1 av");
+  await page.getByRole("group", { name: "Välj gren" }).getByRole("button", { name: "Hoopers", exact: true }).click();
+  await expect(plannerLink).toHaveAttribute("href", "/banplanerare?template=hoopers_1_basic");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("home.png"), fullPage: true });
 });
@@ -39,6 +50,7 @@ test("navigation works with a keyboard and releases the mobile focus trap", asyn
     await page.getByRole("navigation", { name: "Huvudmeny", exact: true }).getByRole("link", { name: "Min översikt", exact: true }).click();
   }
   await expect(page).toHaveURL(/\/mitt-agilitymanager$/);
+  await expect(page.getByRole("button", { name: "Logga in eller skapa konto", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath("account.png"), fullPage: true });
 });

@@ -17,7 +17,8 @@ async function main() {
     configFile: false,
     root,
     logLevel: "warn",
-    resolve: { alias: { "@": join(root, "src") } },
+    resolve: { alias: { "@": join(root, "src"), "virtual:home-articles": join(root, "src/content/homeArticles.build.ts") } },
+    esbuild: { jsx: "automatic" },
     define: Object.fromEntries(
       Object.entries(env).map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)]),
     ),
@@ -31,6 +32,8 @@ async function main() {
 
   const mod = await import(pathToFileURL(join(outDir, "entry.mjs")).href);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
+  // Only "/" serves this page. Unmatched routes still use the empty SPA shell.
+  await writeFile(join(root, "dist/_home.html"), mod.renderPage(template, mod.buildHomePage()));
 
   // Statiska sidor skrivs alltid — de behöver ingen nätverksdata. Tävlings-
   // kalendern och klubbsidan nedan ersätts av fullständiga versioner när
@@ -46,12 +49,16 @@ async function main() {
   }
   console.log(`Prerendered ${staticPages.length} static pages.`);
 
-  const comps = await Promise.race([
-    mod.fetchUpcomingCompetitions(),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("tidsgräns för tävlingsdata")), TIMEOUT_MS)),
-  ]);
-  if (!Array.isArray(comps) || comps.length === 0) {
-    throw new Error("ingen tävlingsdata hämtades");
+  let comps;
+  try {
+    comps = await Promise.race([
+      mod.fetchUpcomingCompetitions(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("tidsgräns för tävlingsdata")), TIMEOUT_MS)),
+    ]);
+    if (!Array.isArray(comps) || comps.length === 0) throw new Error("ingen tävlingsdata hämtades");
+  } catch (error) {
+    console.warn(`Skipped competition data: ${error instanceof Error ? error.message : error}`);
+    return;
   }
 
   const pages = mod.buildCompetitionPages(comps);
@@ -76,9 +83,10 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  console.warn(`Skipped competition prerender: ${error instanceof Error ? error.message : error}`);
+  console.error(error);
+  process.exitCode = 1;
 } finally {
   await rm(outDir, { recursive: true, force: true });
 }
 // Supabase-klienten och tidsgränsen kan hålla processen vid liv; bygget väntar på den.
-process.exit(0);
+process.exit(process.exitCode ?? 0);

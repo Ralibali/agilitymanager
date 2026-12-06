@@ -2,3 +2,4 @@
 export { fetchUpcomingCompetitions } from "@/lib/competitionData";
 export { buildCompetitionPages, renderPage, sitemapUrls } from "./competitionPages";
 export { buildStaticPages } from "./staticPages";
+export { buildHomePage } from "./homePage";

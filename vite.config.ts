@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
+import { latestArticles } from "./src/content/homeArticles.build"
 import {
   applyFirstByteSeo,
   assertFirstByteMoneyRoute,
@@ -11,22 +12,27 @@ import {
   routeFromRequestPath,
 } from "./src/lib/firstByteSeo"
 
-function plannerShellPath(): string {
-  return path.resolve(__dirname, "dist/banplanerare/index.html");
+function homeArticleCards(): Plugin {
+  const id = "virtual:home-articles";
+  return {
+    name: "home-article-cards",
+    resolveId(source) { return source === id ? `\0${id}` : null; },
+    load(source) {
+      if (source === `\0${id}`) return `export const latestArticles = ${JSON.stringify(latestArticles)};`;
+    },
+  };
 }
 
-function servePlannerShellIfRequested(
+function servePrerenderedEntry(
   req: { url?: string },
   res: { setHeader: (k: string, v: string) => void; end: (b: string) => void },
   next: () => void,
 ) {
   const url = req.url?.split("?")[0];
-  if (url !== "/banplanerare" && url !== "/banplanerare/") {
-    next();
-    return;
-  }
-  const file = plannerShellPath();
-  if (!fs.existsSync(file)) {
+  const file = url === "/" ? path.resolve(__dirname, "dist/_home.html")
+    : url === "/banplanerare" || url === "/banplanerare/" ? path.resolve(__dirname, "dist/banplanerare/index.html")
+    : null;
+  if (!file || !fs.existsSync(file)) {
     next();
     return;
   }
@@ -44,7 +50,7 @@ function firstByteSeoPlugin(): Plugin {
       },
     },
     configurePreviewServer(server) {
-      server.middlewares.use(servePlannerShellIfRequested);
+      server.middlewares.use(servePrerenderedEntry);
     },
     closeBundle() {
       const indexPath = path.resolve(__dirname, "dist/index.html");
@@ -67,7 +73,7 @@ export default defineConfig({
   base: '/',
   // inspectAttr lägger code-path-attribut på varje element — bara för editorns
   // dev-server, aldrig i produktionsbygget.
-  plugins: [{ ...inspectAttr(), apply: "serve" }, firstByteSeoPlugin(), react(), { name: "owned-editorial", apply: "build", enforce: "post", buildStart() {
+  plugins: [{ ...inspectAttr(), apply: "serve" }, homeArticleCards(), firstByteSeoPlugin(), react(), { name: "owned-editorial", apply: "build", enforce: "post", buildStart() {
     execFileSync(process.execPath, ["scripts/editorial-check.mjs"], { stdio: "inherit" });
     execFileSync(process.execPath, ["scripts/generate-sitemap.mjs"], { stdio: "inherit" });
   }, closeBundle() {

@@ -20,6 +20,12 @@ Källkoden till båda importfunktionerna hade raderats i commit `08aa47dc` vid
 ombyggnaden i augusti. De fanns fortfarande i drift men gick inte att granska
 eller återinstallera från aktuell main. De är nu återställda i repot.
 
+En separat behörighetsmiss upptäcktes vid kontroll av den driftsatta kalendern.
+Importen hade lyckats med 191 Agida- och 29 SHoK-tävlingar, men ett publikt
+REST-anrop gav 191 respektive 0 rader. Hoopers-tabellens RLS-policy tillät bara
+inloggade användare att läsa. Ett HTTP 200 med tom lista var därför inte ett
+bevis på att källan saknade tävlingar.
+
 ## Hur importen fungerar
 
 - Agida: <https://agilitydata.se/taevlingar/>. Antalet lästa tabellrader måste
@@ -69,10 +75,27 @@ funktionen försökte slå upp de sparade text-ID:na i databasens UUID-kolumn.
 Påminnelser hoppar över arkiverade poster och avbryter före utskick vid läsfel.
 Den befintliga schemanyckeln och kontrollen av tillåtna pushadresser är kvar.
 
+## Offentlig åtkomst till SHoK
+
+`20261206004000_public_shok_calendar.sql` lägger till en SELECT-policy för
+`anon`, begränsad till exakt `https://shoktavling.se/?page=kalender`.
+Kontaktperson och kontaktmail hämtas från den offentliga källsidan. Tabellen
+innehåller tävlings- och importfält, inga konton eller ägar-ID:n; `extra_info`
+var tomt på samtliga officiella rader vid kontrollen.
+
+Policyn tillåter också läsning av tidigare och arkiverade officiella poster,
+så att sparade favoriter och detaljlänkar fungerar. Kalenderns frågor väljer
+fortfarande bara aktuella, aktiva tävlingar. Andra källor och saknad källadress
+ger ingen läsrätt för `anon`. Befintlig policy för inloggade användare behålls.
+Migrationen ändrar inga tabellbehörigheter och ger ingen skrivrätt; befintlig
+RLS fortsätter att blockera publika INSERT-, UPDATE- och DELETE-operationer.
+
 ## Ordning vid driftsättning
 
 1. Kör `20261206003000_restore_competition_import.sql`. Den lägger till kolumner,
    importstatus och skyddad RPC. Den ändrar inte befintliga cron-kommandon.
+   Kör därefter `20261206004000_public_shok_calendar.sql` för den officiella
+   kalenderns publika läsregel. Båda ska registreras i migrationshistoriken.
 2. Deploya `scrape-competitions`, `scrape-hoopers-competitions` och
    `send-competition-push`, inklusive
    `_shared`-filerna. JWT-kontrollen i gateway är avstängd eftersom funktionerna
@@ -84,6 +107,8 @@ Den befintliga schemanyckeln och kontrollen av tillåtna pushadresser är kvar.
 4. Kör en import per källa och kontrollera `competition_import_status` samt
    källans och kalenderns antal. Ett lyckat `cron.job_run_details` bevisar bara
    att SQL-anropet kördes; kontrollera själva HTTP-svaret och importstatusen.
+   Läs dessutom kalendern via REST med enbart den publika nyckeln och utan
+   användarsession. Båda sporterna ska vara synliga även för `anon`.
 5. Publicera frontend först när kolumnerna finns. De nya frågorna filtrerar på
    `source_active`; utan migration kommer de att visa ett hämtningsfel.
 
@@ -108,6 +133,10 @@ Alla tre funktionerna typkontrolleras fortfarande. Se
 SQL-testet kör verklig Postgres via PGlite. Det testar transaktioner, bevarade
 ID:n, skydd för andra källor, entydiga alias, återaktivering, upprepade körningar,
 gammal data, stort tapp och nekad skrivning för `anon`/`authenticated`.
+Det återskapar också den tomma Hoopers-listan före den publika läspolicyn,
+och testar därefter faktisk RLS som `anon`: officiella kommande, passerade och
+arkiverade poster går att läsa, andra källor döljs, INSERT nekas och
+UPDATE/DELETE ändrar inga rader trots befintliga tabellbehörigheter.
 
 Läs aktuell källdata utan databasändringar (Node 22.18+):
 

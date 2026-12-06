@@ -40,6 +40,12 @@ try {
       extra_info text, fetched_at timestamptz NOT NULL DEFAULT now()
     );
     GRANT USAGE ON SCHEMA public TO anon,authenticated,service_role;
+    -- Match production's existing broad table grants and authenticated-only
+    -- read policy. Row security must still deny all public writes.
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.hoopers_competitions TO anon,authenticated;
+    ALTER TABLE public.hoopers_competitions ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY "Authenticated can view hoopers competitions"
+      ON public.hoopers_competitions FOR SELECT TO authenticated USING (true);
   `);
   await db.exec(readFileSync(new URL("../supabase/migrations/20261206003000_restore_competition_import.sql", import.meta.url), "utf8"));
 
@@ -103,9 +109,55 @@ try {
   eq(await value("select source_active from competitions where id='42'"), true);
   await fail(() => snapshot([{ ...a, date_end: "2099-01-04" }], "agility"), /Invalid Agida/);
 
+  await db.query(`INSERT INTO public.hoopers_competitions(competition_id,competition_name,date,source_url,source_active)
+    VALUES ('hoopers_past','Historisk tävling','2000-01-01',$1,false),
+           ('hoopers_unknown_source','Okänd källa','2099-01-06',NULL,true)`, [source]);
+  const beforePublicAccess = (await db.query("select * from hoopers_competitions order by competition_id")).rows;
+  await db.exec("SET ROLE anon");
+  eq(await value("select count(*)::int from hoopers_competitions"), 0,
+    "reproduce the silent empty public calendar before the SHoK read policy");
+  await db.exec("RESET ROLE");
+  await db.exec(readFileSync(new URL("../supabase/migrations/20261206004000_public_shok_calendar.sql", import.meta.url), "utf8"));
+
+  await db.exec("SET ROLE anon");
+  eq(await value(`select competition_id from hoopers_competitions
+    where competition_id='hoopers_saved' and source_active and date >= current_date`), "hoopers_saved",
+    "anon can read upcoming official calendar entries");
+  eq(await value(`select competition_id from hoopers_competitions
+    where competition_id='hoopers_past' and date < current_date and not source_active`), "hoopers_past",
+    "past official detail URLs remain readable");
+  eq(await value(`select id from hoopers_competitions
+    where competition_id='hoopers_duplicate' and not source_active`), duplicateUuid,
+    "archived official aliases retain their public saved links");
+  eq((await db.query(`select competition_id from hoopers_competitions
+    where competition_id in ('hoopers_manual','hoopers_unknown_source')`)).rows, [],
+    "foreign and missing source URLs never become publicly readable");
+  await fail(() => db.query(`INSERT INTO hoopers_competitions(competition_id,source_url)
+    VALUES ('hoopers_unauthorized',$1)`, [source]), /row-level security/);
+  eq((await db.query(`UPDATE hoopers_competitions SET competition_name='Unauthorized'
+    WHERE competition_id='hoopers_saved' RETURNING id`)).rows, [],
+    "SELECT visibility does not grant UPDATE through RLS");
+  eq((await db.query(`UPDATE hoopers_competitions SET source_url=$1
+    WHERE competition_id='hoopers_manual' RETURNING id`, [source])).rows, [],
+    "anon cannot promote another source into the public feed");
+  eq((await db.query(`DELETE FROM hoopers_competitions
+    WHERE competition_id='hoopers_duplicate' RETURNING id`)).rows, [],
+    "SELECT visibility does not grant DELETE through RLS");
+  await db.exec("RESET ROLE");
+  eq((await db.query("select * from hoopers_competitions order by competition_id")).rows, beforePublicAccess,
+    "public read policy and rejected writes preserve every row and field");
+  await db.exec("SET ROLE authenticated");
+  eq((await db.query(`select competition_id from hoopers_competitions
+    where competition_id in ('hoopers_manual','hoopers_unknown_source') order by competition_id`)).rows,
+    [{ competition_id: "hoopers_manual" }, { competition_id: "hoopers_unknown_source" }],
+    "the existing authenticated read policy is unchanged");
+  await db.exec("RESET ROLE");
+
   for (const role of ["anon", "authenticated"]) {
     await db.exec(`SET ROLE ${role}`);
     await fail(() => snapshot([a], "agility"), /permission denied/);
+    await fail(() => db.query("select public.verify_competition_import_job('unauthorized')"), /permission denied/);
+    await fail(() => db.query("select public.record_competition_import_failure('hoopers',clock_timestamp(),'source_unavailable')"), /permission denied/);
     await fail(() => db.query("update competition_import_status set last_count=0"), /permission denied/);
     eq(await value("select count(*)::int from competition_import_status"), 2);
     await db.exec("RESET ROLE");
@@ -113,7 +165,7 @@ try {
   await db.exec("SET ROLE service_role");
   eq((await snapshot([a], "agility")).success, true);
   await db.exec("RESET ROLE");
-  console.log(`Competition import database: ${checks} checks passed (atomicity, preservation, aliases, counts, idempotency, freshness, role grants).`);
+  console.log(`Competition import database: ${checks} checks passed (atomicity, preservation, aliases, counts, idempotency, freshness, public SHoK RLS, role grants).`);
 } finally {
   await db.close();
 }

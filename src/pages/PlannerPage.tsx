@@ -30,7 +30,7 @@ import {
   type ClassTemplateKey, type ObstacleTypeV2, type SizeClassKey,
 } from "@/features/course-planner-v2/config";
 import {
-  getRuleSet, getDefaultRuleSetIdForSport, isRuleSetExpired,
+  getRuleSet, getDefaultRuleSetIdForSport, getNewCourseRuleSetId, isRuleSetExpired, usesStraightAgilityGap,
 } from "@/features/course-planner-v2/rules";
 import {
   validateCourse, computeCourseTimes, type ValidationIssue,
@@ -194,7 +194,7 @@ function defaultDraft(sport: Sport): Draft {
     arenaHeightM: tpl?.arenaHeightM ?? 40,
     classTemplate: null,
     obstacles: [],
-    ruleSetId: getDefaultRuleSetIdForSport(sport),
+    ruleSetId: getNewCourseRuleSetId(sport),
   };
 }
 
@@ -1742,7 +1742,7 @@ export default function PlannerPage() {
         : d.sizeClass,
       arenaWidthM: nw,
       arenaHeightM: nh,
-      ruleSetId: getDefaultRuleSetIdForSport(s),
+      ruleSetId: getNewCourseRuleSetId(s),
       obstacles: d.obstacles.map((ob) => ({ ...ob, x: clamp(ob.x, 1, nw - 1), y: clamp(ob.y, 1, nh - 1) })),
       ...clampLayers(d, nw, nh),
     }));
@@ -2476,6 +2476,7 @@ export default function PlannerPage() {
     if (!draft.classTemplate || times.refTimeS == null) return null;
     return `Uppskattad referenstid ca ${times.refTimeS} s · Maxtid ca ${times.maxTimeS ?? "–"} s`;
   })();
+  const straightAgility = usesStraightAgilityGap(ruleSet, draft.classTemplate);
   const ruleSetExpired = ruleSet ? isRuleSetExpired(ruleSet) : false;
 
   return (
@@ -2880,13 +2881,13 @@ export default function PlannerPage() {
                 {segmentLabels.map((lab) => {
                   const level = distanceIssueLevel.get(lab.toId);
                   // Agility mäts längs hundens väg (SAgiK §3.1), hoopers mitt–mitt.
-                  const text = formatMeters(sport === "agility" ? lab.pathDistanceM : lab.centerDistanceM);
+                  const text = formatMeters(sport === "agility" ? (straightAgility ? lab.straightDistanceM : lab.pathDistanceM) : lab.centerDistanceM);
                   const fs = 0.5 * detail;
                   const pillW = text.length * fs * 0.56 + fs * 0.9;
                   const pillH = fs * 1.55;
                   return (
                     <g key={`d-${lab.fromId}-${lab.toId}`} transform={`translate(${lab.lx} ${lab.ly})`} pointerEvents="none" data-distance-label>
-                      <title>{`Hinder ${lab.fromNumber}→${lab.toNumber}: ${formatMeters(lab.pathDistanceM, 2)} längs hundens väg · ${formatMeters(lab.centerDistanceM, 2)} mitt–mitt`}</title>
+                      <title>{`Hinder ${lab.fromNumber}→${lab.toNumber}: ${formatMeters(lab.pathDistanceM, 2)} längs hundens väg · ${straightAgility ? formatMeters(lab.straightDistanceM, 2) + " rakt mellan hindren (mätpunkter kan vara ungefärliga)" : formatMeters(lab.centerDistanceM, 2) + " mitt–mitt"}`}</title>
                       <rect
                         x={-pillW / 2} y={-pillH / 2} width={pillW} height={pillH} rx={pillH / 2}
                         fill={level === "error" ? "#E24C00" : level === "warning" ? "#FFB020" : "#FFFFFF"}
@@ -3118,7 +3119,7 @@ export default function PlannerPage() {
                 ? `${issueCounts.error} fel`
                 : issueCounts.warning > 0
                   ? `${issueCounts.warning} varningar`
-                  : "Regelkontroll ✓"}
+                  : straightAgility ? "Förhandskontroll" : "Regelkontroll ✓"}
             </button>
 
             {/* Regelkontroll-panel */}
@@ -3137,6 +3138,12 @@ export default function PlannerPage() {
                   <p className="mb-3 rounded-xl border-2 border-tang bg-tang/10 px-3 py-2 text-xs font-semibold leading-relaxed text-ink/80">
                     {ruleSet.name} gällde t.o.m. {ruleSet.validTo}. Kontrollera banan mot den senaste
                     utgåvan hos {ruleSet.organization ?? ruleSet.authority} innan du använder den i tävling.
+                  </p>
+                )}
+                {straightAgility && (
+                  <p className="mb-3 text-xs leading-relaxed text-ink/75">
+                    Följdhinder mäts rakt (7–9 m). Mätpunkter vid andra hinder än hopphinder är ungefärliga.
+                    Kontrollera dem mot den officiella regeln inför tävling.
                   </p>
                 )}
                 {(timesText || times.lengthAlongPathM > 0) && (

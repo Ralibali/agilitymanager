@@ -88,6 +88,28 @@ test("JSON-import, export, sparning och omladdning behåller valt regelverk och 
   expect(await draft(page)).toMatchObject(expected);
 });
 
+test("nya banor byter 2027 vid svensk midnatt men importerade och sparade behåller utgåvan", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-31T22:59:59Z"));
+  await openPlanner(page);
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
+
+  await page.clock.setFixedTime(new Date("2026-12-31T23:00:00Z"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
+
+  await openPlanner(page);
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2027");
+
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "2026.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      ...importedCourse, name: "Bana sparad 2026", sport: "agility", classTemplate: "agility_2", ruleSetId: "skk-agility-2023",
+    })),
+  });
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
+});
+
 test("misslyckad manuell sparning visar fel och behåller osparad status tills nytt försök lyckas", async ({ page }) => {
   await openPlanner(page);
   await importCourse(page);

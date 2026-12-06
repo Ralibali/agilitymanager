@@ -230,9 +230,9 @@ export const ARTICLES: BlogArticle[] = [
       "Översikt över vilka organisationer som sätter reglerna för agility och hoopers i Sverige, hur klassystemen är uppbyggda — och var du hittar de officiella regelverken.",
     category: "Regler",
     publishedAt: "2025-12-16",
-    updatedAt: "2026-10-05",
-    rulesReviewedAt: "2026-10-07",
-    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/regler/" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
+    updatedAt: "2026-12-04",
+    rulesReviewedAt: "2026-12-04",
+    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/wp-content/uploads/2026/03/REGLER_AGILITY-_TAVLINGAR_2022_2026-1.pdf" }, { label: "SAgiK:s agilityregler 2027–2031", url: "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
     readingMinutes: 6,
     blocks: [
       {
@@ -242,11 +242,20 @@ export const ARTICLES: BlogArticle[] = [
       { type: "h2", text: "Vem sätter reglerna?" },
       {
         type: "p",
-        text: "I Sverige administreras agility inom Svenska Kennelklubbens (SKK) paraply, med Svenska Agilityklubben (SAgiK) som verksamhetsklubb. De gällande tävlingsreglerna (2022-01-01–2026-12-31) finns på agilityklubben.se, och en regelrevidering pågår inför 2027 — kontrollera alltid vilken utgåva som gäller på tävlingsdagen. Sedan 1 november 2025 är hoopers en officiell hundsport inom SKK med Svenska Hoopersklubben (SHoK) som ansvarig klubb; reglerna (2025-11-01–2028-10-31) publiceras på svenskahoopersklubben.se.",
+        text: "I Sverige administreras agility inom Svenska Kennelklubbens (SKK) paraply, med Svenska Agilityklubben (SAgiK) som verksamhetsklubb. Tävlingsreglerna för 2022–2026 gäller till och med 31 december 2026. Svenska Agilityklubbens nya regler gäller från 1 januari 2027 till och med 31 december 2031. Båda utgåvorna finns länkade ovan. Sedan 1 november 2025 är hoopers en officiell hundsport inom SKK med Svenska Hoopersklubben (SHoK) som ansvarig klubb; reglerna (2025-11-01–2028-10-31) publiceras på svenskahoopersklubben.se.",
       },
       {
         type: "p",
         text: "Utöver det nationella finns internationella regelverk — FCI:s agility- och hoopersregler som gäller på internationella tävlingar. Vilket regelverk som gäller avgörs av arrangören och tävlingsformen, så läs alltid inbjudan.",
+      },
+      { type: "h2", text: "Vad ändras 2027?" },
+      {
+        type: "p",
+        text: "I svensk agility mäts avståndet mellan två följdhinder från 2027 rakt mellan hindren och ska vara 7–9 meter. Tidigare gällde 6–8 meter längs hundens väg. Vid banområdets gräns före det första och efter det sista hindret gäller fortfarande minst 6 meter längs hundens väg i banans naturliga linje.",
+      },
+      {
+        type: "p",
+        text: "Reglerna anger riktmärken för klass 1, 2 och 3: 3,0, 3,6 respektive 4,1 m/s. Domaren får justera farten med 0,3 m/s åt båda håll och fastställer referenstiden. En bana på 180 meter vid 3,6 m/s ger 50 sekunders referenstid och 100 sekunders maxtid.",
       },
       { type: "h2", text: "Så är klassystemen uppbyggda — i stora drag" },
       {
@@ -260,7 +269,7 @@ export const ARTICLES: BlogArticle[] = [
       { type: "h2", text: "Vad betyder det här när du ritar banor?" },
       {
         type: "p",
-        text: "Banplaneraren har en förhandskontroll mot SAgiK:s agilityregler, Nollklassen, SHoK och FCI hoopers: avstånd längs hundens väg, antal hinder, start och mål, tillåtna hinder per klass och avstånd till bankanten. Den hjälper dig hitta vanliga fel, men den ersätter inte regelverket — det är alltid du som banbyggare som ansvarar för att ett upplägg följer de regler som gäller för ditt syfte.",
+        text: "Banplaneraren har en förhandskontroll mot SAgiK:s agilityregler, Nollklassen, SHoK och FCI hoopers: hinderavstånd enligt vald utgåva, antal hinder, start och mål, tillåtna hinder per klass och avstånd till bankanten. För 2027 är mätpunkterna vid bland annat tunnlar och kontakthinder preliminära. Kontrollera måtten mot reglerna inför tävling — det är alltid du som banbyggare som ansvarar för att ett upplägg följer de regler som gäller för ditt syfte.",
       },
       {
         type: "ul",

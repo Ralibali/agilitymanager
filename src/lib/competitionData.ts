@@ -24,6 +24,7 @@ export interface AgilityCompetition {
   source_url: string | null;
   fetched_at: string | null;
   sport: string | null;
+  source_active?: boolean;
 }
 
 export interface HoopersCompetition {
@@ -47,6 +48,7 @@ export interface HoopersCompetition {
   source_url: string | null;
   extra_info: string | null;
   fetched_at: string | null;
+  source_active?: boolean;
 }
 
 /** Enhetlig vy som både agility- och hooperstävlingar mappas till. */
@@ -67,14 +69,16 @@ export interface UnifiedCompetition {
   judges: string[];
   status: string | null;
   sourceUrl: string | null;
+  fetchedAt?: string | null;
+  sourceActive?: boolean;
   path: string;
 }
 
 export const AGILITY_SELECT =
-  "id,competition_name,club_name,location,region,indoor_outdoor,date_start,date_end,last_registration_date,classes_agility,classes_hopp,classes_other,judges,status,status_code,source_url,fetched_at,sport";
+  "id,competition_name,club_name,location,region,indoor_outdoor,date_start,date_end,last_registration_date,classes_agility,classes_hopp,classes_other,judges,status,status_code,source_url,fetched_at,sport,source_active";
 
 export const HOOPERS_SELECT =
-  "id,competition_id,competition_name,club_name,organizer,location,county,date,type,classes,price_per_lopp,registration_opens,registration_closes,registration_status,contact_person,contact_email,judge,source_url,extra_info,fetched_at";
+  "id,competition_id,competition_name,club_name,organizer,location,county,date,type,classes,price_per_lopp,registration_opens,registration_closes,registration_status,contact_person,contact_email,judge,source_url,extra_info,fetched_at,source_active";
 
 /** Rensar HTML/entiteter som följer med från källsidorna. */
 export function stripHtml(input: string | null | undefined): string {
@@ -126,6 +130,8 @@ export function agilityToUnified(c: AgilityCompetition): UnifiedCompetition {
     status: c.status,
     statusCode: c.status_code,
     sourceUrl: c.source_url,
+    fetchedAt: c.fetched_at,
+    sourceActive: c.source_active,
     path: `/tavlingar/${encodeURIComponent(c.id)}/${buildCompetitionSlug({
       club,
       name,
@@ -155,6 +161,8 @@ export function hoopersToUnified(c: HoopersCompetition): UnifiedCompetition {
     judges: normalizeJudges([c.judge]),
     status: c.registration_status,
     sourceUrl: c.source_url,
+    fetchedAt: c.fetched_at,
+    sourceActive: c.source_active,
     path: `/tavlingar/hoopers/${encodeURIComponent(c.competition_id)}/${buildCompetitionSlug({
       club,
       name,
@@ -164,29 +172,98 @@ export function hoopersToUnified(c: HoopersCompetition): UnifiedCompetition {
   };
 }
 
-/** Hämtar kommande tävlingar för båda sporterna. */
+type CompetitionPage<T> = {
+  data: T[] | null;
+  error: unknown;
+  count?: number | null;
+};
+
+/** Respect the server's row limit, which can be smaller than our page size. */
+export async function readCompetitionPages<T extends { id: string }>(
+  loadPage: (offset: number, pageSize: number) => PromiseLike<CompetitionPage<T>>,
+  label: string,
+): Promise<T[]> {
+  const rows: T[] = [];
+  const seen = new Set<string>();
+  let expectedCount: number | null = null;
+  for (;;) {
+    const result = await loadPage(rows.length, 500);
+    if (result.error) throw new Error(`${label} kunde inte hämtas. Försök igen.`, { cause: result.error });
+    if (!result.data) throw new Error(`${label} saknar ett giltigt svar. Försök igen.`);
+    if (result.count != null) {
+      if (expectedCount !== null && expectedCount !== result.count) throw new Error(`${label} ändrades under hämtningen. Försök igen.`);
+      expectedCount = result.count;
+    }
+    for (const row of result.data) {
+      if (seen.has(row.id)) throw new Error(`${label} ändrades under hämtningen. Försök igen.`);
+      seen.add(row.id);
+      rows.push(row);
+    }
+    if (result.count != null && rows.length >= result.count) return rows;
+    if (result.data.length === 0) {
+      if (result.count != null && rows.length < result.count) throw new Error(`${label} kunde inte hämtas fullständigt. Försök igen.`);
+      return rows;
+    }
+  }
+}
+
+/** Hämtar alla kommande och pågående tävlingar; delvisa källfel är fel. */
 export async function fetchUpcomingCompetitions(): Promise<UnifiedCompetition[]> {
-  const today = localIsoDate();
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
   const [agility, hoopers] = await Promise.all([
-    supabase
+    readCompetitionPages<AgilityCompetition>((offset, size) => supabase
       .from("competitions")
-      .select(AGILITY_SELECT)
-      .gte("date_start", today)
+      .select(AGILITY_SELECT, { count: "exact" })
+      .eq("source_active", true)
+      .or(`date_start.gte.${today},date_end.gte.${today}`)
       .order("date_start", { ascending: true })
-      .limit(400),
-    supabase
+      .order("id", { ascending: true })
+      .range(offset, offset + size - 1), "Agilitytävlingarna"),
+    readCompetitionPages<HoopersCompetition>((offset, size) => supabase
       .from("hoopers_competitions")
-      .select(HOOPERS_SELECT)
+      .select(HOOPERS_SELECT, { count: "exact" })
+      .eq("source_active", true)
       .gte("date", today)
       .order("date", { ascending: true })
-      .limit(200),
+      .order("id", { ascending: true })
+      .range(offset, offset + size - 1), "Hooperstävlingarna"),
   ]);
 
   const list = [
-    ...((agility.data ?? []) as unknown as AgilityCompetition[]).map(agilityToUnified),
-    ...((hoopers.data ?? []) as unknown as HoopersCompetition[]).map(hoopersToUnified),
+    ...agility.map(agilityToUnified),
+    ...hoopers.map(hoopersToUnified),
   ];
   return list.sort((a, b) => (a.dateStart ?? "").localeCompare(b.dateStart ?? ""));
+}
+
+/** Saved IDs remain readable after a source row is archived or its date passes. */
+export async function fetchSavedCompetitions(keys: Iterable<string>): Promise<UnifiedCompetition[]> {
+  const saved = [...new Set(keys)].filter(key => typeof key === "string" && key.length > 2);
+  const agilityIds = saved.filter(key => key.startsWith("a-")).map(key => key.slice(2));
+  const hoopersIds = saved.filter(key => key.startsWith("h-")).map(key => key.slice(2));
+  async function agilityRows(): Promise<AgilityCompetition[]> {
+    const rows: AgilityCompetition[] = [];
+    for (let offset = 0; offset < agilityIds.length; offset += 25) {
+      const ids = agilityIds.slice(offset, offset + 25);
+      rows.push(...await readCompetitionPages<AgilityCompetition>((start, size) => supabase
+        .from("competitions").select(AGILITY_SELECT, { count: "exact" }).in("id", ids)
+        .order("id").range(start, start + size - 1), "Sparade agilitytävlingar"));
+    }
+    return rows;
+  }
+  async function hoopersRows(): Promise<HoopersCompetition[]> {
+    const rows: HoopersCompetition[] = [];
+    for (let offset = 0; offset < hoopersIds.length; offset += 25) {
+      const ids = hoopersIds.slice(offset, offset + 25);
+      rows.push(...await readCompetitionPages<HoopersCompetition>((start, size) => supabase
+        .from("hoopers_competitions").select(HOOPERS_SELECT, { count: "exact" }).in("competition_id", ids)
+        .order("id").range(start, start + size - 1), "Sparade hooperstävlingar"));
+    }
+    return rows;
+  }
+  const [agility, hoopers] = await Promise.all([agilityRows(), hoopersRows()]);
+  return [...agility.map(agilityToUnified), ...hoopers.map(hoopersToUnified)]
+    .sort((a, b) => (a.dateStart ?? "9999").localeCompare(b.dateStart ?? "9999"));
 }
 
 // ── Datum & presentation ───────────────────────────────────────────────────
@@ -278,6 +355,7 @@ function dateOnly(value: string | null | undefined): string | null {
 }
 
 export function competitionRegistration(c: UnifiedCompetition, now = new Date()): DeadlineInfo {
+  if (c.sourceActive === false) return { tone: "unknown", label: "Kontrollera aktuell tävling hos arrangören" };
   const source = competitionRegistrationSource(c);
   if (source === "cancelled") return { tone: "closed", label: "Tävlingen är inställd" };
   const today = stockholmDate.format(now);

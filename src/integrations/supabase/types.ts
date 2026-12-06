@@ -1135,6 +1135,36 @@ export type Database = {
         }
         Relationships: []
       }
+      competition_import_status: {
+        Row: {
+          source: string
+          last_attempt_at: string
+          last_success_at: string | null
+          last_count: number | null
+          archived_count: number
+          transport: string | null
+          last_error: string | null
+        }
+        Insert: {
+          source: string
+          last_attempt_at?: string
+          last_success_at?: string | null
+          last_count?: number | null
+          archived_count?: number
+          transport?: string | null
+          last_error?: string | null
+        }
+        Update: {
+          source?: string
+          last_attempt_at?: string
+          last_success_at?: string | null
+          last_count?: number | null
+          archived_count?: number
+          transport?: string | null
+          last_error?: string | null
+        }
+        Relationships: []
+      }
       competitions: {
         Row: {
           classes_agility: string[] | null
@@ -1153,6 +1183,7 @@ export type Database = {
           part_key: string | null
           raw_lopp: string | null
           region: string | null
+          source_active: boolean
           source_url: string | null
           sport: string | null
           status: string | null
@@ -1175,6 +1206,7 @@ export type Database = {
           part_key?: string | null
           raw_lopp?: string | null
           region?: string | null
+          source_active?: boolean
           source_url?: string | null
           sport?: string | null
           status?: string | null
@@ -1197,6 +1229,7 @@ export type Database = {
           part_key?: string | null
           raw_lopp?: string | null
           region?: string | null
+          source_active?: boolean
           source_url?: string | null
           sport?: string | null
           status?: string | null
@@ -1564,6 +1597,7 @@ export type Database = {
           registration_closes: string | null
           registration_opens: string | null
           registration_status: string | null
+          source_active: boolean
           source_url: string | null
           type: string | null
         }
@@ -1587,6 +1621,7 @@ export type Database = {
           registration_closes?: string | null
           registration_opens?: string | null
           registration_status?: string | null
+          source_active?: boolean
           source_url?: string | null
           type?: string | null
         }
@@ -1610,6 +1645,7 @@ export type Database = {
           registration_closes?: string | null
           registration_opens?: string | null
           registration_status?: string | null
+          source_active?: boolean
           source_url?: string | null
           type?: string | null
         }
@@ -2631,6 +2667,18 @@ export type Database = {
       }
     }
     Functions: {
+      apply_competition_snapshot: {
+        Args: { import_source: string; entries: Json; snapshot_started_at: string; import_transport?: string }
+        Returns: Json
+      }
+      record_competition_import_failure: {
+        Args: { import_source: string; attempted_at: string; error_code: string }
+        Returns: undefined
+      }
+      verify_competition_import_job: {
+        Args: { candidate: string }
+        Returns: boolean
+      }
       coaching_history: {
         Args: { p_before?: Json; p_group: string; p_student: string }
         Returns: Json

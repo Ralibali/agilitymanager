@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 43 38% 94%;
-    --foreground: 90 9% 8%;
+    --background: 50 25% 95%;
+    --foreground: 0 0% 3%;
     --card: 0 0% 100%;
     --card-foreground: 90 9% 8%;
     --popover: 0 0% 100%;
     --popover-foreground: 90 9% 8%;
-    --primary: 150 100% 20%;
+    --primary: 169 55% 16%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 40 30% 88%;
+    --secondary: 50 10% 88%;
     --secondary-foreground: 90 9% 8%;
-    --muted: 40 22% 90%;
-    --muted-foreground: 80 6% 34%;
-    --accent: 24 100% 50%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 0 0% 97%;
+    --muted-foreground: 0 0% 35%;
+    --accent: 48 100% 63%;
+    --accent-foreground: 0 0% 3%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 60 6% 16%;
-    --input: 60 6% 16%;
-    --ring: 150 100% 20%;
+    --border: 0 0% 86%;
+    --input: 0 0% 80%;
+    --ring: 169 55% 24%;
     --radius: 0.75rem;
   }
 
@@ -37,8 +37,8 @@
   }
 
   ::selection {
-    background: #ff6900;
-    color: #161812;
+    background: #ffda43;
+    color: #080808;
   }
 
   /* Globalt fokus-fallback: alla interaktiva element som saknar egen
@@ -102,20 +102,21 @@
     }
   }
 
-  /* ---- Hard offset shadow (sports poster material) ---- */
+  /* Shared Juice surfaces. Keep legacy class names for the planner controls. */
   .shadow-hard {
-    box-shadow: 6px 6px 0 0 #161812;
+    box-shadow: 0 4px 18px rgb(8 8 8 / 5%);
   }
   .shadow-hard-sm {
-    box-shadow: 4px 4px 0 0 #161812;
+    box-shadow: 0 2px 6px rgb(8 8 8 / 4%);
   }
   .shadow-hard-tang {
-    box-shadow: 6px 6px 0 0 #ff6900;
+    box-shadow: 0 4px 18px rgb(255 218 67 / 15%);
   }
   .shadow-hard-paper {
-    box-shadow: 6px 6px 0 0 rgba(246, 241, 231, 0.9);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
   }
   .pressable {
+    border-radius: 12px;
     transition:
       transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
@@ -124,15 +125,15 @@
       color 0.25s ease;
   }
   .pressable:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 0 #161812;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 16px rgb(8 8 8 / 8%);
   }
   .pressable:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 0 #161812;
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgb(8 8 8 / 5%);
   }
   .pressable-light:hover {
-    box-shadow: 8px 8px 0 0 rgba(246, 241, 231, 0.9);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
   }
 
   /* ---- Cinematic slow zoom on card imagery ---- */

@@ -27,8 +27,8 @@ export function CourseMap({
   const uidP = useId().replace(/:/g, "");
   const pathId = `runline-${uidP}`;
   const dark = variant === "dark";
-  const lineColor = dark ? "#FF6900" : "#006937";
-  const stroke = dark ? "#F6F1E7" : "#161812";
+  const lineColor = dark ? "#FFDA43" : "#123E36";
+  const stroke = dark ? "#F6F5F0" : "#080808";
   // Samma hundlinje som i banplaneraren — genom hindren, i nummerordning.
   const d = toSvgPathD(buildCoursePath({ obstacles: course.obstacles }));
 
@@ -41,7 +41,7 @@ export function CourseMap({
       preserveAspectRatio="xMidYMid meet"
     >
       {/* plan + metergrid */}
-      <rect x="0" y="0" width={w} height={h} fill={dark ? "#0A3D24" : "#FCFAF4"} />
+      <rect x="0" y="0" width={w} height={h} fill={dark ? "#123E36" : "#F8F8F8"} />
       {Array.from({ length: Math.floor(w) + 1 }).map((_, i) => (
         <line key={`v${i}`} x1={i} y1="0" x2={i} y2={h} stroke={stroke} strokeOpacity={dark ? 0.10 : 0.07} strokeWidth={i % 5 === 0 ? 0.06 : 0.028} />
       ))}
@@ -69,7 +69,7 @@ export function CourseMap({
             }
           />
           {animate && (
-            <circle r="0.55" fill="#FF6900" stroke={dark ? "#0A3D24" : "#FCFAF4"} strokeWidth="0.16">
+            <circle r="0.55" fill="#FFDA43" stroke={dark ? "#123E36" : "#F8F8F8"} strokeWidth="0.16">
               <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
                 <mpath href={`#${pathId}`} />
               </animateMotion>
@@ -84,15 +84,15 @@ export function CourseMap({
           <ObstacleGlyph type={ob.type} stroke={stroke} sw={0.09} curveDeg={ob.curveDeg} curveSide={ob.curveSide} lengthM={ob.lengthM} />
           {showNumbers && ob.number != null && (
             <g transform={`rotate(${-ob.rotation})`}>
-              <circle cx="1.05" cy="-1.05" r="0.62" fill={dark ? "#FF6900" : "#161812"} />
+              <circle cx="1.05" cy="-1.05" r="0.62" fill={dark ? "#FFDA43" : "#080808"} />
               <text
                 x="1.05"
                 y="-0.78"
                 textAnchor="middle"
                 fontSize="0.78"
                 fontWeight="800"
-                fill={dark ? "#161812" : "#F6F1E7"}
-                fontFamily="Archivo, sans-serif"
+                fill={dark ? "#080808" : "#F6F5F0"}
+                fontFamily="Roboto, sans-serif"
               >
                 {ob.number}
               </text>
@@ -102,7 +102,7 @@ export function CourseMap({
       ))}
 
       {/* måttstock */}
-      <g fontFamily="Archivo, sans-serif" fill={stroke} opacity={0.5}>
+      <g fontFamily="Roboto, sans-serif" fill={stroke} opacity={0.5}>
         <text x={0.7} y={h - 0.7} fontSize="0.9" fontWeight="600">
           {w} × {h} m
         </text>

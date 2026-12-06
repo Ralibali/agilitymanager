@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, CalendarPlus, ExternalLink, MapPin, RefreshCw, Trophy } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Reveal } from "@/components/Reveal";
 import { CompetitionCard } from "./CompetitionCard";
 import { FavoriteButton } from "./FavoriteButton";
 import { MatchExplainer } from "./MatchExplainer";
@@ -18,13 +17,6 @@ import {
 import { SITE_URL } from "@/components/Seo";
 import { countySlug } from "@/lib/swedishCounties";
 import { slugify } from "@/lib/competitionSlug";
-
-const TONE_STYLE: Record<string, string> = {
-  open: "bg-forest text-paper",
-  urgent: "bg-tang text-ink",
-  closed: "bg-amber-100 text-amber-950",
-  unknown: "bg-ink/10 text-ink/80",
-};
 
 export interface DetailFact {
   label: string;
@@ -46,7 +38,8 @@ export function CompetitionDetailView({
 }) {
   const deadline = competitionRegistration(comp);
   const provisional = (comp.status ?? "").toLowerCase().includes("ansökt");
-  const todayIso = new Date().toLocaleDateString("sv-SE");
+  const todayIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+  const sourceUrl = comp.sourceUrl && /^https?:\/\//i.test(comp.sourceUrl) ? comp.sourceUrl : null;
   const started = !!comp.dateStart && comp.dateStart.slice(0, 10) <= todayIso;
   const resultParams = new URLSearchParams({
     tavling: comp.name,
@@ -74,175 +67,47 @@ export function CompetitionDetailView({
   return (
     <div className="min-h-screen bg-paper text-ink">
       <SiteNav />
-
-      <section className="relative overflow-hidden border-b-2 border-ink pt-[4.25rem]">
-        <div className="field-grid pointer-events-none absolute inset-0 [background-size:56px_56px]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 lg:pb-16">
-          <Link
-            to="/tavlingar"
-            className="inline-flex items-center gap-2 text-sm font-bold text-ink/75 transition-colors hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" /> Alla tävlingar
-          </Link>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3 py-1 text-[0.72rem] font-extrabold uppercase tracking-wider ${TONE_STYLE[deadline.tone]}`}>
-              {deadline.label}
-            </span>
-            <span
-              className={`rounded-full px-3 py-1 text-[0.72rem] font-extrabold uppercase tracking-wider ${
-                comp.sport === "agility" ? "bg-forest/10 text-forest" : "bg-tang/20 text-ember"
-              }`}
-            >
-              {comp.sport}
-            </span>
-            {provisional && (
-              <span className="rounded-full border-2 border-ink/20 px-3 py-1 text-[0.72rem] font-extrabold uppercase tracking-wider text-ink/75">
-                Ej fastställd — status “{comp.status}”
-              </span>
-            )}
+      <main className="am-detail-main">
+        <Link to="/tavlingar" className="am-detail-back"><ArrowLeft className="h-4 w-4" aria-hidden />Alla tävlingar</Link>
+        <header>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`am-competition-status am-status-${deadline.tone}`}>{deadline.label}</span>
+            <span className="rounded-full border border-ink/15 px-3 py-1 text-xs capitalize text-ink/70">{comp.sport}</span>
+            {provisional && <span className="text-xs text-ink/60">Ej fastställd · {comp.status}</span>}
           </div>
-
-          <h1 className="mt-5 max-w-4xl font-display text-5xl leading-[1.02] tracking-[0.01em] sm:text-7xl">
-            {comp.name}
-          </h1>
-
-          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-lg font-semibold text-ink/65">
-            <span className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-forest" />
-              {comp.location || "Plats ej angiven"}
-              {comp.county && (
-                <>
-                  {" · "}
-                  <Link to={`/tavlingar/lan/${countySlug(comp.county)}`} className="underline decoration-2 underline-offset-4 hover:text-ink">
-                    {comp.county} län
-                  </Link>
-                </>
-              )}
-            </span>
+          <h1 className="am-detail-title">{comp.name}</h1>
+          <div className="am-detail-meta">
+            <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" aria-hidden />{comp.location || "Plats ej angiven"}{comp.county && <> · <Link to={`/tavlingar/lan/${countySlug(comp.county)}`}>{comp.county} län</Link></>}</span>
             <span>{dateRange(comp.dateStart, comp.dateEnd)}</span>
-            {comp.club && (
-              <Link
-                to={`/tavlingar/klubb/${slugify(comp.club)}`}
-                className="underline decoration-2 underline-offset-4 hover:text-ink"
-              >
-                Alla tävlingar från {comp.club}
-              </Link>
-            )}
-          </p>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <button
-              onClick={handleIcs}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-ink px-6 py-3 text-sm font-bold text-paper shadow-hard-sm transition-transform hover:-translate-y-0.5"
-            >
-              <CalendarPlus className="h-4 w-4" /> Lägg i kalendern
-            </button>
+            {comp.club && <Link to={`/tavlingar/klubb/${slugify(comp.club)}`}>{comp.club}</Link>}
+          </div>
+          {comp.sourceActive === false && <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">Den här posten finns inte i den aktuella kalendern. Kontrollera uppgifterna hos arrangören.</p>}
+          <div className="am-detail-actions">
+            {sourceUrl && <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="am-calendar-button am-calendar-button-primary">{comp.sport === "agility" ? "Visa tävlingen i Agida" : "Visa hos arrangören"}<ExternalLink className="h-4 w-4" aria-hidden /></a>}
+            <button type="button" onClick={handleIcs} className="am-calendar-button"><CalendarPlus className="h-4 w-4" aria-hidden />Lägg i kalendern</button>
             <FavoriteButton compKey={comp.key} variant="pill" />
-            {started && (
-              <Link
-                to={`/resultat?${resultParams}`}
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-forest px-6 py-3 text-sm font-bold text-paper shadow-hard-sm transition-transform hover:-translate-y-0.5"
-              >
-                <Trophy className="h-4 w-4" /> Logga resultat
-              </Link>
-            )}
-            <Link
-              to="/banplanerare"
-              className="group inline-flex items-center gap-2 rounded-full border-2 border-ink bg-tang px-6 py-3 text-sm font-bold text-ink shadow-hard-sm transition-transform hover:-translate-y-0.5"
-            >
-              Rita träningsbanan inför starten
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-            {comp.sourceUrl && (
-              <a
-                href={comp.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink/15 px-6 py-3 text-sm font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
-              >
-                {comp.sport === "agility" ? "Visa i Agida" : "Visa hos arrangören"} <ExternalLink className="h-4 w-4" />
-              </a>
-            )}
+            {started && <Link to={`/resultat?${resultParams}`} className="am-calendar-button"><Trophy className="h-4 w-4" aria-hidden />Logga resultat</Link>}
           </div>
+          <p className="mt-5 flex items-center gap-2 text-xs leading-relaxed text-ink/60"><RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden />{relativeUpdated(updatedAt)}. Kontrollera aktuell information hos arrangören före anmälan.</p>
+        </header>
 
-          <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-ink/75">
-            <RefreshCw className="h-4 w-4" /> {relativeUpdated(updatedAt)} · data hämtas automatiskt från arrangörens källa
-          </p>
+        <div className="am-detail-grid">
+          <section className="am-detail-panel">
+            <h2>Tävlingsinformation</h2>
+            <dl className="am-detail-facts">{facts.map((fact) => <div key={fact.label} className="am-detail-fact"><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
+            {comp.classes.length > 0 && <div className="mt-7"><h3 className="text-sm font-medium">Klasser</h3><div className="mt-3 flex flex-wrap gap-2">{comp.classes.map((name, index) => <span key={`${name}-${index}`} className="rounded-full border border-ink/15 px-3 py-1 text-xs text-ink/70">{name}</span>)}</div></div>}
+            <div className="mt-7 am-competition-match"><MatchExplainer comp={comp} variant="detail" /></div>
+            {notes && <p className="mt-7 whitespace-pre-line text-sm leading-relaxed text-ink/70">{notes}</p>}
+          </section>
+          <aside className="am-detail-panel am-detail-panel-forest">
+            <h2>Från plan till start.</h2>
+            <p className="mt-3">Samla det ni behöver inför tävlingsdagen och gör plats för bra träning på vägen.</p>
+            <ol><li>Spara tävlingen så hittar du tillbaka.</li><li>Kontrollera sista anmälningsdagen{comp.registrationCloses ? `: ${longDate(comp.registrationCloses)}` : " hos arrangören"}.</li><li>Rita en träningsbana och dela upplägget med klubben.</li></ol>
+            <Link to="/banplanerare" className="am-calendar-button am-calendar-button-primary">Rita träningsbanan<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </aside>
         </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <Reveal>
-            <div className="rounded-3xl border-2 border-ink bg-[#FCFAF4] p-6 shadow-hard sm:p-8">
-              <h2 className="font-display text-4xl tracking-wide">Tävlingsinformation</h2>
-              <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                {facts.map((f) => (
-                  <div key={f.label} className="border-t-2 border-dashed border-ink/10 pt-3">
-                    <dt className="text-[0.72rem] font-extrabold uppercase tracking-wider text-ink/75">{f.label}</dt>
-                    <dd className="mt-1 text-base font-semibold leading-snug">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              {comp.classes.length > 0 && (
-                <div className="mt-8">
-                  <h3 className="text-[0.72rem] font-extrabold uppercase tracking-wider text-ink/75">Klasser</h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {comp.classes.map((c) => (
-                      <span key={c} className="rounded-full border-2 border-ink/15 px-3 py-1 text-sm font-bold">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-8">
-                <MatchExplainer comp={comp} variant="detail" />
-              </div>
-
-              {notes && <p className="mt-8 whitespace-pre-line leading-relaxed text-ink/70">{notes}</p>}
-            </div>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <div className="rounded-3xl border-2 border-ink bg-ink p-6 text-paper shadow-hard sm:p-8">
-              <h2 className="font-display text-4xl leading-[1.02]">Planera fram till start.</h2>
-              <ul className="mt-5 space-y-3 text-paper/70">
-                <li>• Rita banan du vill träna inför tävlingen — gratis, direkt i webbläsaren.</li>
-                <li>• Spara tävlingen i kalendern och håll koll på sista anmälningsdag ({comp.registrationCloses ? longDate(comp.registrationCloses) : "ej angiven"}).</li>
-                <li>• Dela banan med klubben inför gemensam träning.</li>
-              </ul>
-              <Link
-                to="/banplanerare"
-                className="group mt-6 inline-flex items-center gap-2 font-bold text-tang"
-              >
-                Öppna banplaneraren
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-
-        {related.length > 0 && (
-          <div className="mt-16">
-            <Reveal>
-              <h2 className="font-display text-5xl tracking-wide">Fler tävlingar i närheten</h2>
-              <div className="mt-3 h-0.5 w-full bg-ink/10" />
-            </Reveal>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {related.map((r, i) => (
-                <Reveal key={r.key} delay={i * 70}>
-                  <CompetitionCard comp={r} />
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
+        {related.length > 0 && <section className="am-calendar-group mt-12" aria-label="Fler tävlingar"><h2 className="am-calendar-month">Fler kommande tävlingar</h2><div className="am-competition-list">{related.map((competition) => <CompetitionCard key={competition.key} comp={competition} />)}</div></section>}
+      </main>
       <SiteFooter />
     </div>
   );

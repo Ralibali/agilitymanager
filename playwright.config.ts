@@ -14,6 +14,7 @@ export default defineConfig({
   reporter: process.env.CI ? "list" : "line",
   use: {
     baseURL: "http://127.0.0.1:8080",
+    launchOptions: { args: ["--disable-dev-shm-usage"] },
     trace: "retain-on-failure",
   },
   projects: [
@@ -22,6 +23,13 @@ export default defineConfig({
   ],
   webServer: {
     command: "npx vite --host 127.0.0.1 --port 8080 --strictPort",
+    // Fixture requests must reach Playwright's routes. Without configuration
+    // the client rejects before fetch, so network-error/retry tests cannot run.
+    // This reserved domain never points browser tests at a real account.
+    env: {
+      VITE_SUPABASE_URL: "https://agilitymanager-e2e.invalid",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e_fixture",
+    },
     url: "http://127.0.0.1:8080",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import "@/styles/competition-experience.css";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
@@ -6,23 +7,25 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { Seo, SITE_URL } from "@/components/Seo";
-import { fetchUpcomingCompetitions, shortDate, type UnifiedCompetition } from "@/lib/competitionData";
+import { shortDate } from "@/lib/competitionData";
 import { buildClubDirectory, filterClubs, groupClubsByCounty, type ClubSummary } from "@/lib/clubs";
 import { countySlug } from "@/lib/swedishCounties";
 import { clubsSeo } from "@/lib/competitionSeo";
+import { useUpcomingCompetitions } from "@/hooks/useUpcomingCompetitions";
+import { CompetitionLoadError } from "@/components/competitions/CompetitionLoadError";
 
 function ClubCard({ club }: { club: ClubSummary }) {
   const next = club.nextDate ? shortDate(club.nextDate) : null;
   return (
     <Link
       to={`/tavlingar/klubb/${club.slug}`}
-      className="group flex h-full min-w-0 flex-col rounded-3xl border-2 border-ink bg-[#FCFAF4] p-5 shadow-hard-sm transition-transform duration-300 hover:-translate-y-1"
+      className="group flex h-full min-w-0 flex-col rounded-[14px] border border-ink/15 bg-white p-5 transition-colors hover:bg-white/70"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-lg font-extrabold leading-tight [overflow-wrap:anywhere]">{club.name}</h3>
+        <h3 className="min-w-0 text-lg font-medium leading-tight [overflow-wrap:anywhere]">{club.name}</h3>
         {next && (
           <span
-            className="grid h-14 w-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-cream text-center font-display leading-none"
+            className="grid h-14 w-12 shrink-0 place-items-center rounded-xl border border-ink/15 bg-paper text-center font-medium leading-none"
             title="Nästa tävling"
           >
             <span>
@@ -39,7 +42,7 @@ function ClubCard({ club }: { club: ClubSummary }) {
           {club.locations.length > 3 ? ` +${club.locations.length - 3}` : ""}
         </p>
       )}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs font-extrabold uppercase tracking-wider">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs font-semibold uppercase tracking-wider">
         {club.sports.map((s) => (
           <span
             key={s}
@@ -62,23 +65,9 @@ function ClubCard({ club }: { club: ClubSummary }) {
 }
 
 export default function ClubsPage() {
-  const [all, setAll] = useState<UnifiedCompetition[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { competitions: all, loading, refreshing, error, refresh } = useUpcomingCompetitions();
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchUpcomingCompetitions()
-      .then((list) => {
-        if (!cancelled) setAll(list);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const clubs = useMemo(() => buildClubDirectory(all), [all]);
   const visible = useMemo(() => filterClubs(clubs, query), [clubs, query]);
@@ -111,7 +100,7 @@ export default function ClubsPage() {
         att se datum, klasser, domare och anmälan.
       </PageHero>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+      <section className="am-calendar-workspace">
         <Reveal>
           <label className="relative block max-w-xl">
             <span className="sr-only">Sök klubb, ort eller län</span>
@@ -121,22 +110,24 @@ export default function ClubsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Sök klubb, ort eller län"
-              className="w-full rounded-full border-2 border-ink/15 bg-paper py-3 pl-12 pr-5 text-base font-bold text-ink transition-colors hover:border-ink focus:border-ink focus:outline-none"
+              className="w-full rounded-xl border border-ink/15 bg-white py-3 pl-12 pr-5 text-sm text-ink"
             />
           </label>
           <p className="mt-4 text-sm font-semibold text-ink/75" aria-live="polite">
-            {loading
+            {loading || refreshing
               ? "Hämtar klubbar…"
-              : query.trim()
+              : error && all.length === 0 ? "Hämtningen misslyckades" : query.trim()
                 ? `${visible.length} av ${clubs.length} klubbar matchar`
                 : `${clubs.length} klubbar med kommande tävlingar`}
           </p>
         </Reveal>
 
-        {!loading && visible.length === 0 && (
+        {error && <CompetitionLoadError onRetry={() => void refresh()} busy={refreshing} hasData={all.length > 0} />}
+
+        {!loading && !refreshing && !error && visible.length === 0 && (
           <p className="mt-12 text-lg font-semibold text-ink/75">
             {clubs.length === 0
-              ? "Tävlingsdatan kunde inte hämtas just nu. Försök igen om en stund."
+              ? "Inga klubbar med kommande tävlingar just nu."
               : "Ingen klubb matchar sökningen."}
           </p>
         )}
@@ -145,13 +136,13 @@ export default function ClubsPage() {
           <div key={county || "okant"} className="mt-12">
             <Reveal>
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="font-display text-4xl tracking-wide sm:text-5xl">
+                <h2 className="text-2xl font-medium tracking-tight">
                   {county ? `${county} län` : "Okänt län"}
                 </h2>
                 {county && (
                   <Link
                     to={`/tavlingar/lan/${countySlug(county)}`}
-                    className="inline-flex items-center gap-1.5 py-2 text-sm font-bold text-forest hover:text-tang"
+                    className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-forest hover:text-tang"
                   >
                     Tävlingar i {county} <ArrowRight className="h-4 w-4" />
                   </Link>

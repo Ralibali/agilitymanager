@@ -28,25 +28,31 @@ export function AuthDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
+        if (!data.session) throw new Error("Inloggningen kunde inte slutföras. Försök igen.");
+        setPassword("");
         onOpenChange(false);
         onDone?.();
       } else {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
         if (error) throw error;
         // Supabase can return an empty identities array for an existing account.
         if (data.user && data.user.identities?.length !== 0) track("account_created");
+        setPassword("");
+        if (data.session) { onOpenChange(false); onDone?.(); return; }
         setNotice("Kolla din e-post — bekräfta kontot och logga sedan in.");
         setMode("login");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Något gick fel — försök igen.");
+      const message = err instanceof Error ? err.message : "Något gick fel. Försök igen.";
+      setError(message === "Invalid login credentials" ? "E-postadressen eller lösenordet stämmer inte. Försök igen." : message);
     } finally {
       setBusy(false);
     }
@@ -73,6 +79,11 @@ export function AuthDialog({
             <input
               type="email"
               required
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={busy}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="du@klubben.se"
@@ -86,7 +97,9 @@ export function AuthDialog({
             <input
               type="password"
               required
-              minLength={6}
+              minLength={mode === "signup" ? 6 : undefined}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              disabled={busy}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minst 6 tecken"
@@ -95,12 +108,12 @@ export function AuthDialog({
           </label>
 
           {error && (
-            <p className="rounded-xl border-2 border-ember/40 bg-ember/10 px-3 py-2 text-sm font-semibold text-ember">
+            <p role="alert" className="rounded-xl border-2 border-ember/40 bg-ember/10 px-3 py-2 text-sm font-semibold text-ember">
               {error}
             </p>
           )}
           {notice && (
-            <p className="rounded-xl border-2 border-forest/40 bg-forest/10 px-3 py-2 text-sm font-semibold text-forest">
+            <p role="status" className="rounded-xl border-2 border-forest/40 bg-forest/10 px-3 py-2 text-sm font-semibold text-forest">
               {notice}
             </p>
           )}
@@ -122,6 +135,7 @@ export function AuthDialog({
 
           <button
             type="button"
+            disabled={busy}
             onClick={() => {
               setMode(mode === "login" ? "signup" : "login");
               setError(null);

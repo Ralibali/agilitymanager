@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, ChevronDown, HelpCircle, Minus, X } from "lucide-react";
 import { explainMatch, profileLabel, useDogProfile, type ReasonState } from "@/lib/dogMatch";
 import type { UnifiedCompetition } from "@/lib/competitionData";
+import { DogProfileStorageNotice } from "./DogProfileStorageNotice";
 
 const STATE_ICON: Record<ReasonState, typeof Check> = {
   ok: Check,
@@ -23,7 +24,7 @@ export function MatchExplainer({
   comp: UnifiedCompetition;
   variant?: "card" | "detail";
 }) {
-  const { profile, profiles, activeId, select } = useDogProfile();
+  const { profile, profiles, activeId, select, storageError, retrySave } = useDogProfile();
   const [open, setOpen] = useState(variant === "detail");
   const explanation = explainMatch(comp, profile);
   const tone =
@@ -51,6 +52,7 @@ export function MatchExplainer({
       </button>
 
       <p className="mt-1.5 text-sm font-semibold text-ink/75">{explanation.summary}</p>
+      {storageError && <DogProfileStorageNotice onRetry={retrySave} />}
 
       {open && (
         <>

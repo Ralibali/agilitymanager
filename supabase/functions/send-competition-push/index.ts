@@ -1,4 +1,5 @@
 import { supportedPushEndpoint } from "../_shared/push-endpoint.ts";
+import { competitionPushTarget } from "../_shared/competition-push-target.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -109,31 +110,41 @@ Deno.serve(async (req) => {
   const reminders = new Map<string, Reminder[]>();
 
   if (agilityIds.length) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("competitions")
       .select("id,competition_name,club_name,last_registration_date")
+      .eq("source_active", true)
       .in("id", agilityIds);
-    (data ?? []).forEach((c) => {
+    if (error || !data) return new Response(JSON.stringify({ ok: false, error: "Could not load agility reminders" }), {
+      status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    data.forEach((c) => {
       const name = (c.competition_name || c.club_name || "tävlingen").replace(/<[^>]*>/g, "").trim();
+      const target = competitionPushTarget({ sport: "agility", id: c.id }, SITE_URL);
       reminders.set(
-        `a-${c.id}`,
-        buildReminders(name, `${SITE_URL}/tavlingar/${c.id}`, null, c.last_registration_date, today),
+        target.key,
+        buildReminders(name, target.url, null, c.last_registration_date, today),
       );
     });
   }
 
   if (hoopersIds.length) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("hoopers_competitions")
-      .select("id,competition_name,club_name,registration_opens,registration_closes")
-      .in("id", hoopersIds);
-    (data ?? []).forEach((c) => {
+      .select("competition_id,competition_name,club_name,registration_opens,registration_closes")
+      .eq("source_active", true)
+      .in("competition_id", hoopersIds);
+    if (error || !data) return new Response(JSON.stringify({ ok: false, error: "Could not load hoopers reminders" }), {
+      status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    data.forEach((c) => {
       const name = (c.competition_name || c.club_name || "tävlingen").replace(/<[^>]*>/g, "").trim();
+      const target = competitionPushTarget({ sport: "hoopers", competition_id: c.competition_id }, SITE_URL);
       reminders.set(
-        `h-${c.id}`,
+        target.key,
         buildReminders(
           name,
-          `${SITE_URL}/tavlingar/hoopers/${c.id}`,
+          target.url,
           c.registration_opens,
           c.registration_closes,
           today,

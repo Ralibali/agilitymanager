@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.send-competition-push]
 verify_jwt = false
+
+[functions.scrape-competitions]
+verify_jwt = false
+
+[functions.scrape-hoopers-competitions]
+verify_jwt = false

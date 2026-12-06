@@ -63,6 +63,9 @@ jobs:
         run: node scripts/verify-competition-import-db.mjs
 
       - name: Typecheck and production build
+        env:
+          VITE_SUPABASE_URL: https://agilitymanager-e2e.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_e2e_fixture
         run: npm run build
 
       - name: Production preview for visual review

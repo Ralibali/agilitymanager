@@ -1,4 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+// PostgREST retries HTTP 503 after 1, 2 and 4 seconds before returning an error.
+const FETCH_ERROR_TIMEOUT = 15_000;
 
 const agility = {
   id: "test-agility", competition_name: "Vintercupen i Linköping", club_name: "Linköpings BK",
@@ -14,6 +17,23 @@ const hoopers = {
   fetched_at: new Date().toISOString(),
 };
 
+async function fulfillCompetitionRows(route: Route, rows: unknown[]) {
+  const url = new URL(route.request().url());
+  const offset = Number(url.searchParams.get("offset") ?? 0);
+  const limit = Number(url.searchParams.get("limit") ?? rows.length);
+  const page = rows.slice(offset, offset + limit);
+  await route.fulfill({
+    status: 200,
+    headers: {
+      // The client must be able to read exact counts across origins, as with
+      // the real API. Still honor pagination when a caller requests a page.
+      "access-control-expose-headers": "content-range",
+      "content-range": page.length ? `${offset}-${offset + page.length - 1}/${rows.length}` : `*/${rows.length}`,
+    },
+    json: page,
+  });
+}
+
 async function mockCalendar(page: Page, fails: () => boolean) {
   await page.route(/\/rest\/v1\/(?:competitions|hoopers_competitions)\?/, async (route) => {
     if (fails()) {
@@ -23,7 +43,7 @@ async function mockCalendar(page: Page, fails: () => boolean) {
     const url = new URL(route.request().url());
     const row = url.pathname.endsWith("/hoopers_competitions") ? hoopers : agility;
     const isRelated = url.searchParams.get("id")?.startsWith("neq.") || url.searchParams.get("competition_id")?.startsWith("neq.");
-    await route.fulfill({ status: 200, headers: { "content-range": isRelated ? "*/0" : "0-0/1" }, json: isRelated ? [] : [row] });
+    await fulfillCompetitionRows(route, isRelated ? [] : [row]);
   });
 }
 
@@ -37,7 +57,7 @@ test("calendar distinguishes a failed fetch from an empty list and retries", asy
   let fails = true;
   await mockCalendar(page, () => fails);
   await page.goto("/tavlingar");
-  await expect(page.getByRole("alert")).toContainText("Tävlingskalendern kunde inte hämtas.");
+  await expect(page.getByRole("alert")).toContainText("Tävlingskalendern kunde inte hämtas.", { timeout: FETCH_ERROR_TIMEOUT });
   await expect(page.getByText("Inga kommande tävlingar just nu", { exact: true })).toHaveCount(0);
   fails = false;
   await page.getByRole("button", { name: "Försök igen", exact: true }).click();
@@ -48,7 +68,7 @@ test("calendar distinguishes a failed fetch from an empty list and retries", asy
 
   fails = true;
   await page.getByRole("button", { name: "Uppdatera listan", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("Vi visar listan från din senaste hämtning.");
+  await expect(page.getByRole("alert")).toContainText("Vi visar listan från din senaste hämtning.", { timeout: FETCH_ERROR_TIMEOUT });
   await expect(page.getByRole("link", { name: agility.competition_name, exact: true })).toBeVisible();
 });
 
@@ -72,7 +92,7 @@ test("favorite fetch errors do not claim saved competitions have disappeared", a
   await page.addInitScript(() => localStorage.setItem("am_favorite_competitions", JSON.stringify(["a-test-agility"])));
   await mockCalendar(page, () => true);
   await page.goto("/tavlingar/favoriter");
-  await expect(page.getByRole("alert")).toContainText("Tävlingskalendern kunde inte hämtas.");
+  await expect(page.getByRole("alert")).toContainText("Tävlingskalendern kunde inte hämtas.", { timeout: FETCH_ERROR_TIMEOUT });
   await expect(page.getByText("Dina sparade tävlingar har passerat eller finns inte längre i kalendern.")).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_favorite_competitions")!))).toEqual(["a-test-agility"]);
 });
@@ -85,7 +105,7 @@ test("saved aliases and past competitions remain reachable after source archivin
     const url = new URL(route.request().url());
     const id = url.searchParams.get("id") ?? "";
     const rows = id.startsWith("neq.") ? [] : [archived, past].filter((row) => id.includes(row.id));
-    await route.fulfill({ status: 200, headers: { "content-range": rows.length ? `0-${rows.length - 1}/${rows.length}` : "*/0" }, json: rows });
+    await fulfillCompetitionRows(route, rows);
   });
   await page.goto("/tavlingar/favoriter");
   await expect(page.getByRole("region", { name: "Tidigare och ändrade favoriter" })).toBeVisible();
@@ -100,7 +120,7 @@ test("detail fetch errors offer retry instead of a false missing page", async ({
   let fails = true;
   await mockCalendar(page, () => fails);
   await page.goto("/tavlingar/test-agility");
-  await expect(page.getByRole("heading", { name: "Tävlingen kunde inte hämtas", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tävlingen kunde inte hämtas", exact: true })).toBeVisible({ timeout: FETCH_ERROR_TIMEOUT });
   await expect(page.getByRole("heading", { name: "Tävlingen hittades inte", exact: true })).toHaveCount(0);
   fails = false;
   await page.getByRole("button", { name: "Försök igen", exact: true }).click();

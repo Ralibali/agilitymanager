@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { calendarReturnPath } from "@/lib/competitionFilterPrefs";
 import { ArrowLeft, ArrowRight, CalendarPlus, ExternalLink, MapPin, RefreshCw, Trophy } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -36,6 +37,7 @@ export function CompetitionDetailView({
   related: UnifiedCompetition[];
   notes?: string;
 }) {
+  const calendarReturnTo = calendarReturnPath(useLocation().state);
   const deadline = competitionRegistration(comp);
   const provisional = (comp.status ?? "").toLowerCase().includes("ansökt");
   const todayIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
@@ -68,7 +70,7 @@ export function CompetitionDetailView({
     <div className="min-h-screen bg-paper text-ink">
       <SiteNav />
       <main className="am-detail-main">
-        <Link to="/tavlingar" className="am-detail-back"><ArrowLeft className="h-4 w-4" aria-hidden />Alla tävlingar</Link>
+        <Link to={calendarReturnTo} className="am-detail-back"><ArrowLeft className="h-4 w-4" aria-hidden />Till tävlingskalendern</Link>
         <header>
           <div className="flex flex-wrap items-center gap-2">
             <span className={`am-competition-status am-status-${deadline.tone}`}>{deadline.label}</span>
@@ -106,7 +108,7 @@ export function CompetitionDetailView({
             <Link to="/banplanerare" className="am-calendar-button am-calendar-button-primary">Rita träningsbanan<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </aside>
         </div>
-        {related.length > 0 && <section className="am-calendar-group mt-12" aria-label="Fler tävlingar"><h2 className="am-calendar-month">Fler kommande tävlingar</h2><div className="am-competition-list">{related.map((competition) => <CompetitionCard key={competition.key} comp={competition} />)}</div></section>}
+        {related.length > 0 && <section className="am-calendar-group mt-12" aria-label="Fler tävlingar"><h2 className="am-calendar-month">Fler kommande tävlingar</h2><div className="am-competition-list">{related.map((competition) => <CompetitionCard key={competition.key} comp={competition} calendarReturnTo={calendarReturnTo} />)}</div></section>}
       </main>
       <SiteFooter />
     </div>

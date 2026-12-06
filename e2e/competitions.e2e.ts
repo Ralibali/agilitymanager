@@ -88,6 +88,38 @@ test("saved filters are visible and one action restores the whole calendar", asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("a home search carries into the calendar and survives a detail visit and reload", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("am_competition_filters", JSON.stringify({ sport: "hoopers", county: "Stockholms", onlyFavorites: true }));
+  });
+  await mockCalendar(page, () => false);
+  await page.goto("/");
+  const homeCalendar = page.getByRole("region", { name: "Hitta en tävling" });
+  await homeCalendar.getByRole("searchbox", { name: "Sök tävling", exact: true }).fill("Vinter");
+  await homeCalendar.getByRole("combobox", { name: "Välj län" }).selectOption("Östergötlands");
+  await homeCalendar.getByRole("button", { name: "Agility", exact: true }).click();
+  await expect(homeCalendar.getByRole("link", { name: agility.competition_name, exact: true })).toBeVisible();
+  await homeCalendar.getByRole("link", { name: "Hela kalendern", exact: true }).click();
+
+  const search = page.getByRole("searchbox", { name: "Sök tävling, klubb, ort eller domare" });
+  const competitionLink = page.getByRole("link", { name: agility.competition_name, exact: true });
+  await expect(search).toBeVisible();
+  await expect(search).toHaveValue("Vinter");
+  await expect(page.getByRole("combobox", { name: "Filtrera på län" })).toHaveValue("Östergötlands");
+  await expect(page.getByRole("button", { name: "Agility", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(competitionLink).toBeVisible();
+  await search.fill("Linköpings BK");
+  await competitionLink.click();
+  await expect(page.getByRole("heading", { name: agility.competition_name, exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Till tävlingskalendern", exact: true }).click();
+  await expect(search).toHaveValue("Linköpings BK");
+  await page.reload();
+  await expect(search).toHaveValue("Linköpings BK");
+  await expect(page.getByRole("combobox", { name: "Filtrera på län" })).toHaveValue("Östergötlands");
+  await expect(page.getByRole("button", { name: "Agility", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(competitionLink).toBeVisible();
+});
+
 test("favorite fetch errors do not claim saved competitions have disappeared", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("am_favorite_competitions", JSON.stringify(["a-test-agility"])));
   await mockCalendar(page, () => true);

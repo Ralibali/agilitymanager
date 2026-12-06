@@ -5,7 +5,11 @@ import { MatchExplainer } from "./MatchExplainer";
 import { MatchScoreBadge } from "./MatchScoreBadge";
 import "@/styles/competition-experience.css";
 
-export function CompetitionCard({ comp, showMatch = false }: { comp: UnifiedCompetition; showMatch?: boolean }) {
+export function CompetitionCard({ comp, showMatch = false, calendarReturnTo }: {
+  comp: UnifiedCompetition;
+  showMatch?: boolean;
+  calendarReturnTo?: string;
+}) {
   const deadline = competitionRegistration(comp);
   const d = shortDate(comp.dateStart);
   const status = comp.sourceActive === false ? "Kontrollera uppgifterna"
@@ -18,7 +22,7 @@ export function CompetitionCard({ comp, showMatch = false }: { comp: UnifiedComp
 
   return (
     <article className="am-competition-row">
-      <Link to={comp.path} className="am-competition-link" aria-label={comp.name} />
+      <Link to={comp.path} state={{ calendarReturnTo }} className="am-competition-link" aria-label={comp.name} />
       <time className="am-competition-date" dateTime={comp.dateStart ?? undefined} title={dateRange(comp.dateStart, comp.dateEnd)}>
         <strong>{d.day}</strong><span>{d.month}</span>
       </time>

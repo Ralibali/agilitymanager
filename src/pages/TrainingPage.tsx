@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import {
   CalendarDays,
   Check,
@@ -20,6 +20,7 @@ import { fmtDate } from "@/lib/format";
 import {
   loadTraining,
   parseSession,
+  parseTrainingCourse,
   parseTrainingFile,
   saveTraining,
   serializeTraining,
@@ -65,6 +66,8 @@ function download(text: string, name: string, type = "application/json") {
 }
 export default function TrainingPage() {
   const [params] = useSearchParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const [initial] = useState(() => {
     try {
       return { sessions: loadTraining(), error: "" };
@@ -96,18 +99,22 @@ export default function TrainingPage() {
     ],
     []
   );
-  const initialCourse =
-    courses.find(
-      (c) =>
-        c.href ===
-        `/banplanerare?template=${encodeURIComponent(
-          params.get("template") ?? ""
-        )}`
-    ) ?? null;
-  const [draft, setDraft] = useState<TrainingSession | null>(() =>
-    initialCourse ? blankSession(initialCourse) : null
-  );
+  const [draft, setDraft] = useState<TrainingSession | null>(() => {
+    const fromPlanner = parseTrainingCourse(state?.trainingCourse);
+    if (fromPlanner) return blankSession(fromPlanner);
+    const templateKey = params.get("template");
+    const template = templateKey && COURSE_BANK.find((course) => course.key === templateKey);
+    return template ? blankSession({
+      name: template.label,
+      href: `/banplanerare?template=${encodeURIComponent(template.key)}`,
+    }) : null;
+  });
   const [dirty, setDirty] = useState(false);
+  const finishCourseHandoff = () => {
+    if (state?.trainingCourse || params.has("template")) {
+      void navigate("/traning", { replace: true, preventScrollReset: true });
+    }
+  };
   const [filter, setFilter] = useState<"all" | "planned" | "done">("all");
   const [importing, setImporting] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -410,6 +417,7 @@ export default function TrainingPage() {
                 if (persist(next)) {
                   setDraft(valid);
                   setDirty(false);
+                  finishCourseHandoff();
                   toast.success("Träningspasset är sparat i webbläsaren.");
                 }
               }}
@@ -423,6 +431,7 @@ export default function TrainingPage() {
                     if (dirty && !window.confirm("Lämna de osparade ändringarna?")) return;
                     setDraft(null);
                     setDirty(false);
+                    finishCourseHandoff();
                   }}><X size={18} aria-hidden /></button>
               </div>
               <p role="status" className="mt-2 text-sm text-ink/75">

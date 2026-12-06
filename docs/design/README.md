@@ -12,6 +12,9 @@ Deras exempelpersoner, hundbilder, tävlingsantal och demoåtgärder används in
 som verklig data i appen. React-sidorna använder befintliga tävlingar, egna
 hundprofiler, sparade resultat och banbibliotekets riktiga mallar.
 
+Den interaktiva startsidan följer Juice-generation `gen_t7IZbb11yrCLNsgaQvAXz5wV`.
+Den visar banbibliotekets hinderföljd direkt på mobil och öppnar vald övning i planeraren.
+
 ## Gemensamma val
 
 - Varmvit bakgrund `#f6f5f0`, skogsgrön `#123e36`, gul accent `#ffda43`.

@@ -12,9 +12,9 @@ import {
   competitionRegistration,
   downloadIcs,
   longDate,
-  relativeUpdated,
   type UnifiedCompetition,
 } from "@/lib/competitionData";
+import { formatCompetitionFetch } from "@/lib/competitionFreshness";
 import { SITE_URL } from "@/components/Seo";
 import { countySlug } from "@/lib/swedishCounties";
 import { slugify } from "@/lib/competitionSlug";
@@ -39,6 +39,7 @@ export function CompetitionDetailView({
 }) {
   const calendarReturnTo = calendarReturnPath(useLocation().state);
   const deadline = competitionRegistration(comp);
+  const lastFetch = formatCompetitionFetch(updatedAt);
   const provisional = (comp.status ?? "").toLowerCase().includes("ansökt");
   const todayIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
   const sourceUrl = comp.sourceUrl && /^https?:\/\//i.test(comp.sourceUrl) ? comp.sourceUrl : null;
@@ -90,7 +91,7 @@ export function CompetitionDetailView({
             <FavoriteButton compKey={comp.key} variant="pill" />
             {started && <Link to={`/resultat?${resultParams}`} className="am-calendar-button"><Trophy className="h-4 w-4" aria-hidden />Logga resultat</Link>}
           </div>
-          <p className="mt-5 flex items-center gap-2 text-xs leading-relaxed text-ink/60"><RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden />{relativeUpdated(updatedAt)}. Kontrollera aktuell information hos arrangören före anmälan.</p>
+          <p className="mt-5 flex items-center gap-2 text-xs leading-relaxed text-ink/60"><RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden /><span>{lastFetch ? <>Senast hämtat <time dateTime={updatedAt ?? undefined}>{lastFetch}</time>.</> : "Tidpunkt för senaste hämtning saknas."} Kontrollera aktuell information hos arrangören före anmälan.</span></p>
         </header>
 
         <div className="am-detail-grid">

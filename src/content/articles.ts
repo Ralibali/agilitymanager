@@ -333,50 +333,160 @@ export const ARTICLES: BlogArticle[] = [
   },
   {
     slug: "fran-banide-till-traningspass",
-    title: "Från banidé till träningspass: planera träningen smartare",
-    description:
-      "Så vänder du en banidé till ett genomtänkt träningspass: välj tema, rita i nivåer, förbered bygget och spara upplägget till nästa gång.",
+    title: "Planera ett agilitypass: från banidé till en övning du kan följa upp",
+    description: "Planera ditt nästa agilitypass med en tydlig träningsfråga, en enkel skiss och en utskrivbar mall. Se ett fiktivt exempel från plan till uppföljning.",
     category: "Träning",
     publishedAt: "2026-01-13",
-    updatedAt: "2026-01-20",
-    readingMinutes: 5,
+    updatedAt: "2026-12-07",
+    readingMinutes: 8,
     blocks: [
       {
         type: "p",
-        text: "Den bästa träningen börjar sällan på planen — den börjar med en tydlig idé om vad ni ska träna, och en bana som är ritad för just det. Här är ett upplägg som fungerar lika bra för den egna träningsgruppen som för klubbens instruktörer.",
-      },
-      { type: "h2", text: "Steg 1: Välj ett tema, inte en bana" },
-      {
-        type: "p",
-        text: "Börja med färdigheten: ska ni träna inkläder, distansarbete, tunnelingångar eller ren fart? Ett tydligt tema gör resten av besluten enkla. En bana utan tema blir ofta en samling moment som inte förstärker varandra.",
-      },
-      { type: "h2", text: "Steg 2: Rita i nivåer" },
-      {
-        type: "p",
-        text: "Rita först den rakaste versionen av temat. Lägg sedan till svårighet i lager: först en vinkel, sedan ett handlingmoment, sist eventuell distans. Tre nivåer av samma idé räcker för en hel träningsgrupp — och du slipper bygga om mellan ekipage. Om du är osäker på nivåerna, utgå från en nivåmärkt bana i [banbiblioteket](/banor) och justera.",
-      },
-      { type: "h2", text: "Steg 3: Förbered bygget" },
-      {
-        type: "p",
-        text: "En tydlig ritning med mått halverar byggtiden. Exportera bankartan som bild till träningsgruppens chatt så att alla vet hur planen ska se ut innan ni samlas — då byggs banan på tio minuter i stället för fyrtio. I banplaneraren ser du dessutom banlängden live, vilket hjälper dig hålla passets intensitet på rätt nivå.",
-      },
-      { type: "h2", text: "Steg 4: Spara och återanvänd" },
-      {
-        type: "p",
-        text: "Bra upplägg är värda att spara. Banan autosparas i din webbläsare medan du ritar, och när du vill dela den med gruppen räcker en länk — mottagaren öppnar banan direkt i sin egen planerare. Läs mer om [hur du delar banan med träningsgruppen](/blogg/dela-banan-med-traningsgruppen).",
+        text: "Börja med en fråga som du kan besvara efter träningen. Rita sedan den minsta sekvens som behövs, bestäm vad du ska titta efter och skriv i förväg när du ska förenkla. Efter passet räcker det att spara tre rader: vad du gjorde, vad du såg och vad du vill prova nästa gång. Du behöver inte bygga en hel bana för att få ett användbart svar."
       },
       {
         type: "p",
-        text: "Och innan du låser upplägget: gå igenom checklistan i [fem vanliga misstag när du ritar banan](/blogg/fem-vanliga-misstag-banritning) — det tar två minuter och räddar många pass.",
+        text: "Ett konkret exempel: ”Hinner jag välja min väg före markeringen när jag startar från den här platsen?” är lättare att undersöka än ”Vi behöver bli bättre på handling”. Den första frågan hjälper dig att avgöra vad som ska finnas på ritningen, vad du behöver kontrollera på planen och om du faktiskt fick den information du ville ha. Det handlar om ett träningsunderlag, inte om att bedöma hunden eller konstruera en officiell tävlingsbana."
       },
+      {
+        type: "h2",
+        text: "1. Skriv passets fråga innan du ritar"
+      },
+      {
+        type: "p",
+        text: "Välj något du själv kan beskriva utan att behöva tolka vad hunden tänkte. Det kan vara var du tog ditt första steg, om du hann stå på den plats du valt eller när du tittade mot nästa punkt på din väg. Om frågan rör hundens väg, notera det du faktiskt såg: vilken sida hunden passerade på eller var den vände. Skriv inte ”jag var otydlig” eller ”hunden ville inte” som om du visste orsaken."
+      },
+      {
+        type: "p",
+        text: "Testa den här meningen: ”Jag vill se om ___ när ___.” Fyll i en synlig handling eller händelse först och ett avgränsat läge sist. ”Jag vill se om jag hinner förbi konen före nästa sväng när jag börjar nära planens mitt” innehåller en plats, en handling och en punkt där du kan observera den. Om du behöver flera meningar för att beskriva frågan, välj den del som gör störst skillnad för vilket upplägg du ritar."
+      },
+      {
+        type: "p",
+        text: "Skriv också vad du inte ska undersöka i dag. Om du vill jämföra dina egna startpunkter behöver du inte samtidigt pröva ny hinderordning, ny tajmning och en annan belöningsplacering. Parkera idéerna på en separat rad. Då kan du ta med dem till nästa pass utan att försöka reda ut alla på en gång."
+      },
+      {
+        type: "h2",
+        text: "2. Rita en kort sekvens och markera förarens väg"
+      },
+      {
+        type: "p",
+        text: "Öppna [banplaneraren](/banplanerare) om du vill rita digitalt. Ett papper fungerar också. Rita bara den del av planen som behövs och skriv ut vad som är utan betydelse för uppgiften. En enkel skiss kan innehålla en referenspunkt, din väg genom en kort passage och en tydlig plats att avbryta övningen på. Lägg till hinder först när de behövs för frågan och upplägget är lämpligt för ekipaget och platsen."
+      },
+      {
+        type: "p",
+        text: "Gör skillnad på hindrens placering och hur du tänker förflytta dig. Rita förarens linje med en annan färg eller penntyp, och sätt ett kryss där du vill observera ditt eget agerande. Skriv en gångriktning med ord och pilar. Fråga någon som inte har ritat: ”Var börjar jag? Var tittar du? När är vi klara med just den här uppgiften?” Om frågorna kräver en muntlig genomgång varje gång kan ritningen förenklas."
+      },
+      {
+        type: "p",
+        text: "En skiss är inte ett bevis för att utrymmet faktiskt räcker. Kontrollera hur platsen ser ut den dagen, hur den tänkta vägen möter kanter och utrustning och var människor eller andra hundar väntar. Gå igenom förarlinjen utan hund om det kan göras på ett lämpligt sätt. Håll inte fast vid ritningen om uppställningen eller platsen inte motsvarar planen. [Guiden om säkra träningsbanor](/blogg/bygga-saker-traningsbana-agility) behandlar själva bygget mer ingående. Be instruktören på plats om hjälp om du är osäker på uppställning eller svårighetsgrad."
+      },
+      {
+        type: "h2",
+        text: "3. Gör ett grundalternativ och ett enklare alternativ"
+      },
+      {
+        type: "p",
+        text: "Grundalternativet är den version som svarar på din fråga. Det enklare alternativet ska gå att välja utan ett nytt planeringsmöte. Skriv till exempel ”gå sträckan själv längs den inplanerade vägen” eller ”övningen slutar före den del som vi inte har förberett”. Alternativen handlar om hur passet kan genomföras den dagen, inte om fasta nivåer som föraren eller hunden måste klara."
+      },
+      {
+        type: "p",
+        text: "Bestäm också vad som får ändras utan att frågan byts ut. I ett upplägg om förarens startplats kan du markera två tänkta startpunkter på kartan. Om du väljer att jämföra dem, låt de övriga relevanta delarna av skissen vara kvar. Om du behöver flytta utrustning eller ändra uppgiften av praktiska skäl, gör det först och skriv att upplägget ändrades. Säkerhet och lämplighet på plats är skäl att ändra, inte störande variabler som ska lämnas orörda."
+      },
+      {
+        type: "p",
+        text: "Ha en uttrycklig punkt där ni väljer att avstå. På en delad träningsyta kan det vara att den planerade vägen korsar en passage som behöver vara öppen. På en annan plats kan ni upptäcka att hindret inte går att ställa upp som ni hade tänkt. Avstå hellre från den versionen än att improvisera fram en motsvarighet och kalla den samma övning. Ibland svarar en genomgång utan hund på hela frågan."
+      },
+      {
+        type: "h2",
+        text: "4. Genomför det ni bestämt och notera vad som händer"
+      },
+      {
+        type: "p",
+        text: "Börja med att högt säga vad som ska observeras. Om någon hjälper dig räcker det med en sak: ”Säg vilken sida av markeringen jag var på när jag tog första steget mot nästa punkt.” Hjälparen behöver inte ge en hel genomgång medan du tränar. Om du är ensam kan du skriva en kort rad när du har lämnat träningsytan. Gissa inte om något du inte kunde se. ”Såg inte” är en observation om underlaget, inte ett misslyckande."
+      },
+      {
+        type: "p",
+        text: "Gör skillnad på att genomföra planen och att fylla hela tiden ni har bokat. Passet behöver inte fortsätta för att en ruta står tom. Ekipagets förutsättningar och instruktörens bedömning avgör vad som är lämpligt. Om ni ändrar något under passet, skriv när det skedde och vad som byttes. Det gör anteckningen användbar även om den ursprungliga frågan inte gick att besvara."
+      },
+      {
+        type: "p",
+        text: "Ett enkelt format är ”planerat”, ”genomfört” och ”sett”. I den första rutan står vad du ville testa. I den andra står vad ni faktiskt gjorde. I den tredje står vad du eller medhjälparen såg. Spara tolkningen till sist. En förflyttning som stämde i en situation säger ännu inget om vad som händer i nästa miljö, med en annan sekvens eller för ett annat ekipage."
+      },
+      {
+        type: "h2",
+        text: "Exempel: ett träningspass med två startpunkter"
+      },
+      {
+        type: "p",
+        text: "Det här är ett påhittat exempel på planering, inte en instruktion att bygga en viss sekvens. Föraren Kim vill undersöka om en planerad förarväg ger tillräckligt med tid för att själv nå en vald observationspunkt. Kim markerar ”start A”, ”start B” och ”observationspunkt” på sin enkla skiss. Två dragna linjer visar var vägarna möts. Den del av passet som rör hunden bestäms på plats tillsammans med instruktören."
+      },
+      {
+        type: "p",
+        text: "Först går Kim båda vägarna själv. Hjälparen märker att vägen från start A går nära platsen där nästa ekipage väntar. De flyttar inte väntplatsen och försöker inte få A att fungera. De skriver ”start A prövades endast till fots, valdes bort på grund av väntplatsen”. Nu finns det inte längre underlag att jämföra A och B under samma förhållanden. Däremot finns ett tydligt skäl att nästa gång rita med väntplatsen från början."
+      },
+      {
+        type: "p",
+        text: "I version B skriver hjälparen ”Kim nådde observationspunkten före den markering vi bestämt” vid en genomgång och ”jag såg inte var Kim var” nästa gång. Det räcker att anteckna båda. Slutsatsen blir inte att B alltid är bättre, utan att den gick att använda den här dagen och att hjälparen behöver stå annorlunda nästa gång. Nästa pass kan börja med den frågan i stället för en helt ny bana."
+      },
+      {
+        type: "p",
+        text: "Om ni är flera som vill använda samma del av planen, skilj det gemensamma bygget från varje ekipages träningsfråga. En person kan titta på sin egen väg medan en annan använder ett annat, överenskommet upplägg på samma yta. För samordningen före passet finns [guiden om gemensamt banpass med olika träningsmål](/blogg/olika-traningsmal-samma-banpass). Skicka inte flera omärkta kopior av en karta; skriv vilket datum den hör till och vilken version som faktiskt ska användas."
+      },
+      {
+        type: "h2",
+        text: "Träningsövning eller tävlingsbana? Håll isär underlagen"
+      },
+      {
+        type: "p",
+        text: "En kort träningsövning är vald för att undersöka eller öva något, och exempel och nivåer på den här sidan är inga tävlingsmått. De anger inte vilka avstånd, hinder eller villkor en arrangör ska använda. Möter ni ett moment som ska efterlikna tävling kan ni skriva vilken tävlingssituation ni avser, men ni behöver ändå bedöma om den är lämplig som träning."
+      },
+      {
+        type: "p",
+        text: "För officiell tävling ska arrangören använda det regelverk som gäller för tävlingsdagen och kontrollera eventuella särskilda bestämmelser för sitt arrangemang. Svenska Agilityklubben publicerar både [reglerna som gäller till och med 31 december 2026](https://agilityklubben.se/wp-content/uploads/2026/03/REGLER_AGILITY-_TAVLINGAR_2022_2026-1.pdf) och [utgåvan för 2027–2031](https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf). Kontrollera aktuell version via [klubbens officiella regelsida](https://agilityklubben.se/arrangor/regelverk/regler/) innan du använder en sparad ritning för ett arrangemang. Ett verktyg eller en utskriven övningsmall ersätter inte den kontrollen."
+      },
+      {
+        type: "h2",
+        text: "Utskriftsmall: ett agilitypass på en sida"
+      },
+      {
+        type: "p",
+        text: "Kopiera rutan eller skriv av den på baksidan av din banritning. Lämna tomt det som inte är relevant. Skriv inte in privata uppgifter om deltagare i en fil som hela gruppen har åtkomst till."
+      },
+      {
+        type: "ul",
+        items: [
+          "Datum, plats, ritningsversion: ______",
+          "Dagens fråga: Jag vill se om … när …: ______",
+          "Det här lämnar jag till ett annat pass: ______",
+          "Grundalternativ: start, observation och avslut: ______",
+          "Enklare alternativ, eller genomgång utan hund: ______",
+          "Det här gör att jag förenklar eller avstår: ______",
+          "Behöver kontrolleras på plats. Vem frågar jag?: ______",
+          "Vad jag faktiskt gjorde: ______",
+          "Vad jag faktiskt såg. Skriv ”såg inte” om det behövs: ______",
+          "Vad jag vill behålla eller ändra nästa gång: ______"
+        ]
+      },
+      {
+        type: "p",
+        text: "Spara mallen ihop med rätt karta. Om du bara sparar kartan kommer det inte nödvändigtvis att framgå vilken av två liknande passager ni använde eller varför ni valde bort ett alternativ. Döp exempelvis underlagen till datum plus fråga, och sätt en versionsmarkering på ritningen som matchar anteckningen. Om ni använder en länk, kontrollera att mottagaren verkligen öppnar den version ni vill arbeta med. [Så delar du banan med träningsgruppen](/blogg/dela-banan-med-traningsgruppen) beskriver delningen för dig som använder AgilityManager."
+      },
+      {
+        type: "p",
+        text: "När du tar fram nästa pass, läs den sista raden först. Om den säger ”kontrollera var jag tittar innan jag väljer väg”, börja där. Om den säger ”vyn från hjälparens plats fungerade inte”, ändra observationsplatsen innan du ändrar träningsuppgiften. Målet är att kunna återanvända det som gav en tydlig observation, inte att upprepa allt som stod i en tidigare plan. [Öppna banplaneraren](/banplanerare) när du har valt nästa fråga och rita bara det som behövs för att besvara den."
+      }
     ],
-    related: ["bygga-saker-traningsbana-agility", "fem-vanliga-misstag-banritning", "dela-banan-med-traningsgruppen"],
+    related: [
+      "bygga-saker-traningsbana-agility",
+      "olika-traningsmal-samma-banpass",
+      "dela-banan-med-traningsgruppen"
+    ],
     cta: {
-      heading: "Rita veckans träningsbana",
-      text: "Öppna en tom plan, välj ditt tema och rita i nivåer. Banan autosparas i webbläsaren och delas med en länk när du är klar.",
+      heading: "Rita ditt nästa agilitypass",
+      text: "Välj en fråga att undersöka och rita bara den del av planen du behöver.",
       to: "/banplanerare",
-      label: "Börja rita nu",
-    },
+      label: "Öppna banplaneraren"
+    }
   },
   {
     slug: "dela-banan-med-traningsgruppen",

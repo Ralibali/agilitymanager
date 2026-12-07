@@ -4,6 +4,7 @@
 import { SITE_ORIGIN } from "./firstByteSeo";
 import { competitionRegistrationSource, longDate, type UnifiedCompetition } from "./competitionData";
 import type { CountyInfo } from "./swedishCounties";
+import type { ClubSummary } from "./clubs";
 
 export interface PageSeo {
   title: string;
@@ -40,10 +41,15 @@ export function countySeo(county: CountyInfo, now = new Date()): PageSeo {
   };
 }
 
-export function clubSeo(name: string, slug: string): PageSeo {
+export function clubSeo(name: string, slug: string, club?: ClubSummary): PageSeo {
+  const sports = club?.sports ?? [];
+  let events = "tävlingar";
+  if (sports.length === 2) events = "agility- och hooperstävlingar";
+  if (sports.length === 1) events = sports[0] === "agility" ? "agilitytävlingar" : "hooperstävlingar";
+  const place = club?.locations.length === 1 ? ` i ${club.locations[0]}` : "";
   return {
-    title: `${name} — kommande tävlingar | AgilityManager`,
-    description: `Alla kommande agility- och hooperstävlingar arrangerade av ${name}: datum, plats, klasser, domare och anmälningsstatus.`,
+    title: `${name} – ${events} | AgilityManager`,
+    description: `Se ${events}${place} som ${name} arrangerar. Välj en tävling för att se datum, klasser och anmälningsuppgifter.`,
     canonicalPath: `/tavlingar/klubb/${slug}`,
   };
 }

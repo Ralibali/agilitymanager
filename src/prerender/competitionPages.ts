@@ -92,14 +92,14 @@ function countyPages(comps: UnifiedCompetition[], now: Date): PrerenderedPage[] 
 function clubPages(comps: UnifiedCompetition[]): PrerenderedPage[] {
   return buildClubDirectory(comps).map((club) => {
     const list = comps.filter((c) => slugify(c.club) === club.slug);
-    const seo = clubSeo(club.name, club.slug);
+    const seo = clubSeo(club.name, club.slug, club);
     const county = club.county
       ? `<p><a href="/tavlingar/lan/${countySlug(club.county)}">Alla tävlingar i ${esc(club.county)} län</a></p>`
       : "";
     return {
       ...seo,
       jsonLd: itemList(seo.title, list),
-      body: `${MAIN}${HOME}<h1>${esc(club.name)} tävlingar.</h1><p>Kommande agility- och hooperstävlingar arrangerade av ${esc(club.name)} — datum, klasser, domare och sista anmälningsdag.</p><p>Tävlar i: ${esc(club.locations.join(", ") || "okänd ort")}.</p>${listByMonth(list)}${county}<p><a href="/klubbar">Alla klubbar</a></p></main>`,
+      body: `${MAIN}${HOME}<h1>Tävlingar hos ${esc(club.name)}</h1><p>${esc(seo.description)}</p><p>Tävlar i: ${esc(club.locations.join(", ") || "okänd ort")}.</p>${listByMonth(list)}${county}<p><a href="/klubbar">Alla klubbar</a></p></main>`,
     };
   });
 }

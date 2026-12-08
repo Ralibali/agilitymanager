@@ -27,7 +27,7 @@ const FAQ = [
   { q: "Finns det en betalnivå i dag?", a: "Ingen betalnivå säljs på den här sidan. Eventuella framtida Premium-funktioner får egna tydliga priser innan du väljer dem." },
   {
     q: "Vad kostar banplaneraren?",
-    a: "Ingenting. Hela banplaneraren — alla hinder, mallar, exporten, delningen, banbiblioteket och tävlingskalendern — använder du gratis. Du behöver varken konto eller kort för att komma igång.",
+    a: "Banplaneraren kostar 0 kr. Du kan rita banor, använda mallar och exportera utan konto. Skapa en gratis banprofil om du vill spara banor på profilen eller dela dem med andra.",
   },
   {
     q: "Kommer allt vara gratis i framtiden?",

@@ -32,6 +32,7 @@ export function CompetitionLanding({
   canonicalPath,
   match,
   emptyText,
+  noIndexWhenEmpty = false,
   children,
 }: {
   kicker: string;
@@ -42,6 +43,7 @@ export function CompetitionLanding({
   canonicalPath: string;
   match: (c: UnifiedCompetition) => boolean;
   emptyText: LandingText;
+  noIndexWhenEmpty?: boolean;
   children?: (comps: UnifiedCompetition[]) => React.ReactNode;
 }) {
   const { competitions: all, loading, refreshing, error, refresh } = useUpcomingCompetitions();
@@ -82,6 +84,7 @@ export function CompetitionLanding({
         title={seoTitleText}
         description={text(seoDescription)}
         canonicalPath={canonicalPath}
+        noIndex={noIndexWhenEmpty && !loading && !refreshing && !error && comps.length === 0}
         jsonLd={comps.length > 0 ? jsonLd : undefined}
       />
       <SiteNav />

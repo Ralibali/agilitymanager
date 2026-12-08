@@ -158,3 +158,25 @@ test("detail fetch errors offer retry instead of a false missing page", async ({
   await page.getByRole("button", { name: "Försök igen", exact: true }).click();
   await expect(page.getByRole("heading", { name: agility.competition_name, exact: true })).toBeVisible();
 });
+
+test("club pages index a verified organizer and keep arbitrary club names out of search", async ({ page }) => {
+  let fails = true;
+  await mockCalendar(page, () => fails);
+  const robots = page.locator('meta[name="robots"]');
+  await page.goto("/tavlingar/klubb/linkopings-bk");
+  await expect(page.getByRole("alert")).toBeVisible({ timeout: FETCH_ERROR_TIMEOUT });
+  await expect(robots).toHaveAttribute("content", "index,follow");
+  fails = false;
+  await page.getByRole("button", { name: "Försök igen" }).click();
+  await expect(page).toHaveTitle(/Linköpings BK/);
+  await expect(robots).toHaveAttribute("content", "index,follow");
+
+  await page.goto("/tavlingar/klubb/pahittad-klubb");
+  await expect(robots).toHaveAttribute("content", "noindex,follow");
+  await expect(page).toHaveTitle("Klubben — kommande tävlingar | AgilityManager");
+  await expect(page.getByRole("heading", { name: /pahittad/i })).toHaveCount(0);
+
+  await page.goto("/tavlingar/lan/gotlands");
+  await expect(page.getByText(/Inga kommande tävlingar i Gotlands län/)).toBeVisible();
+  await expect(robots).toHaveAttribute("content", "index,follow");
+});

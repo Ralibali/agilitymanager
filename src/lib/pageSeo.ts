@@ -20,7 +20,7 @@ export const PAGE_SEO = {
     description: FIRST_BYTE_ROUTES["/"].description,
     canonicalPath: "/",
     h1: "Planera banor. Hitta tävlingar.",
-    intro: "AgilityManager samlar banplanerare, tävlingskalender, träning och kunskapsbank för agility och hoopers i Sverige.",
+    intro: "AgilityManager är en gratis banplanerare och tävlingskalender för dig som tränar agility eller hoopers i Sverige. Här kan du rita träningsbanor och hitta tävlingar nära dig.",
   },
   planner: {
     title: FIRST_BYTE_ROUTES["/banplanerare"].title,
@@ -38,10 +38,10 @@ export const PAGE_SEO = {
   },
   pricing: {
     title: "Priser — banplaneraren är gratis | AgilityManager",
-    description: "Banplaneraren för agility och hoopers är gratis: alla hinder, mallar, export, delningslänkar, banbibliotek och tävlingskalender. Inget konto eller kort behövs.",
+    description: "Rita och exportera banor för agility och hoopers gratis utan konto. För att spara banor på din profil eller dela dem behöver du en gratis banprofil.",
     canonicalPath: "/priser",
     h1: "Banplaneraren är gratis.",
-    intro: "Ingen provperiod, inget konto och inget kort för att rita, exportera och dela banor.",
+    intro: "Banplaneraren kostar 0 kr. Du kan rita och exportera utan konto. Med en gratis banprofil kan du även spara och dela dina banor.",
   },
   courses: {
     title: "Banbibliotek — färdiga banor för agility och hoopers | AgilityManager",

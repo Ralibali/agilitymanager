@@ -47,7 +47,7 @@ export default function Home() {
           <header className="home-heading">
             <div>
               <h1>Planera banor. Hitta tävlingar.</h1>
-              <p>Välj en övning för agility eller hoopers och gå banan hinder för hinder.</p>
+              <p>{PAGE_SEO.home.intro}</p>
             </div>
             <Link to="/tavlingar" className="home-button home-button-dark"><CalendarDays size={17} aria-hidden="true" /> Hitta tävling</Link>
           </header>

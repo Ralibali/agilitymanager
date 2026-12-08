@@ -49,13 +49,7 @@ export default function ClubCompetitionsPage() {
     [slug],
   );
 
-  // Namnet ur adressen används bara tills tävlingarna har hämtats.
-  const readable = slug
-    .split("-")
-    .filter(Boolean)
-    .map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
-    .join(" ");
-  const nameFor = (comps: UnifiedCompetition[]) => buildClubDirectory(comps)[0]?.name ?? readable;
+  const nameFor = (comps: UnifiedCompetition[]) => buildClubDirectory(comps)[0]?.name;
 
   return (
     <CompetitionLanding
@@ -64,9 +58,10 @@ export default function ClubCompetitionsPage() {
       intro={(comps) =>
         `Kommande agility- och hooperstävlingar arrangerade av ${nameFor(comps) || "klubben"} — datum, klasser, domare och sista anmälningsdag.`
       }
-      seoTitle={(comps) => clubSeo(nameFor(comps), slug).title}
-      seoDescription={(comps) => clubSeo(nameFor(comps), slug).description}
+      seoTitle={(comps) => clubSeo(nameFor(comps) ?? "Klubben", slug).title}
+      seoDescription={(comps) => clubSeo(nameFor(comps) ?? "klubben", slug).description}
       canonicalPath={path}
+      noIndexWhenEmpty
       match={match}
       emptyText={(comps) => `Inga kommande tävlingar från ${nameFor(comps) || "klubben"} just nu.`}
     >

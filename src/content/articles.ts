@@ -47,6 +47,175 @@ export interface BlogArticle {
 export const ARTICLES: BlogArticle[] = [
   ...(editorialArticles as BlogArticle[]),
   {
+    slug: "forsta-agilitytavlingen-checklista",
+    publishedAt: "2026-12-09",
+    updatedAt: "2026-12-09",
+    title: "Första agilitytävlingen: från tävlings-PM till första start",
+    description: "Så förbereder du din första agilitytävling. Läs PM, stäm av Agida och mätning, planera hundens pauser och gör en enkel plan för banvandringen.",
+    category: "Regler",
+    readingMinutes: 8,
+    rulesReviewedAt: "2026-12-09",
+    rulesSources: [
+      {
+        label: "Agilityklubbens guide till Agilitydata",
+        url: "https://agilityklubben.se/agilityutovare/tavla/agilitydata/"
+      },
+      {
+        label: "vägledning om mätning",
+        url: "https://agilityklubben.se/arrangor/tavlingsledare/matning/"
+      },
+      {
+        label: "SKK:s vägledning för vaccinationer från 2027",
+        url: "https://www.skk.se/aktiv-med-hund/regler-riktlinjer-och-lagar/vaccinationer-fran-2027/"
+      },
+      {
+        label: "SKK:s vaccinationsöversikt",
+        url: "https://www.skk.se/aga-hund/halsa-och-skotsel/vaccination/"
+      },
+      {
+        label: "officiella reglerna hos Svenska Agilityklubben",
+        url: "https://agilityklubben.se/arrangor/regelverk/regler/"
+      }
+    ],
+    blocks: [
+      {
+        type: "p",
+        text: "Börja med tävlingens senaste PM, alltså arrangörens praktiska information. Skriv upp när ni behöver vara på plats, var ni ska vara och vad som måste vara klart före första start. Första gången är det viktigare att hitta rätt, få tid till hunden och veta vem du kan fråga än att ha en perfekt plan för varje hinder. Använd den här guiden för att göra en egen körplan. Den gäller en första svensk agilitytävling, inte SM, internationella tävlingar eller ett löfte om hur varje arrangör lägger upp dagen."
+      },
+      {
+        type: "h2",
+        text: "Gör om tävlingens PM till en enda användbar sida"
+      },
+      {
+        type: "p",
+        text: "Du kan ha information i anmälan, ett mejl och tävlingens kalenderpost samtidigt. Skriv därför först vilket evenemang, datum och vilken klass du faktiskt menar. Samma arrangör kan ha flera klasser eller dagar och en samlingstid som gäller en annan del av programmet kan se helt rimlig ut i din egen kalender. Läs sedan PM från början till slut en gång innan du börjar kopiera tider."
+      },
+      {
+        type: "p",
+        text: "Gör en rad för ankomst och parkering, en för eventuella kontroller, en för banvandring och en för startordning. Skriv var du fick varje besked. Om PM använder ett ungefärligt klockslag, behåll ordet ungefärligt. Det är skillnad på en fast tid du måste passa och en prognos för när en klass kan komma i gång. Skriv även var arrangören meddelar ändringar. Lägg sidan så att du kan hitta den utan att behöva öppna hela mejltråden på parkeringen."
+      },
+      {
+        type: "p",
+        text: "Det hjälper att skilja mellan tre kolumner: bekräftat av arrangören, min plan och fråga. En adress kan vara bekräftad, men din restid är din egen plan. Om du behöver hjälp att förstå när en eventuell mätning sker är det fortfarande en fråga, inte en tid att räkna bakåt från. Du slipper då lura dig själv med en snygg men felaktigt komplett checklista."
+      },
+      {
+        type: "h2",
+        text: "Stäm av anmälan och förbered dokumenten"
+      },
+      {
+        type: "p",
+        text: "Agida, eller Agilitydata, är tävlingssystemet där du bland annat hanterar hund och ekipage och anmäler dig. Kontrollera att hund och förare hör ihop i den anmälan du avser och att klass, dag och status motsvarar det du tänkt. Spara sedan vägen tillbaka till tävlingens egen information. [Agilityklubbens guide till Agilitydata](https://agilityklubben.se/agilityutovare/tavla/agilitydata/) är en bättre utgångspunkt för själva kontot än en äldre skärmdump i en chatt."
+      },
+      {
+        type: "p",
+        text: "Inför det första officiella loppet behöver du också veta om hunden måste mätas och hur det i så fall ordnas. Svenska Agilityklubbens [vägledning om mätning](https://agilityklubben.se/arrangor/tavlingsledare/matning/) säger att mätningen ska ske före första start och att arrangören ska informera i PM. Gissa inte utifrån hur stor hunden ser ut bredvid en kompis hund. Om det är oklart, fråga arrangören hur du kontrollerar statusen och vart du ska gå. Fråga hellre i förväg än när klassen redan står på tur."
+      },
+      {
+        type: "p",
+        text: "Ta också reda på vilket vaccinationsunderlag du behöver för datumet. [SKK:s vägledning för vaccinationer från 2027](https://www.skk.se/aktiv-med-hund/regler-riktlinjer-och-lagar/vaccinationer-fran-2027/) gäller från den 1 januari 2027. Utgå från tävlingsdatumet, inte dagen du anmälde dig. Använd [SKK:s vaccinationsöversikt](https://www.skk.se/aga-hund/halsa-och-skotsel/vaccination/) som ingång för tidigare datum. Vid tveksamhet om hundens underlag, reda ut frågan med rätt ansvarig före resan. Kopiera inte ett annat ekipages datum eller veterinärbedömning som om den gällde din hund."
+      },
+      {
+        type: "h2",
+        text: "Planera ankomst utifrån hunden, inte bara startlistan"
+      },
+      {
+        type: "p",
+        text: "Säg att det tar fyrtio minuter att köra till anläggningen. Det säger inte när ni ska åka. Räkna också med den tid det tar att hitta parkeringen, gå till rätt plats, låta hunden landa och reda ut en eventuell kontroll. Bestäm var en medföljande person ska möta er, om ni har en sådan. Om du reser ensam, läs om det finns en lämplig plats för hundens paus medan du måste vara någon annanstans. Bygg inte din plan på att du ska kunna ha hunden med dig överallt."
+      },
+      {
+        type: "p",
+        text: "När ni kommer fram kan din första kontroll vara helt utan tidtagning: var får hundar vistas, var hittar jag arrangörens information och var kan jag vänta med så få störningar som möjligt? Utgå från arrangörens anvisningar för rastning, parkering och publikytor. Var särskilt uppmärksam på gångvägar där hundar, förare och transporter passerar samtidigt. En lugnare väg till ringen kan vara mer praktisk än den kortaste."
+      },
+      {
+        type: "p",
+        text: "Ha din egen tumregel för vad du gör om dagen blir för mycket: gå undan, be om praktisk information och välj sedan om ni ska avstå. Du behöver inte göra startplanen till ett löfte. En hund som inte kommer till ro i den miljö ni möter behöver inte springa för att dagen ska ha varit värdefull. Du kan lära dig var insläppet är och hur beskeden ges även om det inte blir ett lopp."
+      },
+      {
+        type: "h2",
+        text: "Banvandring: välj de beslut du behöver minnas"
+      },
+      {
+        type: "p",
+        text: "Följ det lokala upplägget för när och hur banvandringen sker. När det är din tur är första uppgiften att hitta ordningen och var banan börjar och slutar. Föreställ dig sedan var du själv behöver vara för att visa hunden en tydlig väg. Det är inte samma sak som att gå exakt där hunden ska springa. Om du går vilse under banvandringen, börja om vid ett hinder du känner igen där det går att göra utan att störa de andra, och bygg vidare därifrån."
+      },
+      {
+        type: "p",
+        text: "Välj två eller tre ställen där du verkligen behöver ett beslut. Det kan vara ett byte av sida, en vinkel där du lätt hamnar efter eller en punkt där två hinder ser möjliga ut från din egen rörelseriktning. Sätt ett kort minnesord på varje beslut. ”Tidigt byte”, ”håll utsida” eller ett annat ord som betyder något för just dig räcker. Du kan ha gjort en mer detaljerad plan på promenaden, men det är ofta enklare att minnas några få hållpunkter när du ska in med hunden."
+      },
+      {
+        type: "p",
+        text: "Om andra förare väljer en annan väg är det ingen anledning att byta din i sista stund. De kanske har annan fart, annan vana eller ett annat sätt att visa nästa hinder. Håll dig till en plan som ligger nära det ni har tränat på. Om du är osäker på själva tävlingsförfarandet snarare än på ditt vägval, fråga funktionär där det passar. Läs de [officiella reglerna hos Svenska Agilityklubben](https://agilityklubben.se/arrangor/regelverk/regler/) för rätt regelperiod och använd PM för de praktiska beskeden, inte som en alternativ regelbok."
+      },
+      {
+        type: "h2",
+        text: "Ett fiktivt exempel: två tider flyttas men planen håller"
+      },
+      {
+        type: "p",
+        text: "Mira och hunden Plommon är på sin första tävling. PM anger öppning av tävlingsplatsen, men tidpunkten för Miras klass är preliminär. Mira har i sin lapp skrivit ”komma fram i god tid för parkering, lugn paus och eventuell mätning”. Hon vet var ny information kommer och har frågat arrangören om vad som gäller för mätningen. Hon har däremot inte lovat en vän att filma loppet på ett exakt klockslag."
+      },
+      {
+        type: "p",
+        text: "På plats flyttas klassens preliminära start och banvandringen anges senare än Mira väntat. Hennes första beslut blir därför inte att försöka hålla hunden redo hela tiden. Hon går till den plats som är tänkt för pauser, ordnar det praktiska och ställer ett nytt alarm kopplat till det senaste beskedet. Hon får även stryka kaffekön när programmet ändras. Det är inget misslyckande; kaffe var hennes egen plan, inte ett krav före start."
+      },
+      {
+        type: "p",
+        text: "När Mira går banan hittar hon ett ställe där hon tydligt vill visa hunden nästa hinder och ett där hon behöver hålla sin egen linje. Hon sparar orden ”visa tidigt” och ”min väg” i huvudet. Hon försöker inte rätta till varje slags misstag innan det ens har hänt. Efter loppet skriver hon ner att den valda pausplatsen fungerade och att nästa resa behöver några minuter extra för att gå från parkeringen. Exemplet är påhittat. Poängen är att ett uppdaterat besked, ett hundbehov och en reservplan kan få plats på samma sida."
+      },
+      {
+        type: "h2",
+        text: "Kopiera den här lappen inför tävlingsdagen"
+      },
+      {
+        type: "ul",
+        items: [
+          "Tävling, datum, hund, förare och klass:",
+          "Senaste PM, datum eller version:",
+          "Praktiska ändringar meddelas här:",
+          "Ankomstplats, parkering och väg till rätt ring:",
+          "Mätning eller annan kontroll: behövs / behöver kontrolleras / klar enligt arrangörens instruktion.",
+          "Vaccinationsunderlag: var jag har det och vem jag frågar vid tvekan.",
+          "Banvandring och startordning: bekräftat besked, preliminärt besked eller ännu okänt.",
+          "Hundens pausplats och annan väg om det blir trångt:",
+          "Min sista kontroll före start:",
+          "När vi väljer att avstå eller be om hjälp:",
+          "En sak att skriva ner efter dagen:"
+        ]
+      },
+      {
+        type: "p",
+        text: "En lapp är inte till för att fyllas perfekt. Den ska visa vad du vet och vad du inte vet. De tomma rader som kan hindra en start förtjänar uppmärksamhet först. Lägg egna packdetaljer på baksidan om det hjälper, så att du inte letar efter ringnumret mellan vattenflaskan och reservstrumporna. Packa sådant du redan använder och som hunden känner igen. Du behöver inte göra en första tävling till ett inköpsprojekt."
+      },
+      {
+        type: "h2",
+        text: "Vad gör jag om något inte stämmer på plats?"
+      },
+      {
+        type: "p",
+        text: "Om startordningen du sparat skiljer sig från det arrangören visar, behandla den sparade listan som en äldre kopia tills du fått klarhet. Säg vilken klass och vilket ekipage frågan gäller, så får den du frågar en chans att peka dig rätt. Fråga därför ”var ser jag den senaste startordningen för min klass?” snarare än ”var är alla andra?”. Det första går att besvara även om personen inte vet exakt var du ska stå."
+      },
+      {
+        type: "p",
+        text: "Om du missar ett praktiskt besked, försök inte gå in på en bana eller genom en avspärrning för att hinna fråga. Följ funktionärens instruktioner. Om du behöver fokusera på hunden kan en medföljande person hjälpa till att hålla koll på ändringar, men var tydlig med vem som faktiskt har fått beskedet. Det minskar risken att ni båda går vidare utifrån varsitt antagande."
+      },
+      {
+        type: "p",
+        text: "Välj till slut ett nästa steg efter vad du faktiskt behöver. Har du ännu inte valt tävling kan du börja i [AgilityManagers tävlingskalender](/tavlingar), och kontrollera sedan anmälan och detaljer hos arrangören. Vill du jämföra flera datum, använd [mallen för att planera agilitysäsongen](/blogg/planera-tavlingssasong-agility). Är första loppet redan avklarat, använd [uppföljningen efter tävlingsdagen](/blogg/uppfoljning-tavlingsdag-agility) för att spara ett konkret beslut till nästa gång. En lyckad första dag behöver inte vara en felfri dag. Det räcker långt att du vet vad du vill göra annorlunda nästa gång."
+      }
+    ],
+    related: [
+      "planera-tavlingssasong-agility",
+      "uppfoljning-tavlingsdag-agility",
+      "regelverk-agility-hoopers-sverige"
+    ],
+    cta: {
+      heading: "Hitta din första agilitytävling",
+      text: "Sök i kalendern och kontrollera sedan anmälan och de praktiska beskeden hos arrangören.",
+      to: "/tavlingar",
+      label: "Öppna tävlingskalendern"
+    }
+  },
+  {
     slug: "bygga-saker-traningsbana-agility",
     title: "Så bygger du en säker träningsbana i agility",
     description:

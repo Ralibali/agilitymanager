@@ -32,8 +32,9 @@ async function main() {
 
   const mod = await import(pathToFileURL(join(outDir, "entry.mjs")).href);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
-  // Only "/" serves this page. Unmatched routes still use the empty SPA shell.
-  await writeFile(join(root, "dist/_home.html"), mod.renderPage(template, mod.buildHomePage()));
+  // The production host may ignore / -> /_home.html rewrites. Put the complete
+  // homepage in its default document and keep a separate shell for SPA routing.
+  await mod.writePublicEntries(join(root, "dist"), template, mod.buildHomePage());
 
   // Statiska sidor skrivs alltid — de behöver ingen nätverksdata. Tävlings-
   // kalendern och klubbsidan nedan ersätts av fullständiga versioner när

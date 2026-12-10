@@ -6,9 +6,17 @@
   ],
   "rewrites": [
     { "source": "/", "destination": "/_home.html" },
+    { "source": "/mitt-agilitymanager", "destination": "/_private.html" },
+    { "source": "/konto", "destination": "/_private.html" },
+    { "source": "/auth", "destination": "/_private.html" },
+    { "source": "/logga-in", "destination": "/_private.html" },
+    { "source": "/traning", "destination": "/_private.html" },
+    { "source": "/instruktor", "destination": "/_private.html" },
+    { "source": "/elev", "destination": "/_private.html" },
+    { "source": "/tavlingar/favoriter", "destination": "/_private.html" },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/_app.html"
     }
   ]
 }

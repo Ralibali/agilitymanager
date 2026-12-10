@@ -30,4 +30,10 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: "/klubbar", priority: 0.8, changefreq: "weekly" },
 ];
 
+/** Private entry documents also work on static hosts that ignore rewrite rules. */
+export const PRIVATE_ENTRY_PATHS = [
+  "/mitt-agilitymanager", "/konto", "/auth", "/logga-in",
+  "/traning", "/instruktor", "/elev", "/tavlingar/favoriter",
+];
+
 export const blogArticlePath = (slug: string) => `/blogg/${slug}`;

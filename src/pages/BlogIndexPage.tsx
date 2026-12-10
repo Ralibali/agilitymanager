@@ -88,7 +88,7 @@ export default function BlogIndexPage() {
           ))}
         </div>
 
-        <PartnerAdCard className="mt-16" />
+        <PartnerAdCard className="mt-16" placement="blog-index" />
       </section>
 
       <SiteFooter />

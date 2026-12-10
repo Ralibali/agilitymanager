@@ -13,7 +13,7 @@ export default function CookieInformationPage() {
       <main id="main" className="mx-auto max-w-3xl space-y-5 px-4 pb-14 pt-28 leading-relaxed text-ink/80 sm:px-6 sm:pt-32">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-forest">Integritet</p>
         <h1 className="font-display text-4xl uppercase tracking-wide text-ink sm:text-5xl">Integritet, cookies och lokal lagring</h1>
-        <p className="text-sm text-ink/75">AgilityManager · uppdaterad 7 oktober 2026.</p>
+        <p className="text-sm text-ink/75">AgilityManager · uppdaterad 10 december 2026.</p>
         <p>AgilityManager drivs av Aurora Media AB, org.nr 559272-0220. Frågor om dina uppgifter skickas till info@auroramedia.se.</p>
         <p>Namn och e-post används för din banprofil och för de kontofunktioner du väljer. Ditt profilnamn visas vid delade banor och kommentarer; e-postadressen visas inte publikt. Banor, hundprofiler, resultat och träningsanteckningar lagras när du använder dessa funktioner. Du väljer själv om en sparad bana ska vara publik.</p>
         <p>Vi använder nödvändig lokal lagring för inloggning och för att komma ihåg de val och det innehåll du sparar i tjänsten. Inloggningslagring från Supabase (sb-*-auth-token) finns kvar tills du loggar ut eller rensar den. Sparade banutkast och inställningar finns kvar tills du tar bort dem eller rensar webbplatsens lagring.</p>
@@ -22,6 +22,9 @@ export default function CookieInformationPage() {
         <p>Google Analytics 4 laddas när du godkänner statistik. Google får bland annat IP-adress och webbläsarinformation och mäter sidvisningar med pseudonyma besöksidentifierare. Google kan då skapa _ga och _ga_* som normalt varar upp till två år efter senaste användning. Statistik skickas inte från kontosidan, elevvyn eller dina personliga tränings- och resultatsidor. Vi tar bort frågeparametrar och fragment från de adresser som skickas i våra händelser.</p>
         <p>Google kan behandla uppgifter utanför EU/EES. Mer information finns i <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Googles integritetsinformation</a>.</p>
         <p>Du kan välja Endast nödvändiga och använda tjänsten. När statistik återkallas stoppas nya händelser och tillgängliga statistikcookies rensas. Teckensnitt hämtas från vår egen webbplats.</p>
+        <h2 className="pt-4 font-display text-2xl uppercase tracking-wide text-ink">Annonslänkar</h2>
+        <p>Annonsmärkta partnerlänkar går via Adtraction och kan ge AgilityManager ersättning när du köper eller tecknar något hos partnern. Vi laddar inga annonsbilder eller spårningspixlar från Adtraction när du läser sidan. När du klickar går du vidare via partnerns spårningslänk. Länken anger vår webbplats och var länken visas, utan konto-, hund- eller personuppgifter.</p>
+        <p>Om du har godkänt statistik mäter vi även klicket i Google Analytics 4 med partnerns namn och länkens placering. Du kan använda partnerlänkarna oavsett ditt statistikval.</p>
         <button
           type="button"
           onClick={openCookieSettings}

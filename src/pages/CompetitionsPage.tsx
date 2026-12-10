@@ -538,7 +538,7 @@ export default function CompetitionsPage() {
 
         <CompetitionPlanningLinks />
 
-        <PartnerAdCard className="mt-16" />
+        <PartnerAdCard className="mt-16" placement="competitions" />
       </main>
       <SiteFooter />
     </div>

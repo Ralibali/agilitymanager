@@ -67,6 +67,14 @@ describe("buildCompetitionPages", () => {
     expect(details.jsonLd?.eventStatus).toBe("https://schema.org/EventCancelled");
   });
 
+  it("anger källans hämtningstid i svensk tid även före JavaScript", () => {
+    const row = comp({ fetchedAt: "2026-09-29T04:30:00Z" });
+    const detail = buildCompetitionPages([row], NOW).find((p) => p.canonicalPath === row.path)!;
+    expect(detail.body).toContain("Senast hämtat");
+    expect(detail.body).toContain("06:30");
+    expect(byPath.get(row.path)?.body).toContain("Tidpunkt saknas");
+  });
+
   it("tävlingssidan har fakta, länkar och SportsEvent-data", () => {
     const page = byPath.get("/tavlingar/1/kungalvs-bk-hostagility-2026-10-10")!;
     expect(page.body).toContain("<h1>Höstagility</h1>");

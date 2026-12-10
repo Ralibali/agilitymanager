@@ -87,7 +87,6 @@ export default function CompetitionDetailPage() {
     { label: "Datum", value: dateRange(unified.dateStart, unified.dateEnd) },
     { label: "Sista anmälningsdag", value: unified.registrationCloses ? longDate(unified.registrationCloses) : "Ej angiven" },
     { label: "Inomhus / utomhus", value: stripHtml(row.indoor_outdoor) || "Ej angivet" },
-    { label: "Status", value: row.status || "Ej angiven" },
     { label: "Domare", value: unified.judges.length ? unified.judges.join(", ") : "Ej publicerad" },
     { label: "Sport", value: "Agility" },
   ];

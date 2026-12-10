@@ -169,7 +169,7 @@ export default function BlogArticlePage() {
           </nav>
         )}
 
-        <PartnerAdCard className="mt-14" />
+        <PartnerAdCard className="mt-14" placement="blog-article" />
       </article></main>
 
       <SiteFooter />

@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
-import { AFFILIATE_PARTNERS } from "@/lib/affiliate";
+import { AFFILIATE_PARTNERS, affiliateLinkForPlacement, trackAffiliateClick, type AffiliatePlacement } from "@/lib/affiliate";
 
 /** Text creatives: no third-party scripts, pixels, cookies or layout-shifting images. */
-export function AffiliateBanner({ compact = false }: { compact?: boolean }) {
+export function AffiliateBanner({ compact = false, placement = "footer" }: { compact?: boolean; placement?: AffiliatePlacement }) {
   if (!AFFILIATE_PARTNERS.length) return null;
 
   return (
@@ -11,7 +11,8 @@ export function AffiliateBanner({ compact = false }: { compact?: boolean }) {
         <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.15em]">Annons</span>
         <div className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto">
           {AFFILIATE_PARTNERS.map((partner) => (
-            <a key={partner.id} href={partner.bannerUrl} target="_blank" rel="sponsored noopener noreferrer"
+            <a key={partner.id} href={affiliateLinkForPlacement(partner.bannerUrl, placement)} target="_blank" rel="sponsored noopener noreferrer"
+              onClick={() => trackAffiliateClick(partner.id, placement)}
               aria-label={`${partner.name} – ${partner.description} (annons, öppnas i ny flik)`}
               className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs font-semibold transition-colors hover:bg-white/15 focus-visible:outline-white">
               <span>{partner.name}</span>
@@ -26,40 +27,10 @@ export function AffiliateBanner({ compact = false }: { compact?: boolean }) {
 }
 
 /**
- * Bildannons från godkänd partner (Adtraction-spårningslänk). Tydligt
- * annonsmärkt, laddas lazy och används på innehållssidor — aldrig startsidan.
+ * Reuses the existing text creative. No impression images or third-party requests
+ * are made just because a visitor reads an article or views the competition list.
  */
-export function PartnerAdCard({ className = "" }: { className?: string }) {
-  const partners = AFFILIATE_PARTNERS.filter((p) => p.bannerImageUrl);
-  if (!partners.length) return null;
-
-  return (
-    <aside aria-label="Annons från våra partners" className={`print:hidden ${className}`}>
-      <div className="flex flex-wrap items-start justify-center gap-6">
-        {partners.map((partner) => (
-          <div key={partner.id} className="flex flex-col items-center gap-1.5">
-            <a
-              href={partner.bannerUrl}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              aria-label={`${partner.name} – ${partner.description} (annons, öppnas i ny flik)`}
-              className="block overflow-hidden rounded-2xl border-2 border-ink/10 shadow-hard-sm transition-transform duration-300 hover:-translate-y-1"
-            >
-              <img
-                src={partner.bannerImageUrl}
-                alt={`Annons: ${partner.name} – ${partner.description}`}
-                width={320}
-                height={320}
-                loading="lazy"
-                className="block h-auto w-56 sm:w-64"
-              />
-            </a>
-            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-ink/75">
-              Annons
-            </span>
-          </div>
-        ))}
-      </div>
-    </aside>
-  );
+export function PartnerAdCard({ className = "", placement }: { className?: string; placement: AffiliatePlacement }) {
+  if (!AFFILIATE_PARTNERS.length) return null;
+  return <div className={className}><AffiliateBanner placement={placement} /></div>;
 }

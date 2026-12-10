@@ -1,14 +1,38 @@
 [
   {
+    "id": "lassie",
+    "name": "Lassie",
+    "channelId": "2103592373",
+    "programId": "1644319678",
+    "status": "approved",
+    "verifiedAt": "2026-12-10",
+    "destination": "https://www.lassie.co/hundforsakring",
+    "bannerUrl": "https://ion.lassie.co/t/t?a=1644319682&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=partner",
+    "insuranceUrl": "https://ion.lassie.co/t/t?a=1644319682&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=insurance&url=https://www.lassie.co/hundforsakring",
+    "description": "Hundförsäkring – se pris och villkor"
+  },
+  {
     "id": "petson",
     "name": "Petson",
     "channelId": "2103592373",
-    "programId": "1924607512",
+    "programId": "1911536954",
     "status": "approved",
-    "verifiedAt": "2026-09-09",
-    "destination": "https://www.petson.se",
-    "bannerUrl": "https://on.petson.se/t/t?a=1924607512&as=2103592373&t=2&tk=1",
-    "bannerImageUrl": "https://track.adtraction.com/t/t?a=1924607512&as=2103592373&t=1&tk=1&i=1",
-    "description": "Hundmat, godis och tillbehör"
+    "verifiedAt": "2026-12-10",
+    "destination": "https://www.petson.se/hundforsakring",
+    "bannerUrl": "https://on.petson.se/t/t?a=1911536957&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=partner",
+    "insuranceUrl": "https://on.petson.se/t/t?a=1911536957&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=insurance&url=https://www.petson.se/hundforsakring",
+    "description": "Hundförsäkring – se pris och villkor"
+  },
+  {
+    "id": "sveland",
+    "name": "Sveland",
+    "channelId": "2103592373",
+    "programId": "1962700513",
+    "status": "approved",
+    "verifiedAt": "2026-12-10",
+    "destination": "https://sveland.se/hundforsakring",
+    "bannerUrl": "https://in.sveland.se/t/t?a=1962700516&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=partner",
+    "insuranceUrl": "https://in.sveland.se/t/t?a=1962700516&as=2103592373&t=2&tk=1&epi=agilitymanager&epi2=insurance&url=https://sveland.se/hundforsakring",
+    "description": "Hundförsäkring – se pris och villkor"
   }
 ]

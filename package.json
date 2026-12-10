@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "npm run editorial:check && node scripts/generate-sitemap.mjs",
+    "prebuild": "npm run editorial:check && npm run affiliate:check && node scripts/generate-sitemap.mjs",
     "build": "tsc -b && vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "editorial:check": "node scripts/editorial-check.mjs",
+    "affiliate:check": "vitest run src/content/affiliate-equipment.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

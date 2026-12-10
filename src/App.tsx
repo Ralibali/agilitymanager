@@ -82,7 +82,7 @@ export default function App() {
           <Route path="/elev" element={<StudentTrainingPage />} />
           <Route path="/banor" element={<CoursesPage />} />
           <Route path="/delade-banor" element={<SharedCoursesPage />} />
-          <Route path="/bana/:id" element={<><AffiliateBanner compact /><PublicCoursePage /></>} />
+          <Route path="/bana/:id" element={<><AffiliateBanner compact placement="shared-course" /><PublicCoursePage /></>} />
 
           {/* Motor 2: svensk tävlingskalender, matchning och favoriter.
               Behåll dessa routes som first-class även när planeraren utvecklas. */}

@@ -3,6 +3,7 @@ import { sendAnalyticsEvent } from './ga4Runtime';
 export const ANALYTICS_EVENTS = [
   "planner_open",
   "course_created",
+  "exercises_generated",
   "course_saved",
   "course_shared",
   "course_exported",

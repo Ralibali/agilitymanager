@@ -6,8 +6,11 @@ AgilityManager samlar:
 
 - **Banplaneraren** — rita banor i meterskala med regelkontroll, hundlinje, 3D-vy, PDF/PNG-export och delningslänkar.
   Gratis och utan konto. Fungerar på dator, surfplatta och mobil.
-  - **Generera bana**: regelriktig bana för vald klass (agility, Nollklass, hoopers SHoK och FCI) med stilval,
-    förhandsvisning och "slumpa ny". Varje förslag körs genom regelkontrollen innan det visas.
+  - **Generera bana**: regelriktig tävlingsbana för vald klass (agility, Nollklass, hoopers SHoK och FCI) eller
+    träningsbana (4–14 hinder på valfri yta med fokus: slalom, kontaktfält, hopp & tunnel, tunnlar, tunnor) med
+    stilval, förhandsvisning och "slumpa ny". Varje förslag körs genom regelkontrollen innan det visas.
+  - **Generera övningar**: lätt, medel och svår på hindren som står ute — inga hinder flyttas, hundlinjen
+    passerar aldrig över hinder som inte ingår och ansatserna går att springa.
   - **Förarplan**: rita förarlinjen och placera förarposition, framförbyte, bakombyte, blindbyte, belöning och
     anteckningar. Korsningar med hundens linje markeras automatiskt.
   - **Övningar**: flera sekvenser på samma uppställning (ett hinder får tas flera gånger) med egen hundlinje,
@@ -100,7 +103,9 @@ Proffsverktygen ligger också som rena, testade moduler:
 
 - `generator.ts` — bangeneratorn (recept → styrd slumpvandring längs samma hundlinje som
   editorn → `validateCourse`). `generator.test.ts` kräver noll fel och varningar för varje
-  klassmall i varje regelverk. Körs i en Web Worker (`generator.worker.ts`) i appen.
+  klassmall i varje regelverk och för varje träningsfokus. Körs i en Web Worker (`generator.worker.ts`) i appen.
+- `exerciseGenerator.ts` — övningsgeneratorn (graf över möjliga passager → nivåviktade
+  slumpvandringar med backning → urval med `analyzeCourse`, fällor och sidbyten).
 - `courseExtras.ts` — förarplan och övningar: sanering (fil, länk, moln), serialisering
   (delningslänkar refererar hinder med index, filer och moln med id), förenkling av
   frihandsdrag och korsningar med hundlinjen.

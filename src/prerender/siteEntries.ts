@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { renderPage, type PrerenderedPage } from "./competitionPages";
 import { PRIVATE_ENTRY_PATHS } from "@/lib/routes";
 
-/** The default document must work even when a host ignores rewrite configuration. */
+/** Keep a neutral default document for hosts that reuse it for every SPA route. */
 export async function writePublicEntries(dist: string, template: string, page: PrerenderedPage): Promise<void> {
   if (!template.includes('<div id="root"></div>')) {
     throw new Error("The SPA entry must be an empty Vite shell before prerendering");
@@ -27,7 +27,7 @@ export async function writePublicEntries(dist: string, template: string, page: P
     writeFile(join(dist, "_app.html"), app),
     writeFile(join(dist, "_private.html"), privateApp),
     writeFile(join(dist, "_home.html"), home),
-    writeFile(join(dist, "index.html"), home),
+    writeFile(join(dist, "index.html"), app),
     ...PRIVATE_ENTRY_PATHS.map(async (route) => {
       const directory = join(dist, route);
       await mkdir(directory, { recursive: true });

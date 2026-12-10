@@ -29,7 +29,7 @@ function servePrerenderedEntry(
 ) {
   if (req.method && req.method !== "GET" && req.method !== "HEAD") return next();
   const url = req.url?.split("?")[0];
-  let file = url === "/" ? path.resolve(__dirname, "dist/_home.html")
+  let file = url === "/" ? path.resolve(__dirname, "dist/index.html")
     : url === "/banplanerare" || url === "/banplanerare/" ? path.resolve(__dirname, "dist/banplanerare/index.html")
     : PRIVATE_ENTRY_PATHS.includes(url?.replace(/\/$/, "") ?? "") ? path.resolve(__dirname, "dist/_private.html")
     : null;
@@ -42,8 +42,8 @@ function servePrerenderedEntry(
     const extension = path.extname(pathname);
     const hasStaticPage = [requested, `${requested}.html`, path.join(requested, "index.html")]
       .some((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
-    // Let Vite serve real pages/assets. An unbuilt public route needs the
-    // neutral SPA entry, not Vite's normal history fallback to our full home.
+    // Let Vite serve real pages/assets. Match the production fallback by
+    // serving a neutral SPA entry for public routes without a static file.
     if ((!extension || extension === ".html") && !hasStaticPage) file = path.join(dist, "_app.html");
   }
   if (!file || !fs.existsSync(file)) {

@@ -32,8 +32,8 @@ async function main() {
 
   const mod = await import(pathToFileURL(join(outDir, "entry.mjs")).href);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
-  // The production host may ignore / -> /_home.html rewrites. Put the complete
-  // homepage in its default document and keep a separate shell for SPA routing.
+  // Lovable uses index.html as its general SPA fallback, so keep it neutral.
+  // The full homepage remains in _home.html for hosts that support root rewrites.
   await mod.writePublicEntries(join(root, "dist"), template, mod.buildHomePage());
 
   // Statiska sidor skrivs alltid — de behöver ingen nätverksdata. Tävlings-

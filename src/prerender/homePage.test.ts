@@ -13,18 +13,18 @@ import { PRIVATE_ENTRY_PATHS } from "@/lib/routes";
 vi.mock("@/content/articles", () => { throw new Error("Home loaded the full article archive"); });
 
 describe("startsidan före JavaScript", () => {
-  it("serverar hela startsidan från index.html även utan hosting-rewrites och bevarar ett separat appskal", async () => {
+  it("bevarar neutral HTML för generell routing och en separat fullständig startsida", async () => {
     const dist = await mkdtemp(join(tmpdir(), "agility-public-entry-"));
     const shell = '<html><head><title>Startsida</title><meta name="description" content="Startsidan"><meta name="robots" content="index,follow"><link rel="canonical" href="https://agilitymanager.se/"><script type="application/ld+json">{"@type":"WebSite"}</script></head><body><div id="root"></div><script src="/assets/app.js"></script></body></html>';
     try {
       await writePublicEntries(dist, shell, buildHomePage());
-      const index = await readFile(join(dist, "index.html"), "utf8");
-      expect(index).toMatch(/<h1\b[^>]*>Planera banor\. Hitta tävlingar\.<\/h1>/);
-      expect(index).toContain('href="/banplanerare"');
-      expect(index).toContain('href="https://agilitymanager.se/"');
-      expect(index).toContain('src="/assets/app.js"');
-      expect(await readFile(join(dist, "_home.html"), "utf8")).toBe(index);
+      const home = await readFile(join(dist, "_home.html"), "utf8");
+      expect(home).toMatch(/<h1\b[^>]*>Planera banor\. Hitta tävlingar\.<\/h1>/);
+      expect(home).toContain('href="/banplanerare"');
+      expect(home).toContain('href="https://agilitymanager.se/"');
+      expect(home).toContain('src="/assets/app.js"');
       const app = await readFile(join(dist, "_app.html"), "utf8");
+      expect(await readFile(join(dist, "index.html"), "utf8")).toBe(app);
       expect(app).toContain('<div id="root"></div>');
       expect(app).toContain('src="/assets/app.js"');
       expect(app).toContain('content="index,follow"');

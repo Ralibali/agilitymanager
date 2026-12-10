@@ -39,7 +39,7 @@ export function approvedPartners(partners) {
 
 /** Placement is an editorial constant, never a user id, email or free-text value. */
 export function affiliateLinkForPlacement(value, placement) {
-  const allowedPlacements = ["footer", "shared-course", "blog-index", "blog-article", "competitions", "insurance-comparison"];
+  const allowedPlacements = ["footer", "shared-course", "blog-index", "blog-article", "blog-first-competition", "blog-season-planning", "competitions", "insurance-comparison"];
   if (!allowedPlacements.includes(placement)) return value;
   // Keep the approved link intact and change only Adtraction's documented EPI2 field.
   // Preserve a deep-link `url` parameter at the end of the tracking URL.

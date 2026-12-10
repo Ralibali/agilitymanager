@@ -13,7 +13,7 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "editorial:check": "node scripts/editorial-check.mjs",
-    "affiliate:check": "vitest run src/content/affiliate-equipment.test.ts",
+    "affiliate:check": "vitest run src/content/affiliate-equipment.test.ts src/content/article-resources.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -1,0 +1,169 @@
+{
+  "updatedAt": "2026-12-10",
+  "sourcesCheckedAt": "2026-12-10",
+  "verifiedSourceUrls": [
+    "https://agilityklubben.se/agilityutovare/tavla/agilitydata/",
+    "https://agilityklubben.se/agilityutovare/tavla/sakra-hinder-gemensamt-ansvar/",
+    "https://agilityklubben.se/arrangor/regelverk/regler/",
+    "https://www.skk.se/aga-hund/halsa-och-skotsel/forsakring/",
+    "https://www.svenskahoopersklubben.se/filarkiv/",
+    "https://www.svenskahoopersklubben.se/shok-utbildade-instruktorer/",
+    "https://www.svenskahoopersklubben.se/vad-ar-hoopers/"
+  ],
+  "articles": {
+    "arbetsfordelning-gemensamt-banbygge": {
+      "heading": "Knyt ihop plats, tid och ritning",
+      "paragraphs": [
+        "Utgå från ett [platsunderlag med bekräftade mått](/blogg/platsunderlag-infor-banritning) när ni fördelar ytan. Lägg sedan in hämtning, bygge och återställning i [tidplanen för pass och banbyten](/blogg/tidplan-agilitytraning-banbyte). Be den som ska leda bygget att [provöppna den beslutade banfilen](/blogg/provoppna-banfil-infor-banbygge) innan gruppen åker, så att samma version ligger till grund för uppgifterna."
+      ]
+    },
+    "aterkoppling-banritning-gemensam-lista": {
+      "heading": "Gör återkopplingen användbar för nästa ansvarig",
+      "paragraphs": [
+        "Börja nästa genomgång med [gruppens olika träningsmål](/blogg/olika-traningsmal-samma-banpass), så att önskemålen får ett sammanhang. Om en annan person tar vid hjälper [mallen för att lämna över banplaneringen](/blogg/overlamna-banplanering-ny-samordnare) er att skilja beslut från öppna frågor. När perioden är avslutad kan ni [samla de valda versionerna i banarkivet](/blogg/avsluta-traningsperiod-banarkiv) tillsammans med den återkoppling som faktiskt ledde till en ändring."
+      ]
+    },
+    "avsluta-traningsperiod-banarkiv": {
+      "heading": "Låt arkivet bli starten på nästa period",
+      "paragraphs": [
+        "Gå tillbaka till [listan för återkoppling på banritningen](/blogg/aterkoppling-banritning-gemensam-lista) och markera vilka frågor som fortfarande är öppna. Använd sedan [överlämningen till en ny samordnare](/blogg/overlamna-banplanering-ny-samordnare) om ansvaret byts. Inför nästa gemensamma bygge kan ni återanvända [arbetsfördelningen i träningsgruppen](/blogg/arbetsfordelning-gemensamt-banbygge), med nya namn och datum i stället för en gammal uppgiftslista."
+      ]
+    },
+    "banfiler-innehallslista-traningsgrupp": {
+      "heading": "Kontrollera att listan fungerar i praktiken",
+      "paragraphs": [
+        "Välj en post i listan och [provöppna banfilen på rätt enhet](/blogg/provoppna-banfil-infor-banbygge). Om gruppen använder papper kan ni även [provskriva ritningen och kontrollera läsbarheten](/blogg/provskriv-banritning-lasbar-utskrift). Ska någon annan sköta samlingen framöver? Lägg innehållslistan först i [underlaget för överlämning av banplaneringen](/blogg/overlamna-banplanering-ny-samordnare), så att personen kan hitta en faktisk fil utan muntlig hjälp."
+      ]
+    },
+    "besoksunderlag-traning-annan-anlaggning": {
+      "heading": "Förbered underlagen för platsen ni ska besöka",
+      "paragraphs": [
+        "När anläggningen har svarat kan ni föra in bekräftade mått i [platsunderlaget inför banritningen](/blogg/platsunderlag-infor-banritning). Stäm av det material ni får använda med [materiallistan för gemensamt banbygge](/blogg/materiallista-gemensamt-banbygge). Om passet leds av någon som inte känner gruppen, samla samma besked i [underlaget till gästtränaren](/blogg/underlag-gasttranare-agility) och ange vad som fortfarande behöver bekräftas."
+      ]
+    },
+    "installt-agilitypass-gemensamt-besked": {
+      "heading": "Förbered ett nytt tillfälle när datumet är bestämt",
+      "paragraphs": [
+        "Om ni byter anläggning behöver ni ett nytt [besöksunderlag med praktiska frågor](/blogg/besoksunderlag-traning-annan-anlaggning), även om banritningen är densamma. Anpassa [tidplanen för träning och banbyte](/blogg/tidplan-agilitytraning-banbyte) till den nya bokningen och uppdatera [innehållslistan för gruppens banfiler](/blogg/banfiler-innehallslista-traningsgrupp) med rätt datum. Då går det att skilja det inställda passet från den plan som nu gäller."
+      ]
+    },
+    "jamfora-banversioner-agility": {
+      "heading": "Ta med jämförelsen till gruppens nästa beslut",
+      "paragraphs": [
+        "Samla synpunkterna i [en gemensam återkopplingslista](/blogg/aterkoppling-banritning-gemensam-lista) och ange vilken version varje kommentar gäller. Kontrollera ändringen mot [platsens verkliga förutsättningar](/blogg/platsunderlag-infor-banritning), särskilt om en sekvens har flyttats. Innan ni väljer en pappersversion kan ni [provskriva banritningen](/blogg/provskriv-banritning-lasbar-utskrift), så att nummer och linjer går att följa även vid bygget."
+      ]
+    },
+    "materiallista-gemensamt-banbygge": {
+      "heading": "Från materialrad till färdig uppställning",
+      "paragraphs": [
+        "Jämför listan med [platsunderlaget](/blogg/platsunderlag-infor-banritning) innan någon hämtar material. Fördela sedan hämtning, kontroll och återställning med [arbetsmallen för gemensamt banbygge](/blogg/arbetsfordelning-gemensamt-banbygge). Använd [guiden till en säker träningsbana](/blogg/bygga-saker-traningsbana-agility) när ni diskuterar uppställningen. En produktbild eller en rad i listan räcker inte för att avgöra om hindret passar den planerade övningen."
+      ]
+    },
+    "olika-traningsmal-samma-banpass": {
+      "heading": "Ge varje mål en plats i passet",
+      "paragraphs": [
+        "Om ni tar hjälp utifrån kan [underlaget till en gästtränare](/blogg/underlag-gasttranare-agility) samla deltagarnas frågor före passet. Planera själva ordningen med [tidplanen för banbyten](/blogg/tidplan-agilitytraning-banbyte), så att det finns utrymme för de ändringar ni valt. Efteråt kan [återkopplingslistan för banritningen](/blogg/aterkoppling-banritning-gemensam-lista) visa vilka observationer som hör till respektive mål."
+      ]
+    },
+    "overlamna-banplanering-ny-samordnare": {
+      "heading": "Prova överlämningen med ett riktigt tillfälle",
+      "paragraphs": [
+        "Låt den nya samordnaren [öppna den aktuella banfilen](/blogg/provoppna-banfil-infor-banbygge) och hitta gruppens senaste besked. Gå igenom [hur träningsperioden arkiveras](/blogg/avsluta-traningsperiod-banarkiv) så att äldre versioner inte blandas ihop med den nya planen. Ska nästa pass ske på en annan plats kan ni tillsammans fylla i [besöksunderlaget för en ny anläggning](/blogg/besoksunderlag-traning-annan-anlaggning). Det ger ett konkret exempel på vad ansvaret innebär."
+      ]
+    },
+    "planera-tavlingssasong-agility": {
+      "heading": "Gör säsongsplanen användbar före och efter start",
+      "paragraphs": [
+        "Använd [checklistan för första agilitytävlingen](/blogg/forsta-agilitytavlingen-checklista) för PM, ankomst och banvandring. Spara sedan [en kort uppföljning av tävlingsdagen](/blogg/uppfoljning-tavlingsdag-agility) innan du bestämmer nästa resa. När du kontrollerar kontot och anmälan finns [Agilityklubbens aktuella guide till Agilitydata](https://agilityklubben.se/agilityutovare/tavla/agilitydata/) som officiell ingång.",
+        "Ta också fram hundens nuvarande försäkringsbrev i lugn och ro. Vilken självrisk gäller, vilka undantag behöver du förstå och vad behöver bolaget svara på om träning eller tävling? Börja med [SKK:s översikt om hundförsäkring](https://www.skk.se/aga-hund/halsa-och-skotsel/forsakring/) och använd sedan [våra frågor för att jämföra hundförsäkring](/jamfor-hundforsakring). Läs bolagets aktuella villkor och be om svar för just din hund innan du bestämmer dig."
+      ],
+      "insuranceContext": true
+    },
+    "platsunderlag-infor-banritning": {
+      "heading": "Använd platsunderlaget i nästa arbetssteg",
+      "paragraphs": [
+        "Koppla den uppmätta ytan till [materiallistan för banbygget](/blogg/materiallista-gemensamt-banbygge), så att önskad utrustning och verklig tillgång går att jämföra. Saknas besked från anläggningen kan [besöksunderlaget](/blogg/besoksunderlag-traning-annan-anlaggning) hjälpa er att samla frågorna. Fortsätt sedan med [guiden till en säker träningsbana](/blogg/bygga-saker-traningsbana-agility) när ni väljer sekvenser för just den här ytan."
+      ]
+    },
+    "provoppna-banfil-infor-banbygge": {
+      "heading": "Kontrollera även vägen från skärm till bygge",
+      "paragraphs": [
+        "Ska ritningen följa med på papper kan ni [provskriva den i rätt format](/blogg/provskriv-banritning-lasbar-utskrift). Kontrollera också att länken i [gruppens innehållslista](/blogg/banfiler-innehallslista-traningsgrupp) leder till den beslutade versionen. Om åtkomsten beror på en person som lämnar uppdraget behöver frågan tas med i [överlämningen till nästa samordnare](/blogg/overlamna-banplanering-ny-samordnare), innan personen slutar hålla i bygget."
+      ]
+    },
+    "provskriv-banritning-lasbar-utskrift": {
+      "heading": "Spara både utskriften och vägen tillbaka",
+      "paragraphs": [
+        "Börja med att [provöppna originalfilen](/blogg/provoppna-banfil-infor-banbygge), så att du inte skriver ut en äldre kopia av misstag. Använd sedan [guiden för att dela banan med träningsgruppen](/blogg/dela-banan-med-traningsgruppen) när digital länk och pappersversion ska spridas. Skriv in versionen i [gruppens innehållslista](/blogg/banfiler-innehallslista-traningsgrupp), så att en ny utskrift går att göra utan att fråga vem som sparade bilden."
+      ]
+    },
+    "tidplan-agilitytraning-banbyte": {
+      "heading": "Förbered beskedet om tiden inte räcker",
+      "paragraphs": [
+        "Bestäm hur ni lämnar [ett gemensamt besked om ett inställt eller ändrat pass](/blogg/installt-agilitypass-gemensamt-besked). Kontrollera [materiallistan](/blogg/materiallista-gemensamt-banbygge) innan ni avsätter tid för hämtning och återställning. Har ni en extern instruktör kan [underlaget till gästtränaren](/blogg/underlag-gasttranare-agility) tydliggöra start, avslut och vilka banbyten som faktiskt ryms i bokningen."
+      ]
+    },
+    "underlag-gasttranare-agility": {
+      "heading": "Samla de tre underlag tränaren behöver först",
+      "paragraphs": [
+        "Beskriv [gruppens olika träningsmål](/blogg/olika-traningsmal-samma-banpass) innan ni väljer en gemensam bana. Lägg till [praktiska besked om anläggningen](/blogg/besoksunderlag-traning-annan-anlaggning) så att resan och uppställningen kan planeras. Efter passet kan ni använda [återkopplingslistan för banritningen](/blogg/aterkoppling-banritning-gemensam-lista) för att spara ett fåtal frågor till nästa genomgång."
+      ]
+    },
+    "uppfoljning-tavlingsdag-agility": {
+      "heading": "Låt anteckningen påverka nästa förberedelse",
+      "paragraphs": [
+        "Gå tillbaka till [checklistan för första tävlingsdagen](/blogg/forsta-agilitytavlingen-checklista) och ändra en praktisk punkt som faktiskt behöver justeras. Om observationen gäller en ritad träningssekvens kan den samlas i [återkopplingslistan för banritningen](/blogg/aterkoppling-banritning-gemensam-lista). Frågor som behöver diskuteras med en tränare passar i [underlaget inför ett gästtränarpass](/blogg/underlag-gasttranare-agility), tillsammans med vad du såg och vad du vill få hjälp att förstå."
+      ]
+    },
+    "forsta-agilitytavlingen-checklista": {
+      "heading": "Öva besluten du behöver på banvandringen",
+      "paragraphs": [
+        "Inför nästa träning kan du gå igenom [vanliga misstag när du ritar en bana](/blogg/fem-vanliga-misstag-banritning) och jämföra med de ställen där du blev osäker. Använd [guiden om avstånd och vinklar](/blogg/avstand-och-vinklar-bandesign) för att formulera en fråga till instruktören. Gör sedan [ett avgränsat träningspass av banidén](/blogg/fran-banide-till-traningspass), så att förberedelsen får ett tydligt mål.",
+        "Ta också fram hundens nuvarande försäkringsbrev i lugn och ro. Vilken självrisk gäller, vilka undantag behöver du förstå och vad behöver bolaget svara på om träning eller tävling? Börja med [SKK:s översikt om hundförsäkring](https://www.skk.se/aga-hund/halsa-och-skotsel/forsakring/) och använd sedan [våra frågor för att jämföra hundförsäkring](/jamfor-hundforsakring). Läs bolagets aktuella villkor och be om svar för just din hund innan du bestämmer dig."
+      ],
+      "insuranceContext": true
+    },
+    "bygga-saker-traningsbana-agility": {
+      "heading": "Kontrollera plats, material och ansvar före bygget",
+      "paragraphs": [
+        "Samla först [platsens mått och begränsningar](/blogg/platsunderlag-infor-banritning). Använd sedan [materiallistan för gemensamt banbygge](/blogg/materiallista-gemensamt-banbygge) och [fördelningen av arbetsuppgifter](/blogg/arbetsfordelning-gemensamt-banbygge) för att komma överens om vem som kontrollerar vad. Svenska Agilityklubbens sida om [säkra hinder och gemensamt ansvar](https://agilityklubben.se/agilityutovare/tavla/sakra-hinder-gemensamt-ansvar/) är en officiell ingång till hinderkontrollen. Läs [aktuella agilityregler](https://agilityklubben.se/arrangor/regelverk/regler/) när frågan gäller tävlingskrav; en träningsprodukt i en butik är inte i sig ett besked om tävlingsgodkännande."
+      ]
+    },
+    "hoopers-for-nyborjare": {
+      "heading": "Hitta stöd för den första hoopersplanen",
+      "paragraphs": [
+        "Läs Svenska Hoopersklubbens [introduktion till hoopers](https://www.svenskahoopersklubben.se/vad-ar-hoopers/) och använd klubbens [instruktörslista](https://www.svenskahoopersklubben.se/shok-utbildade-instruktorer/) om du vill söka undervisning. Samla [platsens förutsättningar](/blogg/platsunderlag-infor-banritning) och [deltagarnas träningsmål](/blogg/olika-traningsmal-samma-banpass) innan ni väljer upplägg. Inför ett instruktörslett pass kan [underlaget till gästtränaren](/blogg/underlag-gasttranare-agility) hålla ihop frågorna. Hämta regler och anvisningar i [SHoK:s officiella dokumentarkiv](https://www.svenskahoopersklubben.se/filarkiv/) och kontrollera vilket datum dokumentet gäller från."
+      ]
+    },
+    "avstand-och-vinklar-bandesign": {
+      "heading": "Jämför en ändring mot rätt underlag",
+      "paragraphs": [
+        "Gör [två tydligt namngivna banversioner](/blogg/jamfora-banversioner-agility) och kontrollera dem mot [platsens mått och begränsningar](/blogg/platsunderlag-infor-banritning). Samla gruppens frågor i [en återkopplingslista](/blogg/aterkoppling-banritning-gemensam-lista). Vid kontroll av en tävlingsbana använder du [SAgiK:s aktuella regler](https://agilityklubben.se/arrangor/regelverk/regler/). För själva utrustningen finns också klubbens väg vidare till [säkra hinder](https://agilityklubben.se/agilityutovare/tavla/sakra-hinder-gemensamt-ansvar/). Ritningen behöver kompletteras med kontroll på plats."
+      ]
+    },
+    "regelverk-agility-hoopers-sverige": {
+      "heading": "Välj källa efter den fråga du behöver besvara",
+      "paragraphs": [
+        "Hämta agilityregler från [Svenska Agilityklubbens regelsida](https://agilityklubben.se/arrangor/regelverk/regler/) och hoopersregler från [SHoK:s dokumentarkiv](https://www.svenskahoopersklubben.se/filarkiv/). För själva anmälan finns [Agilityklubbens guide till Agilitydata](https://agilityklubben.se/agilityutovare/tavla/agilitydata/). Fortsätt med [checklistan för första agilitytävlingen](/blogg/forsta-agilitytavlingen-checklista) om du behöver ordna dagens praktiska delar, eller [säsongsplaneringen](/blogg/planera-tavlingssasong-agility) om du jämför flera helger. [Tävlingskalendern](/tavlingar) hjälper dig att hitta ett evenemang; kontrollera sedan uppgifterna hos arrangören."
+      ]
+    },
+    "fem-vanliga-misstag-banritning": {
+      "heading": "Gör en kontroll som gruppen kan upprepa",
+      "paragraphs": [
+        "Stäm av utrustningen med [materiallistan inför banbygget](/blogg/materiallista-gemensamt-banbygge), [provskriv ritningen](/blogg/provskriv-banritning-lasbar-utskrift) om den ska användas på papper och [jämför banversionerna](/blogg/jamfora-banversioner-agility) när ni har ändrat något. För frågor om hindrens utförande kan ni börja på Svenska Agilityklubbens sida om [säkra hinder](https://agilityklubben.se/agilityutovare/tavla/sakra-hinder-gemensamt-ansvar/) och läsa vidare i det officiella materialet tillsammans med den som ansvarar för utrustningen."
+      ]
+    },
+    "fran-banide-till-traningspass": {
+      "heading": "Få övningen att fungera i gruppens vardag",
+      "paragraphs": [
+        "Lägg byggtid, träning och återställning i [tidplanen för pass och banbyten](/blogg/tidplan-agilitytraning-banbyte). Bestäm även hur ni lämnar [ett gemensamt besked om passet ändras](/blogg/installt-agilitypass-gemensamt-besked). Om en tränare ska hjälpa er att utveckla övningen kan [underlaget inför gästtränaren](/blogg/underlag-gasttranare-agility) samla mål, plats och frågor innan ni ses."
+      ]
+    },
+    "dela-banan-med-traningsgruppen": {
+      "heading": "Gör den delade länken lätt att hitta igen",
+      "paragraphs": [
+        "Lägg ritningen i [en innehållslista för gruppens banfiler](/blogg/banfiler-innehallslista-traningsgrupp) och be en mottagare att [provöppna den beslutade filen](/blogg/provoppna-banfil-infor-banbygge). När ansvaret byts kan listan och den aktuella länken följa med i [överlämningen av banplaneringen](/blogg/overlamna-banplanering-ny-samordnare). Då blir det tydligt vilken version som ska byggas även för den som inte deltog i den senaste diskussionen."
+      ]
+    }
+  }
+}

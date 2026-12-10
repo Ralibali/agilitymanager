@@ -1,4 +1,5 @@
 import editorialArticles from "./editorial.generated.json";
+import articleResources from "./article-resources.json";
 /**
  * Blogg-/kunskapsinnehåll för AgilityManager.
  *
@@ -44,7 +45,7 @@ export interface BlogArticle {
   cta: BlogCta;
 }
 
-export const ARTICLES: BlogArticle[] = [
+const BASE_ARTICLES: BlogArticle[] = [
   ...(editorialArticles as BlogArticle[]),
   {
     slug: "forsta-agilitytavlingen-checklista",
@@ -704,5 +705,23 @@ export const ARTICLES: BlogArticle[] = [
     },
   },
 ];
+
+const resources = articleResources.articles as Record<string, { heading: string; paragraphs: string[] }>;
+
+/** Reviewed next steps are part of the article in both React and static HTML. */
+export const ARTICLES: BlogArticle[] = BASE_ARTICLES.map((article): BlogArticle => {
+  const resource = resources[article.slug];
+  if (!resource) return article;
+  return {
+    ...article,
+    updatedAt: articleResources.updatedAt,
+    readingMinutes: article.readingMinutes + 1,
+    blocks: [
+      ...article.blocks,
+      { type: "h2", text: resource.heading },
+      ...resource.paragraphs.map((text): ArticleBlock => ({ type: "p", text })),
+    ],
+  };
+});
 
 export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);

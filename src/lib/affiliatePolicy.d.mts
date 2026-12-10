@@ -11,7 +11,7 @@ export interface AffiliatePartner {
   description: string;
 }
 
-export type AffiliatePlacement = "footer" | "shared-course" | "blog-index" | "blog-article" | "competitions" | "insurance-comparison";
+export type AffiliatePlacement = "footer" | "shared-course" | "blog-index" | "blog-article" | "blog-first-competition" | "blog-season-planning" | "competitions" | "insurance-comparison";
 export const AGILITY_CHANNEL_ID: string;
 export function approvedPartners(partners: readonly AffiliatePartner[]): AffiliatePartner[];
 export function affiliateLinkForPlacement(value: string, placement: AffiliatePlacement): string;

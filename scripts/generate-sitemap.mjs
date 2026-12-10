@@ -16,6 +16,7 @@ const SITE = "https://agilitymanager.se";
 
 const routesSrc = readFileSync(join(root, "src/lib/routes.ts"), "utf8");
 const articlesSrc = readFileSync(join(root, "src/content/articles.ts"), "utf8");
+const resources = JSON.parse(readFileSync(join(root, "src/content/article-resources.json"), "utf8"));
 
 // Statiska routes: { path: "/", priority: 1.0, changefreq: "weekly" },
 const staticRoutes = [];
@@ -50,7 +51,7 @@ const entries = [
     ),
   ),
   ...articles.map((a) =>
-    url(`/blogg/${a.slug}`, `    <lastmod>${a.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n`),
+    url(`/blogg/${a.slug}`, `    <lastmod>${resources.articles[a.slug] ? resources.updatedAt : a.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n`),
   ),
 ];
 

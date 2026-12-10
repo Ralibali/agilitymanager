@@ -5,11 +5,13 @@ import { ArrowLeft, ArrowRight, CalendarDays, Clock3, RefreshCw } from "lucide-r
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Seo, SITE_URL } from "@/components/Seo";
-import { PartnerAdCard } from "@/components/AffiliateBanner";
+import { ArticleInsuranceLinks } from "@/components/ArticleInsuranceLinks";
 import { NotFound } from "@/pages/NotFound";
 import { getArticle, type ArticleBlock } from "@/content/articles";
 import { blogArticlePath } from "@/lib/routes";
 import { fmtDate } from "@/lib/format";
+import { AFFILIATE_PARTNERS } from "@/lib/affiliate";
+import { articleInsuranceLinks, ARTICLE_INSURANCE_DISCLOSURE } from "@/lib/articleInsurance.mjs";
 
 /** Renderar [text](/sökväg) som interna länkar, externa som vanliga a-taggar. */
 function renderInline(text: string): ReactNode[] {
@@ -69,6 +71,7 @@ export default function BlogArticlePage() {
   const related = article.related
     .map(getArticle)
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const insuranceLinks = articleInsuranceLinks(article.slug, AFFILIATE_PARTNERS);
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -128,12 +131,15 @@ export default function BlogArticlePage() {
           </div>
         </header>
 
+        {insuranceLinks.length > 0 && <p className="mt-6 rounded-xl border border-ink/20 bg-cream p-4 text-sm text-ink/80">{ARTICLE_INSURANCE_DISCLOSURE}</p>}
+
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div id="agility-article" className="min-w-0">
           {article.rulesReviewedAt && <p className="rounded-xl border-2 border-ink/20 bg-cream p-4 text-sm text-ink/80">Senast granskad mot SAgiK/SHoK-regler: <time dateTime={article.rulesReviewedAt}>{fmtDate(article.rulesReviewedAt)}</time>. Källor: {article.rulesSources?.map((source, index) => <span key={source.url}>{index > 0 && ' · '}<a href={source.url} className="font-semibold underline" target="_blank" rel="noreferrer">{source.label}</a></span>)}</p>}
           {article.blocks.map((block, i) => (
             <Block key={i} block={block} />
           ))}
+          <ArticleInsuranceLinks links={insuranceLinks} />
         </div>
 
         <div className="order-first self-start lg:order-none lg:sticky lg:top-28"><ContentToc target="#agility-article" /></div></div>
@@ -169,7 +175,6 @@ export default function BlogArticlePage() {
           </nav>
         )}
 
-        <PartnerAdCard className="mt-14" placement="blog-article" />
       </article></main>
 
       <SiteFooter />

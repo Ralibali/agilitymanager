@@ -22,24 +22,24 @@ const ALL_FREE = [
 ];
 
 const FAQ = [
-  { q: "Kan vår klubb använda banplaneraren?", a: "Ja. Klubbens tränare kan rita, skriva ut och dela träningsbanor gratis. En banprofil behövs för att spara och hantera delade banor. Ni behöver ingen betald klubblicens för de funktionerna." },
+  { q: "Kan vår klubb använda banplaneraren?", a: "Ja. Klubbens tränare kan rita, skriva ut och dela träningsbanor via länk gratis utan konto. En gratis banprofil behövs för att spara på profilen eller publicera i communityn. Ni behöver ingen betald klubblicens för de funktionerna." },
   { q: "Vad ger en banprofil eller ett konto?", a: "En gratis banprofil knyter sparade och delade banor till ditt namn. Ett konto ger tillgång till dina hundprofiler, resultat och träningshistorik. Börja på Mitt AgilityManager och välj de funktioner du behöver." },
   { q: "Finns det en betalnivå i dag?", a: "Ingen betalnivå säljs på den här sidan. Eventuella framtida Premium-funktioner får egna tydliga priser innan du väljer dem." },
   {
     q: "Vad kostar banplaneraren?",
-    a: "Banplaneraren kostar 0 kr. Du kan rita banor, använda mallar och exportera utan konto. Skapa en gratis banprofil om du vill spara banor på profilen eller dela dem med andra.",
+    a: "Banplaneraren kostar 0 kr. Du kan rita banor, använda mallar, exportera och dela via länk utan konto. Skapa en gratis banprofil om du vill spara på profilen eller publicera i communityn.",
   },
   {
     q: "Kommer allt vara gratis i framtiden?",
     a: "Banplaneraren är gratis — det är inget tillfälligt kampanjpris. AgilityManager växer, och nya Premium-funktioner för avancerad träning, synk och instruktörsverktyg kan komma att kosta längre fram. Vi tar aldrig betalt i efterhand för något du redan använt gratis.",
   },
   {
-    q: "Varför frågar ni efter min e-post när jag delar en bana?",
-    a: "E-posten knyter banan till din banprofil så att du kan hitta, ändra och ta bort den senare, och så att kommentarer hamnar rätt. Den visas aldrig för andra och du hamnar inte automatiskt på något utskick — nyhetsbrev är ett eget, frivilligt val.",
+    q: "Behöver jag e-post för att dela en bana?",
+    a: "Nej, välj Dela bana för en länk som innehåller banan. Varken du eller mottagaren behöver konto. Väljer du Spara & dela på din profil behövs namn och e-post, och du väljer om banan ska vara privat eller publik i communityn. E-posten visas inte för andra och utskick är ett eget, frivilligt val.",
   },
   {
     q: "Behöver jag e-post för att rita?",
-    a: "Nej! Rita hur mycket du vill, helt anonymt. Banan autosparas i din egen webbläsare. Namn och e-post behövs först när du vill spara banan på en profil eller dela den.",
+    a: "Nej. Rita och dela via länk utan konto. Utkastet autosparas i din egen webbläsare. Namn och e-post behövs först när du vill spara på en banprofil eller publicera i communityn.",
   },
   {
     q: "Vart tar mina banor vägen?",
@@ -68,7 +68,7 @@ export default function GratisPage() {
       />
       <SiteNav />
       <PageHero kicker="Priser" title="Banplaneraren är gratis.">
-        Ingen provperiod, inget konto och inget kort för att rita och exportera. En gratis banprofil behövs för att spara och dela.
+        Ingen provperiod, inget konto och inget kort för att rita, exportera och dela via länk. En gratis banprofil behövs för att spara på profilen eller publicera i communityn.
         Framöver kan AgilityManager få Premium-funktioner för exempelvis avancerad
         träning, synk och instruktörsverktyg — banplaneraren förblir gratis.
       </PageHero>
@@ -107,7 +107,7 @@ export default function GratisPage() {
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
         <h2 className="font-display text-4xl uppercase">Välj hur du vill använda AgilityManager</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
-          {[['Utan konto · 0 kr', 'Rita banor, exportera bilder och sök tävlingar. Utkastet sparas i din webbläsare.'], ['Gratis banprofil & konto', 'Spara och dela banor med din profil. Använd kontot för hundprofiler, resultat och träningshistorik.'], ['Framtida Premium', 'Ingen betalnivå säljs här i dag. Nya betalfunktioner får tydliga villkor och priser innan du väljer dem.']].map(([title, text]) => <article key={title} className="rounded-2xl border-2 border-ink bg-paper p-6 shadow-hard-sm"><h3 className="font-display text-2xl uppercase">{title}</h3><p className="mt-3 leading-relaxed text-ink/80">{text}</p></article>)}
+          {[['Utan konto · 0 kr', 'Rita banor, exportera, dela via länk och sök tävlingar. Utkastet sparas i din webbläsare.'], ['Gratis banprofil & konto', 'Spara banor på din profil och välj om de ska vara privata eller publika i communityn. Använd kontot för hundprofiler, resultat och träningshistorik.'], ['Framtida Premium', 'Ingen betalnivå säljs här i dag. Nya betalfunktioner får tydliga villkor och priser innan du väljer dem.']].map(([title, text]) => <article key={title} className="rounded-2xl border-2 border-ink bg-paper p-6 shadow-hard-sm"><h3 className="font-display text-2xl uppercase">{title}</h3><p className="mt-3 leading-relaxed text-ink/80">{text}</p></article>)}
         </div>
         <Link to="/mitt-agilitymanager" className="mt-6 inline-flex min-h-11 items-center rounded-full border-2 border-ink px-6 font-bold">Skapa gratis banprofil eller konto</Link>
       </section>
@@ -138,8 +138,8 @@ export default function GratisPage() {
                 <Heart className="h-5 w-5" />
               </span>
               <p className="leading-relaxed text-ink/75">
-                <b className="text-ink">Vill du dela din bana?</b> Då ber vi om namn och
-                e-post så att banan knyts till din banprofil och kommentarer hamnar rätt.
+                <b className="text-ink">Vill du publicera i communityn?</b> Då ber vi om namn och
+                e-post för en gratis banprofil. En vanlig delningslänk kräver ingen profil.
                 E-posten visas aldrig för andra, och utskick är ett eget frivilligt val.
               </p>
             </div>

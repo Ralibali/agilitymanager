@@ -38,10 +38,10 @@ export const PAGE_SEO = {
   },
   pricing: {
     title: "Priser — banplaneraren är gratis | AgilityManager",
-    description: "Rita och exportera banor för agility och hoopers gratis utan konto. För att spara banor på din profil eller dela dem behöver du en gratis banprofil.",
+    description: "Rita, exportera och dela agility- och hoopersbanor via länk gratis utan konto. En gratis banprofil behövs för profilsparande och publicering i communityn.",
     canonicalPath: "/priser",
     h1: "Banplaneraren är gratis.",
-    intro: "Banplaneraren kostar 0 kr. Du kan rita och exportera utan konto. Med en gratis banprofil kan du även spara och dela dina banor.",
+    intro: "Banplaneraren kostar 0 kr. Du kan rita, exportera och dela via länk utan konto. En gratis banprofil behövs för att spara på profilen eller publicera i communityn.",
   },
   courses: {
     title: "Banbibliotek — färdiga banor för agility och hoopers | AgilityManager",

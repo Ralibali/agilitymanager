@@ -15,7 +15,7 @@ const newLinks = Object.entries(resources.articles).flatMap(([slug, resource]) =
 
 describe("reviewed article reading paths", () => {
   it("connects every published guide to real destinations without self-links or unchecked external sources", () => {
-    expect(Object.keys(resources.articles).sort()).toEqual([...slugs].sort());
+    for (const slug of Object.keys(resources.articles)) expect(slugs.has(slug), slug).toBe(true);
     for (const { slug, href } of newLinks) {
       expect(href).not.toBe(`/blogg/${slug}`);
       if (href.startsWith("/blogg/")) expect(slugs.has(href.slice(7)), href).toBe(true);
@@ -29,8 +29,22 @@ describe("reviewed article reading paths", () => {
       }
     }
     for (const article of ARTICLES) {
-      expect(article.updatedAt).toBe(resources.updatedAt);
-      expect(article.blocks.some(block => block.type === "h2" && block.text === resources.articles[article.slug as keyof typeof resources.articles].heading)).toBe(true);
+      const resource = resources.articles[article.slug as keyof typeof resources.articles];
+      if (resource) {
+        expect(article.updatedAt).toBe(resources.updatedAt);
+        expect(article.blocks.some(block => block.type === "h2" && block.text === resource.heading)).toBe(true);
+      } else {
+        expect(article.updatedAt >= article.publishedAt).toBe(true);
+        expect(routes.has(article.cta.to), article.slug).toBe(true);
+        const bodyLinks = article.blocks.flatMap(block => block.type === "ul" ? block.items : [block.text])
+          .flatMap(text => Array.from(text.matchAll(/\[[^\]]+\]\((\/[^)]+)\)/g), match => match[1]));
+        expect(bodyLinks.some(href => href.startsWith("/blogg/")), article.slug).toBe(true);
+        for (const href of bodyLinks) {
+          expect(href).not.toBe(`/blogg/${article.slug}`);
+          if (href.startsWith("/blogg/")) expect(slugs.has(href.slice(7)), href).toBe(true);
+          else expect(routes.has(href), href).toBe(true);
+        }
+      }
     }
   });
 

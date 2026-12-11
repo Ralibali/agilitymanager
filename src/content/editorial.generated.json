@@ -521,6 +521,148 @@
   {
     "schema_version": 1,
     "site": "agilitymanager",
+    "content_id": "editorial-20261211-filma-agilitytraning-med-mobilen",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-12-11T08:07:29.844Z",
+    "sources_checked_at": "2026-12-11T08:07:29.844Z",
+    "search_intent": "Filma agilityträning med mobil och analysera ett träningsklipp med hundens och förarens positioner, skilt från banritning eller praktisk uppföljning av en tävlingsdag.",
+    "source_urls": [
+      "https://www.imy.se/privatperson/dataskydd/vi-guidar-dig/nar-du-filmar-fotar-och-publicerar-pa-natet/",
+      "https://agilitymanager.se/banplanerare",
+      "https://agilitymanager.se/blogg/fran-banide-till-traningspass"
+    ],
+    "slug": "filma-agilitytraning-med-mobilen",
+    "publishedAt": "2026-12-11",
+    "updatedAt": "2026-12-11",
+    "title": "Filma agilityträningen med mobilen",
+    "description": "Välj kameravinkel, få med både hund och förare och gå igenom klippet i tre steg. Med en enkel mall för vad du såg och vad du testar nästa gång.",
+    "category": "Träning",
+    "readingMinutes": 9,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Ställ mobilen så att den fångar både hunden och föraren före, under och efter den passage du vill förstå. Välj en enda fråga innan du trycker på inspelning. Titta sedan efter vad som faktiskt syns, anteckna en möjlig förklaring och bestäm en sak att prova nästa gång. För det räcker en mobil och ett kort klipp från vanlig träning. Du behöver varken filma hela banan eller springa om ett redan genomfört försök."
+      },
+      {
+        "type": "p",
+        "text": "Tänk dig att hunden väljer tunneln i stället för hoppet som står framför dig. Den första impulsen kan vara att zooma in på hindret hunden tog. Men det mest användbara i klippet kan vara det som hände innan: hur ni kom in i bild, åt vilket håll du rörde dig och när de två hindren blev synliga. Här är ett sätt att få med just den informationen och använda den utan att gissa mer än filmen visar."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm vilken bild du behöver innan ni börjar"
+      },
+      {
+        "type": "p",
+        "text": "En bra fråga går att besvara delvis genom att peka på en bildruta eller en kort sekvens. ”Vad håller jag på med?” är för brett. ”Var är jag när hunden för första gången svänger mot tunneln?” ger ett konkret ställe att pausa på. ”Ser vår ingång likadan ut i de här två klippen?” fungerar också, om det går att se var ingången börjar i båda klippen. Du kan fortfarande behöva tränarens blick efteråt. Frågan hjälper dig först att få med rätt sak."
+      },
+      {
+        "type": "p",
+        "text": "Säg frågan högt till den som filmar. Peka sedan ut var ni kommer in i det aktuella avsnittet och vad som behöver synas direkt efteråt. Då vet personen med mobilen vad som är viktigare än att fånga hunden nära. Om frågan gäller var hunden blir synlig efter en tunnel eller var du befinner dig före en riktningsändring kan en översiktsbild vara mycket mer användbar än en snygg närbild."
+      },
+      {
+        "type": "p",
+        "text": "För vissa frågor behövs faktiskt inte en film alls. Om du undrar om ritningen matchar hur hindren står är det ofta lättare att jämföra ritningen med planen medan den står tom. Om du vill veta vad du ropade men hallens ljud drunknar i andra röster går det inte att lita på filmens ljud. Skriv vad du själv minns som minne och håll det åtskilt från det som hörs. Byt fråga om den information du behöver inte går att få fram utan att störa passet."
+      },
+      {
+        "type": "h2",
+        "text": "Stå där kameran inte förändrar träningen"
+      },
+      {
+        "type": "p",
+        "text": "Kom överens med träningsledaren om plats innan någon hund börjar springa. Filma från en anvisad plats utanför arbetsytan, aldrig i en väntzon där hundar passerar trångt eller där människor måste flytta sig för att du ska få vinkel. Ställ inte ett stativ, en väska eller en telefon på marken nära hindren. Om den enda användbara vinkeln skulle kräva att någon går in på banan under passet får klippet utebli. Den som tittar i en skärm ska inte samtidigt bevaka en passage åt gruppen."
+      },
+      {
+        "type": "p",
+        "text": "Gör en snabb bildkontroll på tom plan. Kan du se både den plats där föraren förväntas komma in och den väg hunden kan välja? En bild lite snett från sidan kan hjälpa när båda annars hamnar bakom samma hinder, men det finns ingen vinkel som fungerar för alla frågor. Flytta kameran före nästa försök, inte mitt under loppet. Har du bara mobilens vanliga kameraläge räcker det. Välj gärna en bild med marginal åt sidorna i stället för att följa hunden med snabba rörelser."
+      },
+      {
+        "type": "p",
+        "text": "Kom överens om när inspelningen börjar och slutar. Börja innan ekipaget når den första punkt ni vill se; sluta när både hund och förare hunnit passera frågans slutpunkt, så länge ni inte får med nästa ekipage. Om du filmar själv från en godkänd plats ska du ordna det innan du tar in hunden, utan att låta mobilen bli ytterligare något du behöver hålla reda på under passet. En medhjälpare är ofta enklare. En mobil som står illa till är ett skäl att låta den ligga kvar i fickan."
+      },
+      {
+        "type": "h2",
+        "text": "Titta tre gånger, med olika uppgifter"
+      },
+      {
+        "type": "p",
+        "text": "Första gången: beskriv ordningen. Se klippet i vanlig fart och skriv en mening om vad som hände. Ange gärna hinder eller fasta hållpunkter så att du kan hitta stället igen. ”Efter utgången ur tunnel 4 gick hunden mot högerkanten, föraren fortsatte framåt och hunden tog nästa tunnel” är en observation, om det är det som syns. ”Hunden struntade i mig” går längre än vad klippet kan visa. Låt även en kort observation få innehålla något som var lätt att missa när du sprang, till exempel att hunden kom in lugnt i just den del du trodde gick för fort."
+      },
+      {
+        "type": "p",
+        "text": "Andra gången: titta före överraskningen. Spola tillbaka till en plats där du fortfarande ser både hund och förare. Pausa vid tillfällen du kan hitta igen, till exempel när hunden lämnar ett tydligt hinder och när den börjar ändra riktning. Var befinner sig föraren då? Vilka hinder syns i bilden? Vad döljs av rörelse, andra personer eller ett hinder? Skriv ”oklart” där händer, huvud eller fötter inte går att se. Du kan använda långsam uppspelning för att hitta ett ögonblick, men titta i vanlig fart igen innan du försöker bedöma händelsens rytm."
+      },
+      {
+        "type": "p",
+        "text": "Tredje gången: välj en fråga till nästa pass. En anteckning som ”filma snett från andra sidan så att bådas position före svängen syns” kan vara mer användbar än en ny träningsinstruktion. Om du redan har en tydlig observation kan nästa fråga i stället vara om ett mindre och välkänt upplägg visar samma möte mellan era linjer. Stäm av upplägget med den som leder passet och håll det på en nivå hunden är trygg med. Att ha en idé kvar till nästa vecka räcker. Det finns inget krav på att spela in ett till försök för att avsluta anteckningen."
+      },
+      {
+        "type": "h2",
+        "text": "Fiktivt exempel: när ett hinder försvinner bakom föraren"
+      },
+      {
+        "type": "p",
+        "text": "Anta att träningsgruppen byggt en del där ekipaget kommer ur en tunnel, ska ta ett hopp och därefter fortsätta åt vänster. I klippet ser du föraren lämna tunnelns utgång och springa mot vänster. Hunden kommer ut, passerar framför föraren och går runt hoppets stötta. När du tittar en gång till upptäcker du att föraren skymmer både hunden och hoppet under den korta del som du helst hade velat granska."
+      },
+      {
+        "type": "p",
+        "text": "Det går att säga att hunden passerade på utsidan av stöttan. Det går också att säga att den avgörande delen av bilden försvann. Filmen visar däremot inte exakt när hunden fick en signal eller vilket hinder den väntade sig. Om ni kommer tillbaka till samma tema under nästa vanliga pass kan ni först flytta kameran till en godkänd plats där passagen syns. Ett tydligare klipp svarar på en bättre fråga än tre extra upprepningar från samma skymda plats."
+      },
+      {
+        "type": "p",
+        "text": "Tänk nu att ni får ett sådant klipp. Du ser hur föraren redan befinner sig på väg mot tredje hindret när hunden lämnar det första. Rita en enkel linje för var föraren syns från två av de tidpunkterna och en annan för var hunden syns. Säg till tränaren vilken del som är ungefärlig. Det här är ett sätt att vara konkret om vad ni vill diskutera, inte ett facit på vilken signal som borde ha getts. Ett bra nästa steg kan vara att titta tillsammans och välja ett enklare delmoment, inte att rita om hela banan."
+      },
+      {
+        "type": "h2",
+        "text": "Använd mallen när du sparar klippet"
+      },
+      {
+        "type": "p",
+        "text": "Skriv först frågan, till exempel var du står när hunden börjar vända. Lägg till sammanhang som typ av passage och vad ni försökte göra, så att du kan förstå noteringen om en månad. Fortsätt med det som syns och det som inte syns. Avsluta med ett nästa steg, gärna en ändring som går att känna igen i ett framtida klipp. Då har du kvar något praktiskt även om du inte sparar själva videon länge."
+      },
+      {
+        "type": "p",
+        "text": "En möjlig anteckning är: ”Jag vill se avståndet mellan våra linjer när hunden lämnar tunneln. Hunden syns klart vid utgången, och jag syns när jag passerar den mörka mattlinjen. Tre steg senare skymmer hoppstödet båda. Vi vet därför inte var vi är i förhållande till varandra strax före svängen. Nästa gång prövar vi en bredare bild från motsatt långsida, om den är ledig och tillåten.” På så vis behöver du aldrig låtsas veta något som materialet saknar."
+      },
+      {
+        "type": "p",
+        "text": "När du jämför två försök, skriv ner om bilden, riktningen eller upplägget ändrades. Med kameran närmare kanten kan samma avstånd uppfattas annorlunda. Om du dessutom flyttade ett hinder och provade en ny väg som förare säger skillnaden mellan försöken inte vad som gjorde störst nytta. Klippet kan fortfarande vara värt att spara till en instruktion eller ett samtal, men märk det med vad som faktiskt ändrats. Låt jämförelsen hjälpa dig ställa nästa fråga snarare än att dela ut betyg till hunden."
+      },
+      {
+        "type": "h2",
+        "text": "Förvara filmen så att den går att använda utan att spridas"
+      },
+      {
+        "type": "p",
+        "text": "Fråga den du filmar först och håll andra deltagare, barn, samtal och identifierande detaljer ur bild så långt det går. Klubben eller anläggningen kan ha egna ordningsregler, och upplägget här handlar om träning, inte rätten att filma en tävling. För en enkel egen träningsanteckning behövs sällan en offentlig uppladdning. Om din tränare behöver se klippet, kom överens om hur ni delar det och vem som kan öppna det. Kontrollera vad som följer med när du delar från ett album, hellre än att råka skicka hela träningsgruppens material."
+      },
+      {
+        "type": "p",
+        "text": "[Integritetsskyddsmyndigheten beskriver skillnaden mellan att dela privat och att publicera för en större publik](https://www.imy.se/privatperson/dataskydd/vi-guidar-dig/nar-du-filmar-fotar-och-publicerar-pa-natet/). Barns personuppgifter är särskilt skyddsvärda. Om en förening vill publicera material för egen räkning behöver ansvariga göra den bedömningen separat. Tänk även på att ett klipp kan röja vem som medverkar genom ljudet, trots att personen knappt syns. Är ni osäkra går det att gå igenom en skriftlig observation eller rita en förenklad passage i stället."
+      },
+      {
+        "type": "p",
+        "text": "När ni har gjort analysen kan ni spara den korta anteckningen och ta bort klippet om det inte längre behövs. Döp det som ska vara kvar efter frågan, inte efter vem som gjorde ”fel”. Klippet finns för att hjälpa ekipaget, inte för att bygga ett arkiv över gruppens missar. Lägg inte in privata filmer i en publik bana eller en länk avsedd för hela klubben."
+      },
+      {
+        "type": "p",
+        "text": "Nästa gång du planerar ett pass, öppna [AgilityManagers banplanerare](/banplanerare) och rita bara den passage du vill kunna resonera om. Lägg bredvid ritningen en mening om var kameran behöver stå och vilka två hållpunkter som måste synas. Om du vill utveckla resten av passet finns guiden [Från banidé till träningspass](/blogg/fran-banide-till-traningspass). Har du fått svar på din fråga utan film kan du lämna mobilen i väskan."
+      }
+    ],
+    "related": [
+      "fran-banide-till-traningspass",
+      "avstand-och-vinklar-bandesign"
+    ],
+    "cta": {
+      "heading": "Rita passagen du vill filma",
+      "text": "Markera två fasta hållpunkter på banan innan du väljer kameravinkel.",
+      "to": "/banplanerare",
+      "label": "Öppna banplaneraren"
+    }
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
     "content_id": "editorial-20261118-installt-agilitypass-gemensamt-besked",
     "author": "ChatGPT",
     "status": "ready",

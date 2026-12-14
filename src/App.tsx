@@ -8,6 +8,7 @@ import legacyArticleRedirects from "./content/legacyArticleRedirects.json";
 
 // Route-nivå code splitting: startsidan (Home) laddas direkt, övriga sidor —
 // särskilt banplaneraren med 3D/PDF — hämtas först när routen besöks.
+const ShopPublic = lazy(() => import("./butik/Store"));
 const InstructorPage = lazy(() => import("./pages/InstructorPage"));
 const StudentTrainingPage = lazy(() => import("./pages/StudentTrainingPage"));
 const ClubPlanningPage = lazy(() => import("./pages/ClubPlanningPage"));
@@ -59,6 +60,10 @@ export default function App() {
       <Toaster position="top-center" richColors />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          <Route path="/butik" element={<ShopPublic />} />
+          <Route path="/butik/angra" element={<ShopPublic />} />
+          <Route path="/butik/integritet" element={<ShopPublic />} />
+          <Route path="/butik/villkor" element={<ShopPublic />} />
           <Route path="/" element={<Home />} />
           <Route path="/integritet" element={<CookieInformationPage />} />
           <Route path="/cookies" element={<CookieInformationPage />} />

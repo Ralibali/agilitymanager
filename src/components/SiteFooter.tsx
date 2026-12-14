@@ -9,6 +9,7 @@ const COLS: { title: string; links: { to: string; label: string }[] }[] = [
     links: [
       { to: "/banplanerare", label: "Banplaneraren" },
       { to: "/funktioner", label: "Funktioner" },
+      ...(import.meta.env.VITE_AURORA_BUTIK === "true" ? [{ to: "/butik", label: "Butik" }] : []),
       { to: "/priser", label: "Priser" },
       { to: "/integritet", label: "Integritetspolicy" },
       { to: "/banor", label: "Banbibliotek" },

@@ -480,6 +480,132 @@ export type Database = {
           },
         ]
       }
+      club_planning_resources: {
+        Row: {
+          club_id: string
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          revision: number
+          updated_at: string
+          zones: number
+        }
+        ComputedFields: never
+        Insert: {
+          club_id: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          revision?: number
+          updated_at?: string
+          zones?: number
+        }
+        Update: {
+          club_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          revision?: number
+          updated_at?: string
+          zones?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_planning_resources_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_planning_sessions: {
+        Row: {
+          area_mask: number
+          club_id: string
+          created_at: string
+          created_by: string | null
+          day: string
+          end_min: number
+          group_id: string | null
+          id: string
+          note: string
+          resource_id: string
+          revision: number
+          saved_course_id: string | null
+          start_min: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_mask: number
+          club_id: string
+          created_at?: string
+          created_by?: string | null
+          day: string
+          end_min: number
+          group_id?: string | null
+          id: string
+          note?: string
+          resource_id: string
+          revision?: number
+          saved_course_id?: string | null
+          start_min: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_mask?: number
+          club_id?: string
+          created_at?: string
+          created_by?: string | null
+          day?: string
+          end_min?: number
+          group_id?: string | null
+          id?: string
+          note?: string
+          resource_id?: string
+          revision?: number
+          saved_course_id?: string | null
+          start_min?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_planning_sessions_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_planning_sessions_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "club_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_planning_sessions_resource_id_club_id_fkey"
+            columns: ["resource_id", "club_id"]
+            isOneToOne: false
+            referencedRelation: "club_planning_resources"
+            referencedColumns: ["id", "club_id"]
+          },
+          {
+            foreignKeyName: "club_planning_sessions_saved_course_id_fkey"
+            columns: ["saved_course_id"]
+            isOneToOne: false
+            referencedRelation: "saved_courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       club_posts: {
         Row: {
           club_id: string
@@ -2735,6 +2861,26 @@ export type Database = {
           import_transport?: string
           snapshot_started_at: string
         }
+        Returns: Json
+      }
+      club_planning_clubs: { Args: Record<PropertyKey, never>; Returns: Json }
+      club_planning_command: {
+        Args: {
+          p_action: string
+          p_club: string
+          p_data?: Json
+          p_id: string
+          p_revision?: number
+        }
+        Returns: Json
+      }
+      club_planning_course: {
+        Args: { p_club: string; p_course: string }
+        Returns: Json
+      }
+      club_planning_export: { Args: { p_after?: string }; Returns: Json }
+      club_planning_week: {
+        Args: { p_club: string; p_monday: string }
         Returns: Json
       }
       coaching_history: {

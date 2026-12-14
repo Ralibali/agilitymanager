@@ -60,6 +60,9 @@ export default function App() {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/butik" element={<ShopPublic />} />
+          <Route path="/butik/angra" element={<ShopPublic />} />
+          <Route path="/butik/integritet" element={<ShopPublic />} />
+          <Route path="/butik/villkor" element={<ShopPublic />} />
           <Route path="/" element={<Home />} />
           <Route path="/integritet" element={<CookieInformationPage />} />
           <Route path="/cookies" element={<CookieInformationPage />} />

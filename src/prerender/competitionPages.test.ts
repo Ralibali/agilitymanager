@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCompetitionPages, esc, renderPage, sitemapUrls } from "./competitionPages";
-import type { UnifiedCompetition } from "@/lib/competitionData";
+import { agilityToUnified, hoopersToUnified, type HoopersCompetition, type UnifiedCompetition } from "@/lib/competitionData";
 
 const NOW = new Date("2026-09-29T12:00:00");
 
@@ -74,6 +74,40 @@ describe("buildCompetitionPages", () => {
     expect(page.body).toContain('href="/tavlingar/klubb/kungalvs-bk"');
     expect(page.body).toContain('href="/tavlingar/lan/vastra-gotalands"');
     expect(page.jsonLd).toMatchObject({ "@type": "SportsEvent", startDate: "2026-10-10", sport: "Dog agility" });
+  });
+});
+
+describe("county pages for verified compound competition venues", () => {
+  it("lists both Fagersta events in Västmanland only and keeps their detail URLs", () => {
+    const comps = [
+      { id: "10257", competition_name: "agility 2X2", date_start: "2026-12-26", classes_agility: ["Ag2"] },
+      { id: "10258", competition_name: "Hopp 2X2", date_start: "2026-12-27", classes_hopp: ["Ho2"] },
+    ].map((row) => agilityToUnified({
+      club_name: "Fagersta KK", location: "Nordansjö, Norberg", region: null,
+      indoor_outdoor: "Inomhus", date_end: null, last_registration_date: "2026-12-10",
+      classes_agility: null, classes_hopp: null, classes_other: null, judges: null,
+      status: null, status_code: null, source_url: null, fetched_at: null, sport: "agility",
+      ...row,
+    }));
+
+    const pages = buildCompetitionPages(comps, new Date("2026-12-14T12:00:00+01:00"));
+    const byPath = new Map(pages.map((page) => [page.canonicalPath, page]));
+    for (const [index, comp] of comps.entries()) {
+      expect(comp.county).toBe("Västmanlands");
+      expect(comp.path).toBe(`/tavlingar/${10257 + index}/fagersta-kk-nordansjo-norberg-2026-12-${26 + index}`);
+      expect(byPath.get("/tavlingar/lan/vastmanlands")?.body).toContain(`href="${comp.path}"`);
+      expect(byPath.get("/tavlingar/lan/vasternorrlands")?.body).not.toContain(comp.path);
+      expect(byPath.get(comp.path)?.body).toContain('href="/tavlingar/lan/vastmanlands"');
+    }
+  });
+
+  it("does not override a county supplied by the source", () => {
+    const event = hoopersToUnified({
+      competition_id: "explicit-source-county",
+      location: "Kinnared",
+      county: "Hallands län",
+    } as HoopersCompetition);
+    expect(event.county).toBe("Hallands");
   });
 });
 

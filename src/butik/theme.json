@@ -1,0 +1,119 @@
+{
+  "channel": "agility",
+  "name": "AgilityManager",
+  "font": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz@6..96&family=Libre+Baskerville:wght@400&family=Roboto:wght@400;700&display=swap",
+  "hero": "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/0.jpg",
+  "band": "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/8.jpg",
+  "title": "På banan med din hund",
+  "intro": "Från belöningen i fickan till en plats för medaljerna.",
+  "focus": "En plats för era framsteg",
+  "caption": "Gör medaljhängaren personlig med hundens namn.",
+  "products": [
+    {
+      "sku": "agility-0",
+      "variant": "",
+      "group": "",
+      "description": "Belöningen inom räckhåll mellan hindren.",
+      "sort_order": 0,
+      "featured": true,
+      "name": "Godisväska",
+      "category": "Belöning",
+      "price_ore": 24900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/4.jpg"
+      ],
+      "prompt": "",
+      "lead": "Lagervara",
+      "mode": "stock",
+      "stock": 6,
+      "related": [
+        "agility-1"
+      ]
+    },
+    {
+      "sku": "agility-1",
+      "variant": "",
+      "group": "",
+      "description": "En tydlig markering under träningspasset.",
+      "sort_order": 1,
+      "featured": true,
+      "name": "Klicker",
+      "category": "Träning",
+      "price_ore": 8900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/5.jpg",
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/3.jpg"
+      ],
+      "prompt": "",
+      "lead": "Lagervara",
+      "mode": "stock",
+      "stock": 6,
+      "related": [
+        "agility-0"
+      ]
+    },
+    {
+      "sku": "agility-2",
+      "variant": "",
+      "group": "",
+      "description": "Samla era medaljer på en hängare med hundens namn.",
+      "sort_order": 2,
+      "featured": true,
+      "name": "Medaljhängare med namn",
+      "category": "Personligt",
+      "price_ore": 29900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/6.jpg"
+      ],
+      "prompt": "Hundens namn",
+      "lead": "Tillverkas på beställning",
+      "mode": "print",
+      "stock": 6,
+      "related": [
+        "agility-3"
+      ]
+    },
+    {
+      "sku": "agility-3",
+      "variant": "",
+      "group": "",
+      "description": "En liten plakett med din egen text.",
+      "sort_order": 3,
+      "featured": true,
+      "name": "Graverad plakett",
+      "category": "Personligt",
+      "price_ore": 16900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/7.jpg"
+      ],
+      "prompt": "Namn eller tävlingsresultat",
+      "lead": "Tillverkas på beställning",
+      "mode": "print",
+      "stock": 6,
+      "related": [
+        "agility-2"
+      ]
+    },
+    {
+      "sku": "agility-4",
+      "variant": "",
+      "group": "",
+      "description": "En svart modell för träningsgodis.",
+      "sort_order": 4,
+      "featured": false,
+      "name": "Svart godisväska",
+      "category": "Belöning",
+      "price_ore": 24900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/1.jpg"
+      ],
+      "prompt": "",
+      "lead": "Lagervara",
+      "mode": "stock",
+      "stock": 6,
+      "related": [
+        "agility-1"
+      ]
+    }
+  ]
+}

@@ -146,6 +146,12 @@ export async function downloadAccountData() {
     }
     sections[table] = rows;
   }
+  // Closing the planning UI must not hide a person's already stored sessions.
+  // An older backend reports this section as unavailable without losing others.
+  try {
+    const { planningApi } = await import('@/features/club-planning/api');
+    sections.club_planning_sessions = await planningApi.exportOwn();
+  } catch { unavailable.push('club_planning_sessions'); }
   const output = { exported_at: new Date().toISOString(), account: { id: user.id, email: user.email, created_at: user.created_at, user_metadata: user.user_metadata }, sections, unavailable,
     note: 'Exporten innehåller uppgifter som ditt konto kan läsa. Kontakta verksamheten för registerutdrag som även omfattar leverantörsdata, interna loggar och uppgifter i andra system.' };
   const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json;charset=utf-8' });

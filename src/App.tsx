@@ -11,6 +11,7 @@ import legacyArticleRedirects from "./content/legacyArticleRedirects.json";
 const ShopPublic = lazy(() => import("./butik/Store"));
 const InstructorPage = lazy(() => import("./pages/InstructorPage"));
 const StudentTrainingPage = lazy(() => import("./pages/StudentTrainingPage"));
+const ClubPlanningPage = lazy(() => import("./pages/ClubPlanningPage"));
 const TrainingPage = lazy(() => import("./pages/TrainingPage"));
 const PlannerPage = lazy(() => import("./pages/PlannerPage"));
 const PublicCoursePage = lazy(() => import("./pages/PublicCoursePage"));
@@ -83,6 +84,7 @@ export default function App() {
           <Route path="/priser" element={<GratisPage />} />
           <Route path="/gratis" element={<Navigate to="/priser" replace />} />
           <Route path="/traning" element={<TrainingPage />} />
+          <Route path="/klubbplanering" element={<ClubPlanningPage />} />
           <Route path="/instruktor" element={<InstructorPage />} />
           <Route path="/elev" element={<StudentTrainingPage />} />
           <Route path="/banor" element={<CoursesPage />} />

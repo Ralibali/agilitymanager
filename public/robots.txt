@@ -4,6 +4,7 @@ Disallow: /elev
 Disallow: /instruktor
 Disallow: /mitt-agilitymanager
 Disallow: /konto
+Disallow: /klubbplanering
 
 # Träningssidorna har också noindex. Personliga länkar använder fragment.
 Sitemap: https://agilitymanager.se/sitemap.xml

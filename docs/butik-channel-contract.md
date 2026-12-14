@@ -8,14 +8,18 @@ Kassan kräver ett aktivt godkännande av köpvillkoren och skickar den hämtade
 
 `/butik/angra` är en publik rutt. Den fungerar när katalogen är stängd. Kunden anger ordernummer, namn, beställningens e-postadress och vilka varor som avses, granskar uppgifterna och bekräftar sedan. API-anropet använder `withdraw` med `confirmed: true`. Ett misslyckat svar visas som fel och skapar inget falskt bevis. Ett godkänt svar ger ett daterat bevis som kan sparas som textfil. `sent: false` visas som obekräftat e-postutskick, medan beviset fortfarande kan sparas.
 
-Orderlänken `/butik#order=UUID` leder till samma ångerformulär med ordernumret ifyllt. `/butik/villkor` och `/butik/integritet` visar hämtad köpinformation. Vid stängd katalog hänvisar de till orderbekräftelsen; inga nya säljarvillkor eller produktfakta uppfinns i klienten. Förhandsvisningen simulerar både köp och ånger utan API-anrop.
+Orderlänken `/butik#order=UUID` leder till samma ångerformulär med ordernumret ifyllt. `/butik/villkor` och `/butik/integritet` visar hämtad köpinformation. Vid stängd katalog hänvisar de till orderbekräftelsen; inga nya säljarvillkor eller produktfakta uppfinns i klienten. Förhandsvisningen simulerar köp och ånger endast i utvecklingsläge eller en uttryckligen byggd offlineprovfil. `?forhandsvisa=1` kan inte aktivera exempelvaror eller simulerad ånger i ett produktionsbygge; där används alltid serverns katalog och bekräftelse.
 
 ## Beroende och aktivering
 
-Aurora Medias separata kanal-PR behöver installeras enligt `commerce/README.md` där. Den innehåller en ny, ännu ej installerad Lovable-migration för mejlkön. Före öppning måste den driftsatta klienten klara villkorsgodkännande, privata orderlänkar och ånger vid stängd butik. Först därefter får operatören lägga till kanalnamnet i serverns `BUTIK_CLIENT_READY_CHANNELS`. Den flaggan öppnar ingen katalog på egen hand.
+Aurora Medias kanalversion behöver vara driftsatt enligt `commerce/README.md` där. Mejlkömigrationen är installerad via Lovable och versionsförd som Drizzle 0002 i Aurora Media. Före öppning måste den driftsatta klienten klara villkorsgodkännande, privata orderlänkar och ånger vid stängd butik. Först därefter får operatören lägga till kanalnamnet i serverns `BUTIK_CLIENT_READY_CHANNELS`. Den flaggan öppnar ingen katalog på egen hand.
+
+Integrationen med main `3ddf3aa914b0003d7bebff7a8c856e398aec28f7` bevarar `/klubbplanering`, den privata startsidan och Vercel-regeln för rutten, klubbmedlemskontrollen, kontoexport och migrationshistoriken 0000/0001. Butikens fyra publika rutter ligger kvar utanför inloggningsskyddet. Footerlänken kräver fortfarande `VITE_AURORA_BUTIK=true`; ingen öppningsflagga har ändrats.
 
 Butikens befintliga synlighetsflagga lämnas oförändrad. Denna PR utför ingen publicering, migration, betalning eller e-postleverans.
 
 ## Kontroller
 
 Butikens CI kör strikt typkontroll och den befintliga mobil-/datorvyn. `scripts/butik-contract-check.mjs` provar dessutom verklig DOM vid 375 och 1440 pixlar: godkännande, ändrad korg, gammal och ny villkorsversion, två steg före ånger, fel och omförsök, sparbart daterat bevis, stängd katalog, ordernummer från privat orderlänk och isolerad förhandsvisning. Alla externa anrop i kontraktsprovet är simulerade. Det använder inga riktiga kunduppgifter, kort eller e-postutskick.
+
+Samma prov bygger även den riktiga butikskomponenten med Vite i produktionsläge och kontrollerar att preview-parametern fortfarande ger serverstyrd stängd katalog utan produktkort samt serverbekräftad ånger.

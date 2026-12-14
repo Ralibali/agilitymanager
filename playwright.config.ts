@@ -27,6 +27,7 @@ export default defineConfig({
     // the client rejects before fetch, so network-error/retry tests cannot run.
     // This reserved domain never points browser tests at a real account.
     env: {
+      VITE_CLUB_PLANNING_ENABLED: "false",
       VITE_SUPABASE_URL: "https://agilitymanager-e2e.invalid",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_e2e_fixture",
     },

@@ -14,6 +14,7 @@ on:
       - "package-lock.json"
       - "tsconfig*.json"
       - "vite.config.*"
+      - "playwright*.config.ts"
       - "eslint.config.js"
       - ".github/workflows/planner-ci.yml"
   push:
@@ -30,6 +31,7 @@ on:
       - "package-lock.json"
       - "tsconfig*.json"
       - "vite.config.*"
+      - "playwright*.config.ts"
       - "eslint.config.js"
       - ".github/workflows/planner-ci.yml"
 
@@ -39,7 +41,18 @@ permissions:
 jobs:
   verify-planner:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local_fixture_only
+          POSTGRES_DB: club_planning_test_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -62,6 +75,14 @@ jobs:
       - name: Competition import database regressions
         run: node scripts/verify-competition-import-db.mjs
 
+      - name: Club planning database and concurrent connections
+        env:
+          CLUB_PLANNING_TEST_DB_URL: postgresql://postgres:local_fixture_only@127.0.0.1:5432/club_planning_test_ci
+        run: |
+          node scripts/verify-club-membership-guard.mjs
+          node scripts/verify-club-planning-db.mjs
+          node scripts/verify-club-planning-concurrency.mjs
+
       - name: Typecheck and production build
         env:
           VITE_SUPABASE_URL: https://agilitymanager-e2e.invalid
@@ -81,6 +102,11 @@ jobs:
 
       - name: Browser regression tests
         run: npm run test:e2e
+
+      - name: Club planning browser tests against disposable PostgreSQL fixtures
+        env:
+          CLUB_PLANNING_E2E: '1'
+        run: npx playwright test -c playwright.club-planning.config.ts
 
       - name: Browser screenshots and failure traces
         if: always()

@@ -13,6 +13,20 @@ import { PRIVATE_ENTRY_PATHS } from "@/lib/routes";
 vi.mock("@/content/articles", () => { throw new Error("Home loaded the full article archive"); });
 
 describe("startsidan före JavaScript", () => {
+  it("routes every private entry to its noindex document before the public hosting fallback", async () => {
+    const config = JSON.parse(await readFile(new URL('../../vercel.json', import.meta.url), 'utf8')) as {
+      rewrites: Array<{ source: string; destination: string }>;
+    };
+    const fallbackIndex = config.rewrites.findIndex((route) => route.source === '/(.*)');
+    expect(fallbackIndex).toBeGreaterThan(0);
+    for (const path of PRIVATE_ENTRY_PATHS) {
+      const index = config.rewrites.findIndex((route) => route.source === path);
+      expect(index, path).toBeGreaterThanOrEqual(0);
+      expect(index, path).toBeLessThan(fallbackIndex);
+      expect(config.rewrites[index].destination, path).toBe('/_private.html');
+    }
+  });
+
   it("bevarar neutral HTML för generell routing och en separat fullständig startsida", async () => {
     const dist = await mkdtemp(join(tmpdir(), "agility-public-entry-"));
     const shell = '<html><head><title>Startsida</title><meta name="description" content="Startsidan"><meta name="robots" content="index,follow"><link rel="canonical" href="https://agilitymanager.se/"><script type="application/ld+json">{"@type":"WebSite"}</script></head><body><div id="root"></div><script src="/assets/app.js"></script></body></html>';

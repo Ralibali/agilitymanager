@@ -1,3 +1,4 @@
+import { clubPlanningEnabled } from "@/features/club-planning/config";
 import { downloadAccountData } from '@/lib/accountExport';
 import { useState } from "react";
 import { Link } from "react-router";
@@ -28,6 +29,7 @@ const SHORTCUTS = [
   { to: "/tavlingar/favoriter", icon: CalendarDays, title: "Favorittävlingar", text: "Tävlingarna du sparat i kalendern." },
   { to: "/resultat", icon: Trophy, title: "Resultat & meriter", text: "Dina lopp, felfria, placeringar och meriter." },
   { to: "/traning", icon: NotebookPen, title: "Träning", text: "Träningsplaner, pass och historik." },
+  ...(clubPlanningEnabled ? [{ to: "/klubbplanering", icon: CalendarDays, title: "Klubbplanering", text: "Boka klubbens hallar och ytor för träning." }] : []),
   { to: "/instruktor", icon: Users, title: "Instruktör", text: "Grupper, elever, uppgifter och feedback." },
   { to: "/elev", icon: NotebookPen, title: "Mina uppgifter", text: "Träningsuppgifter och återkoppling från din instruktör." },
 ];

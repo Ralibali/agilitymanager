@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import { clubPlanningEnabled } from "@/features/club-planning/config";
 import { Menu, X, ArrowRight, ChevronDown, UserRound } from "lucide-react";
 
 /**
@@ -38,6 +39,7 @@ const NAV_GROUPS: NavGroup[] = [
     to: "/traning",
     links: [
       { to: "/traning", label: "Min träning", text: "Planera pass och följ historiken" },
+      ...(clubPlanningEnabled ? [{ to: "/klubbplanering", label: "Klubbplanering", text: "Hallar, ytor och klubbens träningspass" }] : []),
       { to: "/instruktor", label: "Instruktör", text: "Grupper, uppgifter och feedback" },
       { to: "/elev", label: "Elev", text: "Dina uppgifter från instruktören" },
     ],

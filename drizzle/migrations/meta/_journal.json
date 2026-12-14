@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797284462671,
+      "tag": "0000_guard_club_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797284471290,
+      "tag": "0001_club_resource_planning",
+      "breakpoints": true
+    }
+  ]
+}

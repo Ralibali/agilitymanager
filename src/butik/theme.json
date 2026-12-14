@@ -114,6 +114,27 @@
       "related": [
         "agility-1"
       ]
+    },
+    {
+      "sku": "agility-5",
+      "variant": "",
+      "group": "",
+      "description": "En namnmärkt väska till nästa träning.",
+      "sort_order": 5,
+      "featured": false,
+      "name": "Godisväska med namn",
+      "category": "Personligt",
+      "price_ore": 27900,
+      "images": [
+        "https://images.tryjuice.ai/assets/gen_4zsBNSFq7Fe2tF-7vvzcuDmi/9.jpg"
+      ],
+      "prompt": "Hundens namn",
+      "lead": "Tillverkas på beställning",
+      "mode": "print",
+      "stock": 6,
+      "related": [
+        "agility-1"
+      ]
     }
   ]
 }

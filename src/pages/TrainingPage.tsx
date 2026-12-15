@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import {
   CalendarDays,
@@ -17,6 +17,9 @@ import { Seo } from "@/components/Seo";
 import { COURSE_BANK } from "@/features/course-planner-v2/courseBank";
 import { listLocalCourses } from "@/features/course-planner-v2/localCourses";
 import { fmtDate } from "@/lib/format";
+import { useAuth } from "@/hooks/useAuth";
+import { draftOwner } from "@/features/training/trainingDrafts";
+import { useTrainingDrafts } from "@/features/training/useTrainingDrafts";
 import {
   loadTraining,
   parseSession,
@@ -65,8 +68,26 @@ function download(text: string, name: string, type = "application/json") {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function TrainingPage() {
+  const { user, loading } = useAuth();
+  const owner = loading ? null : draftOwner(user?.id ?? null);
+  const [handoffOwner, setHandoffOwner] = useState<string | null>(null);
+  // Capture the first resolved identity, never the temporary guest state while
+  // auth is loading. A later account must not inherit the planner handoff.
+  if (owner !== null && handoffOwner === null) setHandoffOwner(owner);
+  if (owner === null || handoffOwner === null) return (
+    <div className="am-personal min-h-screen bg-paper text-ink">
+      <Seo title="Träningsplan | AgilityManager" description="Planera agilitypass med en bana och ett tydligt mål. Följ upp träningen och spara nästa steg." canonicalPath="/traning" noIndex />
+      <SiteNav />
+      <main className="am-workspace"><h1 className="am-page-title">Min träning</h1><p role="status">Läser dina lokala utkast…</p></main>
+      <SiteFooter />
+    </div>
+  );
+  return <TrainingWorkspace key={owner} owner={owner} allowHandoff={owner === handoffOwner} />;
+}
+
+function TrainingWorkspace({ owner, allowHandoff }: { owner: string; allowHandoff: boolean }) {
   const [params] = useSearchParams();
-  const { state } = useLocation();
+  const { state, key: locationKey } = useLocation();
   const navigate = useNavigate();
   const [initial] = useState(() => {
     try {
@@ -99,17 +120,29 @@ export default function TrainingPage() {
     ],
     []
   );
-  const [draft, setDraft] = useState<TrainingSession | null>(() => {
+  const [handoff] = useState(() => {
+    if (!allowHandoff || (state?.trainingDraftOwner && state.trainingDraftOwner !== owner)) return null;
     const fromPlanner = parseTrainingCourse(state?.trainingCourse);
-    if (fromPlanner) return blankSession(fromPlanner);
+    if (fromPlanner) return { session: blankSession(fromPlanner), source: `${locationKey}:planner` };
     const templateKey = params.get("template");
     const template = templateKey && COURSE_BANK.find((course) => course.key === templateKey);
-    return template ? blankSession({
+    return template ? { session: blankSession({
       name: template.label,
       href: `/banplanerare?template=${encodeURIComponent(template.key)}`,
-    }) : null;
+    }), source: `${locationKey}:${template.key}` } : null;
   });
-  const [dirty, setDirty] = useState(false);
+  useLayoutEffect(() => {
+    if (!handoff || window.history.state?.usr?.trainingDraftOwner === owner) return;
+    // Keep ownership on this existing navigation entry too. Otherwise another
+    // account could replay the old planner handoff after Reload/Back, when the
+    // component's first-owner state has been reset. Preserve Router's key/idx.
+    window.history.replaceState({
+      ...window.history.state, usr: { ...state, trainingDraftOwner: owner },
+    }, "");
+  }, [handoff, owner, state]);
+  const recovery = useTrainingDrafts(owner, handoff);
+  const draft = recovery.editor?.session ?? null;
+  const dirty = recovery.editor?.dirty ?? false;
   const finishCourseHandoff = () => {
     if (state?.trainingCourse || params.has("template")) {
       void navigate("/traning", { replace: true, preventScrollReset: true });
@@ -120,16 +153,6 @@ export default function TrainingPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const editor = useRef<HTMLFormElement>(null);
   const snapshot = useRef(serializeTraining(initial.sessions));
-  useEffect(() => {
-    const onUnload = (event: BeforeUnloadEvent) => {
-      if (dirty) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", onUnload);
-    return () => window.removeEventListener("beforeunload", onUnload);
-  }, [dirty]);
   const persist = (update: TrainingSession[] | ((current: TrainingSession[]) => TrainingSession[])) => {
     if (storageError) return false;
     try {
@@ -149,10 +172,8 @@ export default function TrainingPage() {
       return false;
     }
   };
-  const openDraft = (value: TrainingSession) => {
-    if (dirty && !window.confirm("Lämna de osparade ändringarna?")) return;
-    setDraft({ ...value });
-    setDirty(false);
+  const openDraft = async (value: TrainingSession) => {
+    if (!await recovery.controller.open(value, sessions.find((session) => session.id === value.id) ?? null)) return;
     window.setTimeout(() => {
       editor.current?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
@@ -165,8 +186,7 @@ export default function TrainingPage() {
     key: K,
     value: TrainingSession[K]
   ) => {
-    setDraft((d) => (d ? { ...d, [key]: value } : d));
-    setDirty(true);
+    recovery.controller.change(key, value);
   };
   const displayed = sessions
     .filter(
@@ -200,14 +220,15 @@ export default function TrainingPage() {
           Nästa pass börjar där det förra slutade.
         </p>
         <p className="mt-3 max-w-2xl text-sm text-ink/75">
-          Sparas i den här webbläsaren utan konto. Exportera en säkerhetskopia
-          för att flytta passen till en annan enhet. Film delas bara som länk.
+          Sparade pass finns lokalt i den här webbläsaren, även utan konto.
+          Utkast hålls isär mellan inloggade konton och användning utan konto.
+          De synkas inte mellan enheter. Exportera en säkerhetskopia för att flytta passen. Film delas bara som länk.
         </p>
         <div className="my-7 flex flex-wrap gap-3 print:hidden">
           <button
             className="am-button am-button-primary"
-            disabled={Boolean(storageError)}
-            onClick={() => openDraft(blankSession())}
+            disabled={Boolean(storageError) || !recovery.ready || recovery.busy}
+            onClick={() => { void openDraft(blankSession()); }}
           >
             <Plus size={18} /> Nytt träningspass
           </button>
@@ -257,6 +278,28 @@ export default function TrainingPage() {
             }}
           />
         </div>
+        {!recovery.ready && !recovery.error && <p role="status">Läser lokala utkast…</p>}
+        {recovery.error && <div role="alert" className="mb-5 rounded-xl border border-ink/20 bg-white p-4 text-sm">
+          <p>{recovery.error}</p>
+          <div className="mt-3 flex flex-wrap gap-4">
+            {draft && !recovery.manual && <button type="button" className="font-medium underline" onClick={() => download(JSON.stringify({ version: 1, draft }, null, 2), "agility-traningsutkast.json")}>Exportera utkastets text</button>}
+            <button type="button" className="font-medium underline" onClick={() => window.location.reload()}>Ladda om</button>
+            {!recovery.ready && <button type="button" className="font-medium underline" onClick={() => recovery.controller.continueWithoutRecovery()}>Fortsätt utan utkastskydd</button>}
+          </div>
+        </div>}
+        {recovery.manual && <div className="mb-5 text-sm">
+          <p role="status">Utkastskyddet är inte tillgängligt. Spara passet eller exportera texten innan du lämnar sidan. Befintliga utkast ändras inte.</p>
+          {draft && <button type="button" className="mt-2 font-medium underline" onClick={() => download(JSON.stringify({ version: 1, draft }, null, 2), "agility-traningsutkast.json")}>Exportera utkastets text</button>}
+        </div>}
+        {recovery.drafts.some((record) => record.sessionId !== draft?.id) && <section aria-label="Lokala utkast" className="mb-5 text-sm">
+          <p className="font-medium">Fortsätt ett annat utkast i den här webbläsaren</p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {recovery.drafts.filter((record) => record.sessionId !== draft?.id).map((record) => <button key={record.sessionId} type="button" className={buttonClass} disabled={recovery.busy}
+              onClick={() => { void recovery.controller.resume(record.sessionId); }}>
+              Fortsätt utkast: {record.content?.session.title || "Namnlöst pass"}
+            </button>)}
+          </div>
+        </section>}
         {sessions.length > 0 && <div className="am-training-summary" aria-label="Träningsöversikt">
           <div className="am-stat-card"><p>Planerade</p><p>{pending}</p><p>pass att följa upp</p></div>
           <div className="am-stat-card"><p>Genomförda</p><p>{sessions.length - pending}</p><p>pass i din historik</p></div>
@@ -374,7 +417,8 @@ export default function TrainingPage() {
                   <div className="mt-4 flex flex-wrap gap-3 print:hidden">
                     <button
                       className={buttonClass}
-                      onClick={() => openDraft(s)}
+                      disabled={!recovery.ready || recovery.busy}
+                      onClick={() => { void openDraft(s); }}
                     >
                       {s.completed
                         ? "Visa och redigera"
@@ -382,6 +426,7 @@ export default function TrainingPage() {
                     </button>
                     <button
                       className="font-medium underline"
+                      disabled={!recovery.ready || recovery.busy}
                       onClick={() =>
                         openDraft({
                           ...blankSession(s.course),
@@ -402,21 +447,19 @@ export default function TrainingPage() {
             <form
               ref={editor}
               className="scroll-mt-32 rounded-[14px] border border-ink/15 bg-white p-5 sm:p-7"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                const valid = parseSession(draft);
-                if (!valid) {
-                  toast.error(
-                    "Kontrollera titel, mål, datum och eventuell filmlänk (https)."
-                  );
-                  return;
-                }
-                const next = sessions.some((s) => s.id === valid.id)
-                  ? sessions.map((s) => (s.id === valid.id ? valid : s))
-                  : [...sessions, valid];
-                if (persist(next)) {
-                  setDraft(valid);
-                  setDirty(false);
+                const saved = await recovery.controller.save((value, base) => {
+                  const valid = parseSession(value);
+                  if (!valid) throw new Error("Kontrollera titel, mål, datum och eventuell filmlänk (https).");
+                  if (!persist((current) => {
+                    const existing = current.find((session) => session.id === valid.id) ?? null;
+                    if (JSON.stringify(existing) !== JSON.stringify(base)) throw new Error("Det sparade passet har ändrats sedan utkastet påbörjades. Exportera utkastet innan du laddar om.");
+                    return existing ? current.map((session) => session.id === valid.id ? valid : session) : [...current, valid];
+                  })) throw new Error("Passet kunde inte sparas. Utkastet finns kvar. Kontrollera lagringen och försök igen.");
+                  return valid;
+                });
+                if (saved) {
                   finishCourseHandoff();
                   toast.success("Träningspasset är sparat i webbläsaren.");
                 }
@@ -427,20 +470,22 @@ export default function TrainingPage() {
                   {sessions.some((s) => s.id === draft.id) ? "Ditt träningspass" : "Planera ett pass"}
                 </h2>
                 <button type="button" aria-label="Stäng träningspasset" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl hover:bg-ink/5"
-                  onClick={() => {
-                    if (dirty && !window.confirm("Lämna de osparade ändringarna?")) return;
-                    setDraft(null);
-                    setDirty(false);
-                    finishCourseHandoff();
+                  disabled={recovery.busy}
+                  onClick={async () => {
+                    if (await recovery.controller.close()) finishCourseHandoff();
                   }}><X size={18} aria-hidden /></button>
               </div>
               <p role="status" className="mt-2 text-sm text-ink/75">
                 {dirty
-                  ? "Osparade ändringar"
+                  ? recovery.manual ? "Osparade ändringar – utkastskydd saknas"
+                  : recovery.error && recovery.unprotected ? "Utkastet kunde inte bevaras. Exportera texten innan du lämnar sidan."
+                  : recovery.unprotected ? "Sparar utkast i den här webbläsaren…"
+                  : "Utkast bevarat i den här webbläsaren. Tryck Spara pass när du är klar."
                   : sessions.some((s) => s.id === draft.id)
                   ? "Sparat i den här webbläsaren"
                   : "Fyll i och spara passet"}
               </p>
+              <fieldset disabled={recovery.busy} className="contents">
               <label className="mt-5 block font-medium">
                 Passets namn
                 <input
@@ -573,6 +618,11 @@ export default function TrainingPage() {
                 >
                   <Check size={18} /> Spara pass
                 </button>
+                {dirty && <button type="button" className="font-medium underline" onClick={async () => {
+                  if (window.confirm("Kassera utkastet och dess osparade ändringar? Ett redan sparat pass finns kvar.")) {
+                    if (await recovery.controller.discard()) finishCourseHandoff();
+                  }
+                }}>Kassera utkast</button>}
                 <button
                   type="button"
                   className={buttonClass}
@@ -603,13 +653,18 @@ export default function TrainingPage() {
                 <button
                   type="button"
                   className="mt-5 text-sm underline print:hidden"
-                  onClick={() => {
-                    if (
-                      window.confirm("Ta bort det här träningspasset?") &&
-                      persist(sessions.filter((s) => s.id !== draft.id))
-                    ) {
-                      setDraft(null);
-                      setDirty(false);
+                  onClick={async () => {
+                    if (!window.confirm("Ta bort det här träningspasset och dess utkast?")) return;
+                    const removed = await recovery.controller.save((value, base) => {
+                      if (!persist((current) => {
+                        if (JSON.stringify(current.find((session) => session.id === value.id) ?? null) !== JSON.stringify(base)) throw new Error("Det sparade passet har ändrats. Ladda om innan du tar bort det.");
+                        return current.filter((session) => session.id !== value.id);
+                      })) throw new Error("Passet kunde inte tas bort. Utkastet finns kvar.");
+                      return value;
+                    });
+                    if (removed) {
+                      await recovery.controller.close();
+                      finishCourseHandoff();
                       toast.success("Passet är borttaget.");
                     }
                   }}
@@ -617,6 +672,7 @@ export default function TrainingPage() {
                   Ta bort passet
                 </button>
               )}
+              </fieldset>
             </form>
           ) : (
             <aside className="rounded-[14px] bg-forest p-7 text-paper">

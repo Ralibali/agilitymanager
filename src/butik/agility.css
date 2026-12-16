@@ -1,0 +1,176 @@
+/* AgilityManager. Keep the checkout and all catalog interactions in Store. */
+.store.agility {
+  --ink:#1d201c;
+  --gold:#ffbd00;
+  --leaf:#24271f;
+  --tint:#f5f4f0;
+  --paper:#fff;
+  --surface:var(--paper);
+  --line:#ddded9;
+  --highlight:var(--gold);
+  --display:Roboto,Arial,sans-serif;
+  --heading:var(--display);
+  --radius:5px;
+  --button:5px;
+  --curve:6px;
+  --shop-pad:clamp(18px,5vw,90px);
+  font:400 16px/1.45 var(--display);
+}
+.agility .shop-bar,.agility .shop-paths,.agility .shop-catalog {max-width:1640px}
+.agility .notice {
+  background:var(--gold);
+  color:var(--ink);
+  padding:7px 10px;
+  font:600 12px/1.35 var(--display);
+  letter-spacing:.02em;
+}
+.agility .notice button.lock-preview {padding:2px 6px}
+.agility .shop-bar {gap:clamp(15px,3vw,56px);padding-block:15px;border:0}
+.agility .shop-brand {
+  display:inline-flex;align-items:center;gap:7px;
+  font:italic 900 clamp(20px,1.7vw,28px)/1 var(--display);
+  text-transform:uppercase;letter-spacing:-.05em;white-space:nowrap;
+}
+.agility .shop-brand svg {width:1.55em;height:auto;flex:none}
+.shop-links {display:flex;gap:22px;white-space:nowrap}
+.agility .shop-bar button {font-weight:500;min-height:44px}
+.agility .shop-find {border:1px solid #d5d5cd;border-radius:6px;max-width:450px;margin-left:auto;background:#fafaf8}
+.agility .shop-find input {font-size:15px;line-height:42px}
+.agility .shop-bar nav {gap:18px}
+.agility .shop-bar nav button:not(.shop-help) {position:relative;gap:12px}
+.agility .shop-bar nav b {
+  position:absolute;top:2px;left:calc(50% + 3px);background:var(--gold);color:var(--ink);font-weight:700;
+  min-width:17px;line-height:17px;font-size:11px;border-radius:20px;padding:0 3px;
+}
+.agility .shop-bar nav button:has(span) b {left:16px}
+.agility .shop-cover {
+  padding:clamp(32px,3vw,60px) max(var(--shop-pad),calc((100vw - 1640px)/2 + var(--shop-pad)));
+  min-height:clamp(338px,30vw,498px);overflow:hidden;background:#ece3da;color:var(--ink);
+}
+.agility .shop-cover>img {left:auto;right:max(0px,calc((100% - 1660px)/2));width:min(68%,1120px);object-position:50% 14%;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 90%,transparent)}
+.agility .shop-cover:before {display:none}
+.agility .shop-cover>div {max-width:45%;position:relative}
+.agility .shop-cover.custom-cover:before {display:block;background:linear-gradient(90deg,#ece3da 35%,transparent 68%)}
+.shop-kicker,.detail-sku,.agility .shop-info small {
+  display:block;font:700 11px/1.35 var(--display);letter-spacing:.1em;text-transform:uppercase;
+}
+.shop-kicker {display:flex;align-items:center;gap:11px;margin-bottom:18px;letter-spacing:.15em}
+.shop-kicker:before {content:"";width:31px;height:4px;background:var(--gold);transform:skewX(-30deg)}
+.agility .shop-cover h1 {
+  font:900 clamp(50px,5.75vw,94px)/.98 var(--display);
+  letter-spacing:-.055em;max-width:12ch;text-wrap:balance;
+}
+.agility .shop-cover p {margin:14px 0 0;max-width:38ch;line-height:1.45}
+.agility .shop-cover button,.agility .panel .primary,.agility .preview-entry .primary {
+  background:var(--gold);color:var(--ink);font-weight:700;
+}
+.agility .shop-cover button {margin:25px 0 0;gap:22px;padding:14px 22px;min-height:50px;font-size:16px}
+.agility .shop-cover button:hover,.agility .shop-quick button:not(:disabled):hover,.agility .shop-more:hover {
+  box-shadow:none;background:var(--gold);color:var(--ink);filter:brightness(.96);transform:none;
+}
+.agility .shop-paths {
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  gap:clamp(10px,1.4vw,25px);padding-block:28px 34px;align-items:stretch;
+  scroll-snap-type:x proximity;scroll-padding-inline:var(--shop-pad);scrollbar-width:thin;
+}
+.agility .shop-paths button {
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  min-width:0;background:none;color:var(--ink);border:0;white-space:normal;
+  padding:0;text-align:left;letter-spacing:-.015em;font-size:clamp(14px,1.14vw,17px);font-weight:700;scroll-snap-align:start;
+}
+.path-art {
+  display:grid;place-items:center;position:relative;width:100%;height:clamp(105px,9vw,145px);overflow:hidden;
+  border-radius:var(--radius);background:var(--tint);
+}
+.path-art img[hidden] {display:none}
+.path-art img:not([hidden]) {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.agility .shop-paths small {display:block;font-weight:400;font-size:13px;color:#66675f;margin-top:3px}
+.agility .shop-paths button:is([aria-pressed=true],:hover) .path-art {outline:3px solid var(--gold);outline-offset:-3px}
+.agility .shop-toolbox {padding:24px 0;gap:12px}
+.agility .shop-toolbox h2 {font:900 clamp(32px,2.7vw,46px)/1.08 var(--display);letter-spacing:-.045em}
+.agility .shop-toolbox h2 small {color:#686960;font:400 15px var(--display);margin-left:12px}
+.agility .shop-view,.agility .shop-view button,.agility .shop-toolbox select,.agility .shop-toggle,.agility .shop-cats button,.agility .shop-price input[type=number] {border-radius:var(--button)}
+.agility .shop-view [aria-pressed=true],.agility .shop-cats [aria-pressed=true] {background:var(--ink);color:#fff}
+.agility .shop-cats button {font-size:14px;min-height:44px}
+.agility .shop-cats [aria-pressed=true] span {color:var(--gold)}
+.agility .shop-split {gap:clamp(20px,2.5vw,40px)}
+.agility .shop-results:not(.as-list) {gap:36px clamp(14px,1.4vw,24px)}
+.agility .shop-photo img {object-fit:contain;mix-blend-mode:multiply;padding:6%}
+.agility .shop-heart {box-shadow:none;width:42px;height:42px}
+.agility .shop-info small,.agility .detail-sku {color:#66675f;margin-bottom:6px;letter-spacing:.07em}
+.agility .shop-info h3,.agility .shop-info h3 button {font:700 clamp(16px,1.26vw,20px)/1.2 var(--display);letter-spacing:-.02em}
+.agility .shop-info h3 button {text-align:left}
+.agility .shop-quick {font-size:18px}
+.agility .shop-quick button {min-height:44px}
+.agility .shop-quick button:disabled {background:var(--tint);color:var(--ink);opacity:1}
+.agility .panel h2,.agility .preview-door h1 {font-family:var(--display);font-weight:900;letter-spacing:-.045em;line-height:1.06}
+.agility .paneltop {font-weight:700}
+.agility .panel .detail-price {font-size:24px;font-weight:700}
+.agility .detail-price small {display:inline;font-size:13px;font-weight:400}
+.agility .detail .large {width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:var(--tint);padding:5%;border-radius:var(--radius)}
+.agility .panel .thumb img {object-fit:contain}
+.agility .pair {background:var(--tint)}
+.agility .missing-photo {display:grid;place-content:center;justify-items:center;gap:6px;height:100%;color:#606055;font-size:13px}
+.agility .preview-photo {background:#ece3da}
+.agility .preview-door .waiting {border-top:8px solid var(--gold)}
+.agility .foot {border-top:1px solid var(--line);font-size:14px}
+@media(min-width:1051px) {
+  .agility .shop-split {grid-template-columns:clamp(213px,16vw,258px) minmax(0,1fr)}
+}
+@media(max-width:1250px) {
+  .shop-links {display:none}
+  .agility .shop-bar nav {gap:10px}
+}
+@media(max-width:930px) {
+  .store.agility {--shop-pad:22px}
+  .agility .shop-paths {grid-auto-columns:150px;padding-block:21px 24px}
+  .agility .shop-cover {min-height:315px}
+  .agility .shop-cover>div {max-width:50%}
+  .agility .shop-cover>img {width:69%}
+}
+@media(max-width:760px) {
+  .store.agility {--shop-pad:16px}
+  .agility .shop-bar {padding-block:5px 12px;gap:4px}
+  .agility .shop-brand {font-size:clamp(17px,5vw,22px);gap:4px}
+  .agility .shop-bar nav {gap:5px}
+  .agility .shop-bar nav button:has(span) b {left:calc(50% + 3px)}
+  .agility .shop-find {width:100%;max-width:none;margin:0}
+  .agility .shop-find input {font-size:16px;line-height:40px}
+  .agility .shop-cover {padding-block:28px;min-height:clamp(240px,50vw,310px)}
+  .agility .shop-cover>img {width:65%;right:0;object-position:32% top;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+  .agility .shop-cover h1 {font-size:clamp(32px,7.8vw,52px)}
+  .shop-kicker {font-size:10px;letter-spacing:.08em;margin-bottom:12px;gap:6px}
+  .shop-kicker:before {width:18px;height:3px}
+  .agility .shop-cover p {font-size:14px}
+  .agility .shop-cover button {min-height:44px;font-size:14px;padding:11px 14px;gap:10px;margin-top:18px}
+  .agility .shop-paths {grid-auto-columns:132px;padding-block:18px 22px}
+  .agility .shop-paths button {gap:7px;line-height:1.3}
+  .agility .shop-paths button>span:last-child {display:flex;flex-direction:column;justify-content:space-between;flex:1}
+  .agility .shop-paths small {font-size:12px}
+  .path-art {height:95px}
+  .agility .shop-toolbox {padding:17px 0;gap:8px}
+  .agility .shop-toolbox h2 {font-size:29px}
+  .agility .shop-results:not(.as-list) {gap:26px 12px}
+  .agility .shop-info h3,.agility .shop-info h3 button {font-size:16px}
+  .agility .shop-info small {font-size:10px}
+  .agility .shop-heart {top:3px;right:3px;width:38px;height:38px}
+  .agility .shop-quick {font-size:17px}
+  .agility .shop-toolbox select {font-size:16px}
+  .agility .shop-photo img {padding:9%}
+  .agility .preview-photo img {object-position:50% 47%}
+}
+@media(max-width:480px) {
+  .agility .shop-cover {min-height:255px}
+  .agility .shop-cover>img {width:68%;right:0;object-position:23% top;mask-image:linear-gradient(90deg,transparent 3%,#000 32%)}
+  .agility .shop-cover>div {max-width:55%}
+  .agility .notice {font-size:11px}
+  .agility .shop-paths {grid-auto-columns:clamp(116px,32vw,136px)}
+}
+@media(max-width:360px) {
+  .agility .shop-cover button {font-size:13px;gap:6px;padding-inline:10px}
+  .agility .shop-cover h1 {font-size:30px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) {
+  .path-art img,.agility .shop-quick button {transition:transform .24s ease,background-color .18s ease,color .18s ease}
+  .agility .shop-paths button:hover img {transform:scale(1.05)}
+}

@@ -6,6 +6,7 @@ import {PreviewAccess, type PreviewItems} from "./PreviewAccess";
 import envelope from "./preview.json";
 import catalogStyle from "./catalog.css?raw";
 import design from "./juice.css?raw";
+import agilityStyle from "./agility.css?raw";
 import layout from "./store.css?raw";
 
 const theme=envelope.theme;
@@ -32,7 +33,32 @@ function read<T>(id:string,fallback:T):T{
   try{return JSON.parse(sessionStorage.getItem(id)||"null")??fallback;}catch{return fallback;}
 }
 function write(id:string,data:unknown){try{sessionStorage.setItem(id,JSON.stringify(data));}catch{/* In-memory cart still works. */}}
-function photo(p:Product){return <img loading="lazy" decoding="async" src={p.images[0]} alt={p.name}/>;}
+const photography="https://images.tryjuice.ai/assets/gen_ffL_qV8Y3N5CuXdkGMqN_-dq";
+const categoryArt:Record<string,number>={
+  "Belöningsleksaker":1, "Klicker och visselpipor":2, "Godisväskor":3,
+  "Hinder och banmarkering":4, "Koppel och linor":5, "Vatten och resa":18,
+};
+
+function ProductImage({product,index=0,large=false}:{product:Product;index?:number;large?:boolean}){
+  const [broken,setBroken]=useState("");
+  const src=product.images[index];
+  if(!src||src===broken)return <span className="missing-photo" role="img" aria-label={product.name}>
+    <ShoppingBag size={26}/>Bild saknas
+  </span>;
+  return <img loading={large?"eager":"lazy"} decoding="async" className={large?"large":undefined}
+    referrerPolicy="no-referrer" src={src} alt={product.name} onError={()=>setBroken(src)}/>;
+}
+function photo(p:Product){return <ProductImage product={p}/>;}
+
+function StoreMark(){
+  return <a className="shop-brand" href="/" aria-label={theme.name}>
+    <svg viewBox="0 0 42 32" width="38" height="30" fill="currentColor" aria-hidden="true">
+      <path d="M1 28 17 4h7L8 28z" fill="#ffbd00"/>
+      <path d="M12 28 28 4h7l6 24h-8l-1.1-5H22l-3 5zm14-11h4.8l-1.3-5.8z"/>
+    </svg>
+    {theme.name}
+  </a>;
+}
 function Dialog({children,label,close,wide=false}:{children:ReactNode;label:string;close:()=>void;wide?:boolean}){
   const ref=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
@@ -49,11 +75,11 @@ export default function Store(){
   const mount=useCallback((el:HTMLDivElement|null)=>{if(el)setShadow(el.shadowRoot||el.attachShadow({mode:"open"}));},[]);
   useEffect(()=>{
     const old=document.title;document.title="Butik · "+theme.name;
-    const link=document.createElement("link");link.rel="stylesheet";link.href=theme.font;document.head.append(link);
+    const link=document.createElement("link");link.rel="stylesheet";link.href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap";document.head.append(link);
     const robots=document.createElement("meta");robots.name="robots";robots.content="noindex,follow";document.head.append(robots);
     return ()=>{link.remove();robots.remove();document.title=old;};
   },[]);
-  return <div ref={mount}>{shadow&&createPortal(<><style>{design+layout+catalogStyle}</style><Shop/></>,shadow)}</div>;
+  return <div ref={mount}>{shadow&&createPortal(<><style>{design+layout+catalogStyle+agilityStyle}</style><Shop/></>,shadow)}</div>;
 }
 function Withdrawal({number,preview,done}:{number?:number;preview:boolean;done:()=>void}){
   const [detail,review]=useState(false),[name,who]=useState(""),[email,address]=useState(""),[order,identify]=useState(String(number||""));
@@ -258,16 +284,24 @@ function Storefront({previewItems,setItems}:{previewItems?:PreviewItems;setItems
   }
   const banner=preview?"Förhandsvisning · Exempelprodukter och testpriser":data?.test?"Testläge · Använd endast testkort":s.free?"Fri frakt från "+money(s.free):s.delivery;
   const status:Record<string,string>={reserved:"Inväntar betalningsbekräftelse",paid:"Betald",making:"Under tillverkning",packing:"Packas",sent:"Skickad",done:"Slutförd",return:"Retur registrerad",refunded:"Återbetald",expired:"Reservationen har löpt ut",review:"Kontrolleras"};
-  if(!["order","terms","privacy","withdraw"].includes(panel)&&!data?.opened)return <div className={"store "+brand}><div className="preview-door"><div className="preview-photo"><img src={theme.hero} alt="" referrerPolicy="no-referrer"/></div><div className="waiting"><a href="/">← {theme.name}</a><h1>{error||(!data?"Hämtar butiken …":"Butiken är stängd")}</h1>{(data||error)&&<PreviewAccess onUnlock={setItems}/>}{error&&<button className="primary" onClick={()=>location.reload()}>Försök igen</button>}<div className="foot"><button onClick={withdraw}>Ångra köp</button><button onClick={terms}>Köpvillkor och retur</button><button onClick={privacy}>Integritet</button></div></div></div></div>;
-  const title=s.hero||theme.title;
-  const cover=s.cover||theme.hero;
+  if(!["order","terms","privacy","withdraw"].includes(panel)&&!data?.opened)return <div className={"store "+brand}><div className="preview-door"><div className="preview-photo"><img src={photography+"/22.jpg"} alt="" referrerPolicy="no-referrer"/></div><div className="waiting"><StoreMark/><h1>{error||(!data?"Hämtar butiken …":"Butiken är stängd")}</h1>{(data||error)&&<PreviewAccess onUnlock={setItems}/>}{error&&<button className="primary" onClick={()=>location.reload()}>Försök igen</button>}<div className="foot"><button onClick={withdraw}>Ångra köp</button><button onClick={terms}>Köpvillkor och retur</button><button onClick={privacy}>Integritet</button></div></div></div></div>;
+  const cover=s.cover||photography+"/23.jpg";
+  const training=categories.find(c=>c==="Belöningsleksaker"||c==="Belöning");
+  const groups=categories.map(name=>{
+    const members=products.filter(p=>p.category===name);
+    return {name,count:members.length,art:categoryArt[name]?photography+"/"+categoryArt[name]+".jpg":members[0]?.images[0]};
+  });
   return <div className={"store "+brand}>
     {banner&&<div className="notice">{banner}{privateView&&<button className="lock-preview" onClick={lock}>Lås butiken</button>}{!preview&&!data?.test&&s.free>0&&s.delivery&&<span> · {s.delivery}</span>}</div>}
     <header className="shop-bar">
-      <a className="shop-brand" href="/">{theme.name}</a>
+      <StoreMark/>
+      {data?.opened&&<div className="shop-links">
+        <button onClick={()=>browse("all")}>Alla produkter</button>
+        {training&&<button onClick={()=>browse(training)}>Belöning</button>}
+      </div>}
       {data?.opened&&<form className="shop-find" role="search" onSubmit={e=>{e.preventDefault();go();input.current?.blur();}}>
         <Search size={19} aria-hidden="true"/>
-        <input ref={input} type="search" aria-label="Sök i butiken" placeholder={hen?"Sök bland hönstillbehör…":garden?"Sök i odlingsbutiken…":"Sök bland hundtillbehör…"} list="suggest" value={query} onChange={e=>changeSearch(e.target.value)}/>
+        <input ref={input} type="search" aria-label="Sök i butiken" placeholder={hen?"Sök bland hönstillbehör…":garden?"Sök i odlingsbutiken…":"Sök vara eller art.nr"} list="suggest" value={query} onChange={e=>changeSearch(e.target.value)}/>
         <datalist id="suggest">{shopSearchSuggestions(allMatches,category).map(n=><option key={n} value={n}/>)}</datalist>
         <button aria-label="Visa sökresultat"><ArrowRight size={18}/></button>
       </form>}
@@ -278,24 +312,27 @@ function Storefront({previewItems,setItems}:{previewItems?:PreviewItems;setItems
       </nav>
     </header>
     {data?.opened&&<>
-    <section className={"shop-cover"+(!cover?" no-photo":"")}>
-      {cover&&<img src={cover} alt="" referrerPolicy="no-referrer"/>}
+    <section className={"shop-cover"+(s.cover?" custom-cover":"")}>
+      <img src={cover} alt="" referrerPolicy="no-referrer"/>
       <div>
-        <h1>{title}</h1>
-        <p>{s.intro||theme.intro}</p>
-        <button onClick={()=>browse("all")}>Se sortimentet <ArrowRight size={17}/></button>
-        {personal&&<button onClick={()=>open(personal)}>Anpassa en vara</button>}
+        <span className="shop-kicker">Agility &amp; hundsport</span>
+        <h1>{s.hero||<>Träna ihop.<br/>Lek mer.</>}</h1>
+        {s.intro&&<p>{s.intro}</p>}
+        <button onClick={()=>browse("all")}>Se alla produkter <ArrowDownRight size={19}/></button>
       </div>
     </section>
     <nav className="shop-paths" aria-label="Genvägar i sortimentet">
-      {categories.slice(0,6).map(c=><button key={c} aria-pressed={category===c} onClick={()=>browse(c)}>
-        {c}<ArrowDownRight size={15}/>
-      </button>)}
-      {categories.length>6&&<button onClick={()=>{setFiltersOpen(true);go();}}>Alla kategorier <SlidersHorizontal size={15}/></button>}
+      {groups.slice(0,6).map(({name,count,art})=>
+        <button key={name} aria-pressed={category===name} onClick={()=>browse(name)}>
+          <span className="path-art"><ShoppingBag size={26} aria-hidden="true"/>{art&&<img src={art} alt="" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.hidden=true;}}/>}</span>
+          <span>{name}<small>{count} {count===1?"produkt":"produkter"}</small></span>
+        </button>
+      )}
+      {groups.length>6&&<button onClick={()=>{setFiltersOpen(true);go();}}>Alla kategorier <SlidersHorizontal size={15}/></button>}
     </nav>
     <section className="shop-catalog" ref={shelf} aria-label="Sortiment">
       <div className="shop-toolbox">
-        <h2>{onlySaved?"Favoriter":query.trim()?"Sökresultat":category==="all"?"Sortiment":category}
+        <h2>{onlySaved?"Favoriter":query.trim()?"Sökresultat":category==="all"?"Alla produkter":category}
           <small role="status">{filtered.length} {filtered.length===1?"vara":"varor"}</small>
         </h2>
         <button className="shop-toggle" aria-expanded={filtersOpen} aria-controls="shop-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
@@ -332,7 +369,7 @@ function Storefront({previewItems,setItems}:{previewItems?:PreviewItems;setItems
           </div>}
           <div className={"shop-results"+(listView?" as-list":"")}>
             {filtered.slice(0,limit).map(p=><article key={p.sku} className="shop-item">
-              <button className="shop-photo" onClick={()=>open(p)}>{photo(p)}</button>
+              <button className="shop-photo" aria-label={"Visa "+p.name} onClick={()=>open(p)}>{photo(p)}</button>
               <button className="shop-heart" aria-label={"Spara "+p.name} aria-pressed={saved.includes(p.sku)} onClick={()=>like(p)}><Heart size={18} fill={saved.includes(p.sku)?"currentColor":"none"}/></button>
               <div className="shop-info">
                 <small>{p.category}{p.variant?" · "+p.variant:""}</small>
@@ -357,9 +394,9 @@ function Storefront({previewItems,setItems}:{previewItems?:PreviewItems;setItems
     </>}
     <footer className="foot"><a href="/">← {theme.name}</a><button onClick={terms}>Köpvillkor och retur</button>{s.email&&<a href={"mailto:"+s.email}>{s.email}</a>}<button onClick={privacy}>Integritet</button><button onClick={withdraw}>Ångra köp</button></footer>
     {panel==="product"&&product&&<Dialog key={product.sku} label={product.category} close={close} wide>
-      <div className="detail"><div><img className="large" src={product.images[image]} alt={product.name}/>
+      <div className="detail"><div><ProductImage product={product} index={image} large/>
         {product.images.length>1&&product.images.map((src,i)=><button className="thumb" key={src} onClick={()=>showImage(i)} aria-label={"Bild "+(i+1)}><img alt="" src={src}/></button>)}</div>
-        <div><h2>{product.name}</h2><p>{money(product.price_ore)} inkl. moms</p><p className="pre">{product.description}</p>
+        <div><small className="detail-sku">Art.nr {product.sku}</small><h2>{product.name}</h2><p className="detail-price">{money(product.price_ore)} <small>inkl. moms</small></p><p className="pre">{product.description}</p>
         {(product.identifier||product.maker||product.safety)&&<details><summary>Produktinformation och säkerhet</summary>
           {product.identifier&&<p>Modell eller artikelnummer · {product.identifier}</p>}{product.maker&&<p className="pre">Tillverkare · {product.maker}</p>}
           {product.responsible&&<p className="pre">Ansvarig inom EU · {product.responsible}</p>}{product.safety&&<p className="pre">{product.safety}</p>}

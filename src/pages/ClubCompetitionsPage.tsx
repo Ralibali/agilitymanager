@@ -49,26 +49,17 @@ export default function ClubCompetitionsPage() {
     [slug],
   );
 
-  // Namnet ur adressen används bara tills tävlingarna har hämtats.
-  const readable = slug
-    .split("-")
-    .filter(Boolean)
-    .map((w) => (w.length <= 3 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
-    .join(" ");
-  const nameFor = (comps: UnifiedCompetition[]) => buildClubDirectory(comps)[0]?.name ?? readable;
-
   return (
     <CompetitionLanding
       kicker="Arrangör"
-      title={(comps) => `${nameFor(comps) || "Klubbens"} tävlingar.`}
-      intro={(comps) =>
-        `Kommande agility- och hooperstävlingar arrangerade av ${nameFor(comps) || "klubben"} — datum, klasser, domare och sista anmälningsdag.`
-      }
-      seoTitle={(comps) => clubSeo(nameFor(comps), slug).title}
-      seoDescription={(comps) => clubSeo(nameFor(comps), slug).description}
+      title={(comps) => clubSeo(slug, comps).heading}
+      intro={(comps) => clubSeo(slug, comps).description}
+      seoTitle={(comps) => clubSeo(slug, comps).title}
+      seoDescription={(comps) => clubSeo(slug, comps).description}
       canonicalPath={path}
+      noIndexWhenEmpty
       match={match}
-      emptyText={(comps) => `Inga kommande tävlingar från ${nameFor(comps) || "klubben"} just nu.`}
+      emptyText="Inga kommande tävlingar från klubben just nu."
     >
       {(comps) => {
         const club = buildClubDirectory(comps)[0];
@@ -97,6 +88,14 @@ export default function ClubCompetitionsPage() {
             )}
             <div className="flex flex-wrap gap-3">
               {club && <ShareButton name={club.name} path={path} />}
+              {club && (
+                <Link
+                  to="/traning"
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper px-5 py-2.5 text-sm font-bold shadow-hard-sm transition-transform hover:-translate-y-0.5"
+                >
+                  Planera ett träningspass
+                </Link>
+              )}
               {club?.county && (
                 <Link
                   to={`/tavlingar/lan/${countySlug(club.county)}`}

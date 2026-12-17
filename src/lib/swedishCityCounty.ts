@@ -288,6 +288,11 @@ export const CITY_TO_COUNTY: Record<string, string> = {
   'gusum': 'Östergötlands', 'gryt': 'Östergötlands',
 };
 
+// Keep bare place names unchanged; this compound venue is in Norberg.
+const COMPOUND_VENUE_COUNTIES = new Map([
+  ['nordansjö,norberg', 'Västmanlands'],
+]);
+
 /**
  * Given a location string (e.g. "Olofström", "Borås/Dannike", "Norsborg (Stockholm)"),
  * returns the county it belongs to, or null if unknown.
@@ -309,6 +314,9 @@ export function getCountyForLocation(location: string | null): string | null {
       return county.charAt(0).toUpperCase() + county.slice(1);
     }
   }
+
+  const compoundCounty = COMPOUND_VENUE_COUNTIES.get(loc.replace(/\s*[,/]\s*/g, ','));
+  if (compoundCounty) return compoundCounty;
 
   // Try direct lookup first (handles multi-word names like "dala floda")
   if (CITY_TO_COUNTY[loc]) {

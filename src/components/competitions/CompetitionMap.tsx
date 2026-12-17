@@ -31,11 +31,12 @@ function FitBounds({ points }: { points: GeoPoint[] }) {
 interface Props {
   center: GeoPoint;
   competitions: CompetitionWithDistance[];
+  calendarReturnTo: string;
   className?: string;
 }
 
 /** Karta med markörer för tävlingar nära användarens position. */
-export function CompetitionMap({ center, competitions, className }: Props) {
+export function CompetitionMap({ center, competitions, calendarReturnTo, className }: Props) {
   const points = useMemo(
     () => [center, ...competitions.map((c) => c.coords)],
     [center, competitions],
@@ -74,7 +75,7 @@ export function CompetitionMap({ center, competitions, className }: Props) {
                 {c.location || c.county || "Plats saknas"} · {formatDistance(c.distanceKm)}
                 {c.approximate ? " (ungefärligt läge)" : ""}
               </span>
-              <Link to={c.path} className="mt-1 inline-block text-xs font-bold text-forest underline">
+              <Link to={c.path} state={{ calendarReturnTo }} className="mt-1 inline-block text-xs font-bold text-forest underline">
                 Visa tävlingen
               </Link>
             </Popup>

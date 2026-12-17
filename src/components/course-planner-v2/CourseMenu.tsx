@@ -4,7 +4,7 @@
  * Visar sparstatus ("Sparad 14:03" / "Osparade ändringar") så att det syns
  * direkt efter att hinder har flyttats.
  */
-import { FilePlus2, FolderOpen, Save, SaveAll, Loader2 } from "lucide-react";
+import { CalendarDays, FilePlus2, FolderOpen, Save, SaveAll, Loader2 } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
   DropdownMenuSeparator, DropdownMenuTrigger,
@@ -15,6 +15,8 @@ interface Props {
   onSaveAs: () => void;
   onOpen: () => void;
   onNew: () => void;
+  onPlanTraining: () => void;
+  canPlanTraining: boolean;
   /** Finns osparade ändringar sedan senaste explicita sparning? */
   dirty: boolean;
   /** ISO-tid för senaste explicita sparning. */
@@ -31,7 +33,7 @@ function timeLabel(iso: string | null) {
   }
 }
 
-export function CourseMenu({ onSave, onSaveAs, onOpen, onNew, dirty, lastSavedAt, saving }: Props) {
+export function CourseMenu({ onSave, onSaveAs, onOpen, onNew, onPlanTraining, canPlanTraining, dirty, lastSavedAt, saving }: Props) {
   const t = timeLabel(lastSavedAt);
   const status = saving ? "Sparar…" : dirty ? "Osparade ändringar" : t ? `Sparad ${t}` : "Inte sparad än";
 
@@ -61,6 +63,9 @@ export function CourseMenu({ onSave, onSaveAs, onOpen, onNew, dirty, lastSavedAt
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={onSaveAs} className="min-h-11 font-semibold">
           <SaveAll className="mr-2 h-4 w-4" /> Spara som…
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onPlanTraining} disabled={!canPlanTraining} className="min-h-11 font-semibold">
+          <CalendarDays className="mr-2 h-4 w-4" /> Planera träningspass
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onOpen} aria-keyshortcuts="Control+O" className="min-h-11 font-semibold">

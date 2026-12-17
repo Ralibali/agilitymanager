@@ -5,16 +5,44 @@ import {
   readProfileStore,
   sanitizeStore,
   writeProfileStore,
+  DEFAULT_DOG_PROFILE,
+  DOG_PROFILE_STORAGE_ERROR_EVENT,
+  hasUnsavedDogProfiles,
   type DogProfileStore,
 } from "./dogMatch";
 
-export type SyncState = "off" | "syncing" | "synced" | "error";
+export type SyncState = "off" | "syncing" | "synced" | "error" | "account-conflict";
+
+const OWNER_KEY = "am_match_dog_profiles_owner";
+type ProfileStorage = Pick<Storage, "getItem" | "setItem">;
+
+export class ProfileAccountConflict extends Error {
+  constructor() {
+    super("Hundprofilerna på den här enheten hör till ett annat konto.");
+  }
+}
+
+function assertLocalProfileSaved(): void {
+  if (hasUnsavedDogProfiles()) throw new Error("Hundprofilen kunde inte sparas på den här enheten.");
+}
+
+/** Local profiles are never silently uploaded into a different signed-in account. */
+export function assertProfileStoreOwner(userId: string, storage: ProfileStorage = window.localStorage): void {
+  const owner = storage.getItem(OWNER_KEY);
+  if (owner && owner !== userId) throw new ProfileAccountConflict();
+  if (!owner) storage.setItem(OWNER_KEY, userId);
+  if (storage.getItem(OWNER_KEY) !== userId) throw new Error("Kunde inte spara hundprofilernas kontokoppling.");
+}
 
 /** Sant om profillistan bara innehåller en orörd standardprofil. */
 export function isEmptyStore(store: DogProfileStore): boolean {
   return (
     store.profiles.length === 1 &&
     store.profiles[0].name.trim() === "" &&
+    store.profiles[0].sport === DEFAULT_DOG_PROFILE.sport &&
+    store.profiles[0].agilityLevel === DEFAULT_DOG_PROFILE.agilityLevel &&
+    store.profiles[0].hoopersLevel === DEFAULT_DOG_PROFILE.hoopersLevel &&
+    store.profiles[0].size === DEFAULT_DOG_PROFILE.size &&
     typeof store.updatedAt !== "number"
   );
 }
@@ -36,24 +64,31 @@ export function pickWinner(
     : { winner: local, source: "local" };
 }
 
-async function fetchRemote(userId: string): Promise<DogProfileStore | null> {
+export async function fetchRemote(userId: string): Promise<DogProfileStore | null> {
   const { data, error } = await supabase
     .from("dog_match_profiles")
     .select("store")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error || !data) return null;
-  return sanitizeStore(data.store);
+  if (error) throw error;
+  if (!data) return null;
+  const store = sanitizeStore(data.store);
+  if (!store) throw new Error("Kontots hundprofiler kunde inte läsas.");
+  return store;
 }
 
-async function pushRemote(userId: string, store: DogProfileStore): Promise<void> {
-  await supabase.from("dog_match_profiles").upsert(
+export async function pushRemote(userId: string, store: DogProfileStore): Promise<void> {
+  // Keep the guard at the write boundary, including retries and auth changes.
+  assertLocalProfileSaved();
+  assertProfileStoreOwner(userId);
+  const { error } = await supabase.from("dog_match_profiles").upsert(
     {
       user_id: userId,
       store: JSON.parse(JSON.stringify(store)),
     },
     { onConflict: "user_id" },
   );
+  if (error) throw error;
 }
 
 /**
@@ -67,63 +102,110 @@ export function useDogProfileSync(): { state: SyncState } {
 
   useEffect(() => {
     let cancelled = false;
+    let epoch = 0;
+    let runningEpoch: number | null = null;
+    let pending = false;
+    let applyingRemote = false;
 
-    const syncFor = async (userId: string) => {
-      setState("syncing");
+    const syncFor = async (userId: string, version: number) => {
+      if (runningEpoch === version) { pending = true; return; }
+      runningEpoch = version;
+      const current = () => !cancelled && epoch === version && userIdRef.current === userId;
       try {
-        const local = readProfileStore();
-        const remote = await fetchRemote(userId);
-        if (cancelled) return;
-        const { winner, source } = pickWinner(local, remote);
-        if (source === "remote") {
-          writeProfileStore(winner, { keepTimestamp: true });
-        } else {
-          const toPush = { ...winner, updatedAt: winner.updatedAt ?? Date.now() };
-          writeProfileStore(toPush, { keepTimestamp: true });
-          await pushRemote(userId, toPush);
-        }
-        lastPushedRef.current = JSON.stringify(readProfileStore());
-        if (!cancelled) setState("synced");
-      } catch {
-        if (!cancelled) setState("error");
+        do {
+          pending = false;
+          if (!current()) return;
+          setState("syncing");
+          assertLocalProfileSaved();
+          assertProfileStoreOwner(userId);
+          const remote = await fetchRemote(userId);
+          if (!current()) return;
+          assertLocalProfileSaved();
+          // Read after the request so edits made while it was loading are retained.
+          const local = readProfileStore();
+          const { winner, source } = pickWinner(local, remote);
+          const snapshot = source === "local"
+            ? { ...winner, updatedAt: winner.updatedAt ?? Date.now() }
+            : winner;
+          applyingRemote = true;
+          try {
+            if (!writeProfileStore(snapshot, { keepTimestamp: true })) {
+              throw new Error("Hundprofilen kunde inte sparas på den här enheten.");
+            }
+          }
+          finally { applyingRemote = false; }
+          // Verify before touching the account or acknowledging it.
+          if (JSON.stringify(readProfileStore()) !== JSON.stringify(snapshot)) {
+            throw new Error("Hundprofilen kunde inte sparas på den här enheten.");
+          }
+          if (!current()) return;
+          if (source === "local") await pushRemote(userId, snapshot);
+          if (!current()) return;
+          assertLocalProfileSaved();
+          // Only a successful write can be acknowledged. Queue later local edits
+          // instead of allowing an older request to overwrite a newer one.
+          lastPushedRef.current = JSON.stringify(snapshot);
+          const saved = readProfileStore();
+          if (JSON.stringify(saved) !== lastPushedRef.current) {
+            // An edit can share a millisecond with the preceding snapshot.
+            pending = true;
+          }
+        } while (pending && current());
+        if (current()) setState("synced");
+      } catch (error) {
+        if (current()) setState(error instanceof ProfileAccountConflict ? "account-conflict" : "error");
+      } finally {
+        if (runningEpoch === version) runningEpoch = null;
       }
     };
 
     const handleLocalChange = () => {
       const userId = userIdRef.current;
-      if (!userId) return;
-      const current = readProfileStore();
-      const snapshot = JSON.stringify(current);
+      if (!userId || applyingRemote || cancelled) return;
+      const snapshot = JSON.stringify(readProfileStore());
       if (snapshot === lastPushedRef.current) return;
-      lastPushedRef.current = snapshot;
-      setState("syncing");
-      pushRemote(userId, current)
-        .then(() => !cancelled && setState("synced"))
-        .catch(() => !cancelled && setState("error"));
+      void syncFor(userId, epoch);
     };
 
-    supabase.auth.getSession().then(({ data }) => {
-      const userId = data.session?.user?.id ?? null;
-      userIdRef.current = userId;
-      if (userId) void syncFor(userId);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      const userId = session?.user?.id ?? null;
+    const acceptSession = (userId: string | null) => {
+      if (cancelled) return;
       const changed = userId !== userIdRef.current;
+      if (!changed) return;
       userIdRef.current = userId;
-      if (!userId) {
-        setState("off");
-        return;
-      }
-      if (changed) void syncFor(userId);
+      lastPushedRef.current = "";
+      const version = ++epoch;
+      pending = false;
+      if (!userId) { setState("off"); return; }
+      // Supabase auth callbacks must finish before starting another API request.
+      queueMicrotask(() => { if (!cancelled && version === epoch) void syncFor(userId, version); });
+    };
+
+    let authEventReceived = false;
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+      acceptSession(session?.user?.id ?? null);
     });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (cancelled || authEventReceived) return;
+      if (error) { setState("error"); return; }
+      acceptSession(data.session?.user?.id ?? null);
+    }).catch(() => { if (!cancelled && !authEventReceived) setState("error"); });
+
+    const retry = () => { if (userIdRef.current) void syncFor(userIdRef.current, epoch); };
+    const handleStorageError = () => {
+      if (!cancelled && userIdRef.current) setState("error");
+    };
 
     window.addEventListener("am:dog-profile", handleLocalChange);
+    window.addEventListener(DOG_PROFILE_STORAGE_ERROR_EVENT, handleStorageError);
+    window.addEventListener("online", retry);
     return () => {
       cancelled = true;
+      userIdRef.current = null;
       sub.subscription.unsubscribe();
       window.removeEventListener("am:dog-profile", handleLocalChange);
+      window.removeEventListener(DOG_PROFILE_STORAGE_ERROR_EVENT, handleStorageError);
+      window.removeEventListener("online", retry);
     };
   }, []);
 

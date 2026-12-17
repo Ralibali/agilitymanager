@@ -4,29 +4,49 @@ import { execFileSync } from "node:child_process"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
+import { latestArticles } from "./src/content/homeArticles.build"
+import { PRIVATE_ENTRY_PATHS } from "./src/lib/routes"
 import {
   applyFirstByteSeo,
-  assertFirstByteMoneyRoute,
-  FIRST_BYTE_ROUTES,
   routeFromRequestPath,
 } from "./src/lib/firstByteSeo"
 
-function plannerShellPath(): string {
-  return path.resolve(__dirname, "dist/banplanerare/index.html");
+function homeArticleCards(): Plugin {
+  const id = "virtual:home-articles";
+  return {
+    name: "home-article-cards",
+    resolveId(source) { return source === id ? `\0${id}` : null; },
+    load(source) {
+      if (source === `\0${id}`) return `export const latestArticles = ${JSON.stringify(latestArticles)};`;
+    },
+  };
 }
 
-function servePlannerShellIfRequested(
-  req: { url?: string },
+function servePrerenderedEntry(
+  req: { url?: string; method?: string; headers?: { accept?: string } },
   res: { setHeader: (k: string, v: string) => void; end: (b: string) => void },
   next: () => void,
 ) {
+  if (req.method && req.method !== "GET" && req.method !== "HEAD") return next();
   const url = req.url?.split("?")[0];
-  if (url !== "/banplanerare" && url !== "/banplanerare/") {
-    next();
-    return;
+  let file = url === "/" ? path.resolve(__dirname, "dist/index.html")
+    : url === "/banplanerare" || url === "/banplanerare/" ? path.resolve(__dirname, "dist/banplanerare/index.html")
+    : PRIVATE_ENTRY_PATHS.includes(url?.replace(/\/$/, "") ?? "") ? path.resolve(__dirname, "dist/_private.html")
+    : null;
+  if (!file && url && (!req.headers?.accept || /text\/html|\*\/\*/.test(req.headers.accept))) {
+    let pathname: string;
+    try { pathname = decodeURIComponent(url); } catch { return next(); }
+    const dist = path.resolve(__dirname, "dist");
+    const requested = path.resolve(dist, `.${pathname}`);
+    if (!requested.startsWith(dist + path.sep)) return next();
+    const extension = path.extname(pathname);
+    const hasStaticPage = [requested, `${requested}.html`, path.join(requested, "index.html")]
+      .some((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+    // Let Vite serve real pages/assets. Match the production fallback by
+    // serving a neutral SPA entry for public routes without a static file.
+    if ((!extension || extension === ".html") && !hasStaticPage) file = path.join(dist, "_app.html");
   }
-  const file = plannerShellPath();
-  if (!fs.existsSync(file)) {
+  if (!file || !fs.existsSync(file)) {
     next();
     return;
   }
@@ -44,21 +64,10 @@ function firstByteSeoPlugin(): Plugin {
       },
     },
     configurePreviewServer(server) {
-      server.middlewares.use(servePlannerShellIfRequested);
+      server.middlewares.use(servePrerenderedEntry);
     },
-    closeBundle() {
-      const indexPath = path.resolve(__dirname, "dist/index.html");
-      if (!fs.existsSync(indexPath)) return;
-      const homeHtml = fs.readFileSync(indexPath, "utf8");
-      assertFirstByteMoneyRoute(homeHtml, FIRST_BYTE_ROUTES["/"]);
-      const plannerHtml = applyFirstByteSeo(homeHtml, FIRST_BYTE_ROUTES["/banplanerare"]);
-      assertFirstByteMoneyRoute(plannerHtml, FIRST_BYTE_ROUTES["/banplanerare"]);
-      const outDir = path.resolve(__dirname, "dist/banplanerare");
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, "index.html"), plannerHtml);
-      // Hosts that map /banplanerare → banplanerare.html (no trailing slash).
-      fs.writeFileSync(path.resolve(__dirname, "dist/banplanerare.html"), plannerHtml);
-    },
+    // The full prerenderer owns all built entry files. A second writer here
+    // could copy homepage content into the planner when closeBundle hooks race.
   };
 }
 
@@ -67,7 +76,7 @@ export default defineConfig({
   base: '/',
   // inspectAttr lägger code-path-attribut på varje element — bara för editorns
   // dev-server, aldrig i produktionsbygget.
-  plugins: [{ ...inspectAttr(), apply: "serve" }, firstByteSeoPlugin(), react(), { name: "owned-editorial", apply: "build", enforce: "post", buildStart() {
+  plugins: [{ ...inspectAttr(), apply: "serve" }, homeArticleCards(), firstByteSeoPlugin(), react(), { name: "owned-editorial", apply: "build", enforce: "post", buildStart() {
     execFileSync(process.execPath, ["scripts/editorial-check.mjs"], { stdio: "inherit" });
     execFileSync(process.execPath, ["scripts/generate-sitemap.mjs"], { stdio: "inherit" });
   }, closeBundle() {

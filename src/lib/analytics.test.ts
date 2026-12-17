@@ -82,4 +82,24 @@ describe("analytics.track", () => {
     const { ANALYTICS_EVENTS } = await import("./analytics");
     expect(new Set(ANALYTICS_EVENTS).size).toBe(ANALYTICS_EVENTS.length);
   });
+
+  it("mäter bara godkända partnerklick efter statistikmedgivande och slutar vid återkallande", async () => {
+    const { gtag, setAnalyticsConsent } = await setup();
+    const { trackAffiliateClick } = await import("./affiliate");
+    trackAffiliateClick("petson", "insurance-comparison");
+    expect(gtag).not.toHaveBeenCalled();
+    setAnalyticsConsent(true);
+    gtag.mockClear();
+    trackAffiliateClick("unknown-partner", "footer");
+    expect(gtag).not.toHaveBeenCalled();
+    trackAffiliateClick("petson", "insurance-comparison");
+    expect(gtag).toHaveBeenCalledWith("event", "affiliate_click", expect.objectContaining({
+      partner_id: "petson", program_id: "1911536954", placement: "insurance-comparison",
+    }));
+    expect(JSON.stringify(gtag.mock.calls)).not.toContain("private@example.test");
+    setAnalyticsConsent(false);
+    gtag.mockClear();
+    trackAffiliateClick("petson", "footer");
+    expect(gtag).not.toHaveBeenCalled();
+  });
 });

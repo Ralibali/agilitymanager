@@ -521,6 +521,148 @@
   {
     "schema_version": 1,
     "site": "agilitymanager",
+    "content_id": "editorial-20261211-filma-agilitytraning-med-mobilen",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-12-11T08:07:29.844Z",
+    "sources_checked_at": "2026-12-11T08:07:29.844Z",
+    "search_intent": "Filma agilityträning med mobil och analysera ett träningsklipp med hundens och förarens positioner, skilt från banritning eller praktisk uppföljning av en tävlingsdag.",
+    "source_urls": [
+      "https://www.imy.se/privatperson/dataskydd/vi-guidar-dig/nar-du-filmar-fotar-och-publicerar-pa-natet/",
+      "https://agilitymanager.se/banplanerare",
+      "https://agilitymanager.se/blogg/fran-banide-till-traningspass"
+    ],
+    "slug": "filma-agilitytraning-med-mobilen",
+    "publishedAt": "2026-12-11",
+    "updatedAt": "2026-12-11",
+    "title": "Filma agilityträningen med mobilen",
+    "description": "Välj kameravinkel, få med både hund och förare och gå igenom klippet i tre steg. Med en enkel mall för vad du såg och vad du testar nästa gång.",
+    "category": "Träning",
+    "readingMinutes": 9,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Ställ mobilen så att den fångar både hunden och föraren före, under och efter den passage du vill förstå. Välj en enda fråga innan du trycker på inspelning. Titta sedan efter vad som faktiskt syns, anteckna en möjlig förklaring och bestäm en sak att prova nästa gång. För det räcker en mobil och ett kort klipp från vanlig träning. Du behöver varken filma hela banan eller springa om ett redan genomfört försök."
+      },
+      {
+        "type": "p",
+        "text": "Tänk dig att hunden väljer tunneln i stället för hoppet som står framför dig. Den första impulsen kan vara att zooma in på hindret hunden tog. Men det mest användbara i klippet kan vara det som hände innan: hur ni kom in i bild, åt vilket håll du rörde dig och när de två hindren blev synliga. Här är ett sätt att få med just den informationen och använda den utan att gissa mer än filmen visar."
+      },
+      {
+        "type": "h2",
+        "text": "Bestäm vilken bild du behöver innan ni börjar"
+      },
+      {
+        "type": "p",
+        "text": "En bra fråga går att besvara delvis genom att peka på en bildruta eller en kort sekvens. ”Vad håller jag på med?” är för brett. ”Var är jag när hunden för första gången svänger mot tunneln?” ger ett konkret ställe att pausa på. ”Ser vår ingång likadan ut i de här två klippen?” fungerar också, om det går att se var ingången börjar i båda klippen. Du kan fortfarande behöva tränarens blick efteråt. Frågan hjälper dig först att få med rätt sak."
+      },
+      {
+        "type": "p",
+        "text": "Säg frågan högt till den som filmar. Peka sedan ut var ni kommer in i det aktuella avsnittet och vad som behöver synas direkt efteråt. Då vet personen med mobilen vad som är viktigare än att fånga hunden nära. Om frågan gäller var hunden blir synlig efter en tunnel eller var du befinner dig före en riktningsändring kan en översiktsbild vara mycket mer användbar än en snygg närbild."
+      },
+      {
+        "type": "p",
+        "text": "För vissa frågor behövs faktiskt inte en film alls. Om du undrar om ritningen matchar hur hindren står är det ofta lättare att jämföra ritningen med planen medan den står tom. Om du vill veta vad du ropade men hallens ljud drunknar i andra röster går det inte att lita på filmens ljud. Skriv vad du själv minns som minne och håll det åtskilt från det som hörs. Byt fråga om den information du behöver inte går att få fram utan att störa passet."
+      },
+      {
+        "type": "h2",
+        "text": "Stå där kameran inte förändrar träningen"
+      },
+      {
+        "type": "p",
+        "text": "Kom överens med träningsledaren om plats innan någon hund börjar springa. Filma från en anvisad plats utanför arbetsytan, aldrig i en väntzon där hundar passerar trångt eller där människor måste flytta sig för att du ska få vinkel. Ställ inte ett stativ, en väska eller en telefon på marken nära hindren. Om den enda användbara vinkeln skulle kräva att någon går in på banan under passet får klippet utebli. Den som tittar i en skärm ska inte samtidigt bevaka en passage åt gruppen."
+      },
+      {
+        "type": "p",
+        "text": "Gör en snabb bildkontroll på tom plan. Kan du se både den plats där föraren förväntas komma in och den väg hunden kan välja? En bild lite snett från sidan kan hjälpa när båda annars hamnar bakom samma hinder, men det finns ingen vinkel som fungerar för alla frågor. Flytta kameran före nästa försök, inte mitt under loppet. Har du bara mobilens vanliga kameraläge räcker det. Välj gärna en bild med marginal åt sidorna i stället för att följa hunden med snabba rörelser."
+      },
+      {
+        "type": "p",
+        "text": "Kom överens om när inspelningen börjar och slutar. Börja innan ekipaget når den första punkt ni vill se; sluta när både hund och förare hunnit passera frågans slutpunkt, så länge ni inte får med nästa ekipage. Om du filmar själv från en godkänd plats ska du ordna det innan du tar in hunden, utan att låta mobilen bli ytterligare något du behöver hålla reda på under passet. En medhjälpare är ofta enklare. En mobil som står illa till är ett skäl att låta den ligga kvar i fickan."
+      },
+      {
+        "type": "h2",
+        "text": "Titta tre gånger, med olika uppgifter"
+      },
+      {
+        "type": "p",
+        "text": "Första gången: beskriv ordningen. Se klippet i vanlig fart och skriv en mening om vad som hände. Ange gärna hinder eller fasta hållpunkter så att du kan hitta stället igen. ”Efter utgången ur tunnel 4 gick hunden mot högerkanten, föraren fortsatte framåt och hunden tog nästa tunnel” är en observation, om det är det som syns. ”Hunden struntade i mig” går längre än vad klippet kan visa. Låt även en kort observation få innehålla något som var lätt att missa när du sprang, till exempel att hunden kom in lugnt i just den del du trodde gick för fort."
+      },
+      {
+        "type": "p",
+        "text": "Andra gången: titta före överraskningen. Spola tillbaka till en plats där du fortfarande ser både hund och förare. Pausa vid tillfällen du kan hitta igen, till exempel när hunden lämnar ett tydligt hinder och när den börjar ändra riktning. Var befinner sig föraren då? Vilka hinder syns i bilden? Vad döljs av rörelse, andra personer eller ett hinder? Skriv ”oklart” där händer, huvud eller fötter inte går att se. Du kan använda långsam uppspelning för att hitta ett ögonblick, men titta i vanlig fart igen innan du försöker bedöma händelsens rytm."
+      },
+      {
+        "type": "p",
+        "text": "Tredje gången: välj en fråga till nästa pass. En anteckning som ”filma snett från andra sidan så att bådas position före svängen syns” kan vara mer användbar än en ny träningsinstruktion. Om du redan har en tydlig observation kan nästa fråga i stället vara om ett mindre och välkänt upplägg visar samma möte mellan era linjer. Stäm av upplägget med den som leder passet och håll det på en nivå hunden är trygg med. Att ha en idé kvar till nästa vecka räcker. Det finns inget krav på att spela in ett till försök för att avsluta anteckningen."
+      },
+      {
+        "type": "h2",
+        "text": "Fiktivt exempel: när ett hinder försvinner bakom föraren"
+      },
+      {
+        "type": "p",
+        "text": "Anta att träningsgruppen byggt en del där ekipaget kommer ur en tunnel, ska ta ett hopp och därefter fortsätta åt vänster. I klippet ser du föraren lämna tunnelns utgång och springa mot vänster. Hunden kommer ut, passerar framför föraren och går runt hoppets stötta. När du tittar en gång till upptäcker du att föraren skymmer både hunden och hoppet under den korta del som du helst hade velat granska."
+      },
+      {
+        "type": "p",
+        "text": "Det går att säga att hunden passerade på utsidan av stöttan. Det går också att säga att den avgörande delen av bilden försvann. Filmen visar däremot inte exakt när hunden fick en signal eller vilket hinder den väntade sig. Om ni kommer tillbaka till samma tema under nästa vanliga pass kan ni först flytta kameran till en godkänd plats där passagen syns. Ett tydligare klipp svarar på en bättre fråga än tre extra upprepningar från samma skymda plats."
+      },
+      {
+        "type": "p",
+        "text": "Tänk nu att ni får ett sådant klipp. Du ser hur föraren redan befinner sig på väg mot tredje hindret när hunden lämnar det första. Rita en enkel linje för var föraren syns från två av de tidpunkterna och en annan för var hunden syns. Säg till tränaren vilken del som är ungefärlig. Det här är ett sätt att vara konkret om vad ni vill diskutera, inte ett facit på vilken signal som borde ha getts. Ett bra nästa steg kan vara att titta tillsammans och välja ett enklare delmoment, inte att rita om hela banan."
+      },
+      {
+        "type": "h2",
+        "text": "Använd mallen när du sparar klippet"
+      },
+      {
+        "type": "p",
+        "text": "Skriv först frågan, till exempel var du står när hunden börjar vända. Lägg till sammanhang som typ av passage och vad ni försökte göra, så att du kan förstå noteringen om en månad. Fortsätt med det som syns och det som inte syns. Avsluta med ett nästa steg, gärna en ändring som går att känna igen i ett framtida klipp. Då har du kvar något praktiskt även om du inte sparar själva videon länge."
+      },
+      {
+        "type": "p",
+        "text": "En möjlig anteckning är: ”Jag vill se avståndet mellan våra linjer när hunden lämnar tunneln. Hunden syns klart vid utgången, och jag syns när jag passerar den mörka mattlinjen. Tre steg senare skymmer hoppstödet båda. Vi vet därför inte var vi är i förhållande till varandra strax före svängen. Nästa gång prövar vi en bredare bild från motsatt långsida, om den är ledig och tillåten.” På så vis behöver du aldrig låtsas veta något som materialet saknar."
+      },
+      {
+        "type": "p",
+        "text": "När du jämför två försök, skriv ner om bilden, riktningen eller upplägget ändrades. Med kameran närmare kanten kan samma avstånd uppfattas annorlunda. Om du dessutom flyttade ett hinder och provade en ny väg som förare säger skillnaden mellan försöken inte vad som gjorde störst nytta. Klippet kan fortfarande vara värt att spara till en instruktion eller ett samtal, men märk det med vad som faktiskt ändrats. Låt jämförelsen hjälpa dig ställa nästa fråga snarare än att dela ut betyg till hunden."
+      },
+      {
+        "type": "h2",
+        "text": "Förvara filmen så att den går att använda utan att spridas"
+      },
+      {
+        "type": "p",
+        "text": "Fråga den du filmar först och håll andra deltagare, barn, samtal och identifierande detaljer ur bild så långt det går. Klubben eller anläggningen kan ha egna ordningsregler, och upplägget här handlar om träning, inte rätten att filma en tävling. För en enkel egen träningsanteckning behövs sällan en offentlig uppladdning. Om din tränare behöver se klippet, kom överens om hur ni delar det och vem som kan öppna det. Kontrollera vad som följer med när du delar från ett album, hellre än att råka skicka hela träningsgruppens material."
+      },
+      {
+        "type": "p",
+        "text": "[Integritetsskyddsmyndigheten beskriver skillnaden mellan att dela privat och att publicera för en större publik](https://www.imy.se/privatperson/dataskydd/vi-guidar-dig/nar-du-filmar-fotar-och-publicerar-pa-natet/). Barns personuppgifter är särskilt skyddsvärda. Om en förening vill publicera material för egen räkning behöver ansvariga göra den bedömningen separat. Tänk även på att ett klipp kan röja vem som medverkar genom ljudet, trots att personen knappt syns. Är ni osäkra går det att gå igenom en skriftlig observation eller rita en förenklad passage i stället."
+      },
+      {
+        "type": "p",
+        "text": "När ni har gjort analysen kan ni spara den korta anteckningen och ta bort klippet om det inte längre behövs. Döp det som ska vara kvar efter frågan, inte efter vem som gjorde ”fel”. Klippet finns för att hjälpa ekipaget, inte för att bygga ett arkiv över gruppens missar. Lägg inte in privata filmer i en publik bana eller en länk avsedd för hela klubben."
+      },
+      {
+        "type": "p",
+        "text": "Nästa gång du planerar ett pass, öppna [AgilityManagers banplanerare](/banplanerare) och rita bara den passage du vill kunna resonera om. Lägg bredvid ritningen en mening om var kameran behöver stå och vilka två hållpunkter som måste synas. Om du vill utveckla resten av passet finns guiden [Från banidé till träningspass](/blogg/fran-banide-till-traningspass). Har du fått svar på din fråga utan film kan du lämna mobilen i väskan."
+      }
+    ],
+    "related": [
+      "fran-banide-till-traningspass",
+      "avstand-och-vinklar-bandesign"
+    ],
+    "cta": {
+      "heading": "Rita passagen du vill filma",
+      "text": "Markera två fasta hållpunkter på banan innan du väljer kameravinkel.",
+      "to": "/banplanerare",
+      "label": "Öppna banplaneraren"
+    }
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
     "content_id": "editorial-20261118-installt-agilitypass-gemensamt-besked",
     "author": "ChatGPT",
     "status": "ready",
@@ -730,6 +872,174 @@
       "to": "/banplanerare",
       "label": "Öppna banplaneraren"
     }
+  },
+  {
+    "schema_version": 1,
+    "site": "agilitymanager",
+    "content_id": "editorial-20261213-lasa-resultatlista-agility",
+    "author": "ChatGPT",
+    "status": "ready",
+    "written_at": "2026-12-13T08:00:39.202Z",
+    "sources_checked_at": "2026-12-13T08:00:39.202Z",
+    "search_intent": "Förstå Agidas individuella resultatlista efter ett svenskt agility- eller hopplopp och räkna på placering, vägran och tidsfel; skilt från praktisk tävlingsuppföljning.",
+    "source_urls": [
+      "https://agilitydata.se/hjaelp/",
+      "https://agilitydata.se/resultat/start-och-resultatlistan/",
+      "https://agilityklubben.se/arrangor/regelverk/regler/",
+      "https://agilityklubben.se/wp-content/uploads/2022/02/REGLER_AGILITY-_TAVLINGAR_2022_2026.pdf",
+      "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf"
+    ],
+    "slug": "lasa-resultatlista-agility",
+    "publishedAt": "2026-12-13",
+    "updatedAt": "2026-12-13",
+    "title": "Så läser du en resultatlista i agility",
+    "description": "Förstå fel, vägran, tidsfel och placering i Agidas resultatlista. Följ fyra fiktiva lopp och se varför snabbast inte alltid vinner.",
+    "category": "Regler",
+    "readingMinutes": 9,
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Du har gått i mål på 49,40 sekunder och ligger före en hund som sprang på 44,20. Inget måste vara fel i listan. I individuell svensk agility avgör de sammanlagda felpoängen placeringen i första hand. Bantiden skiljer ekipagen åt när de har lika många felpoäng. Börja därför med kolumnen Tot. Fel, gå sedan tillbaka till det som gav den summan och jämför därefter tiden."
+      },
+      {
+        "type": "p",
+        "text": "Det här är en guide till individuella resultat i agility och hopp. De fiktiva raderna längre ner går att räkna på utan tillgång till någon riktig hunds tävlingshistorik. Om du tittar på en lagklass, en cup eller ett mästerskap kan flera lopp räknas ihop på ett annat sätt. Gå då till reglerna för just det arrangemanget, inte till räkneexemplet här."
+      },
+      {
+        "type": "h2",
+        "text": "Börja med rätt klass och rätt lopp"
+      },
+      {
+        "type": "p",
+        "text": "I Agida kan en tävlingsdag ha flera resultatlistor. Två lopp kan ligga nära varandra i menyn och ha nästan samma namn. Innan du jämför en tid eller frågar om en placering, stäm av datum, arrangör, om det var agility eller hopp, klass, storlek och vilket lopp det gäller. Om samma arrangör har två lopp på en dag är det särskilt lätt att läsa rätt hund under fel rubrik."
+      },
+      {
+        "type": "p",
+        "text": "Under tävlingen är det också bra att veta om du tittar på en startlista eller en resultatlista. En startlista berättar vilka som ska starta och i vilken ordning. Den säger inte hur många som gick i mål, hur banan bedömdes eller var någon hamnade i resultatet. [Agidas hjälp](https://agilitydata.se/hjaelp/) beskriver hur markeringarna S och R vid tävlingen leder till startlistan respektive resultatlistan. När klassen inte är färdig kan du behöva vänta innan det går att dra slutsatser om slutplaceringen."
+      },
+      {
+        "type": "p",
+        "text": "I [Agidas vy för individuell resultatlista](https://agilitydata.se/resultat/start-och-resultatlistan/) finns rubriker för bland annat referenstid och banlängd ovanför tabellen. Har länken öppnat en tom vy utan uppgifter om rätt klass? Gå tillbaka till den aktuella tävlingen och välj listan där. En tom vy är inte ett resultat och säger inte att hunden strukits eller diskats."
+      },
+      {
+        "type": "h2",
+        "text": "Vad betyder fel, vägran och tidsfel?"
+      },
+      {
+        "type": "p",
+        "text": "Kolumnerna Fel, Vägran och Tidsfel visar olika delar av resultatet. Fel avser de banfel som redovisas där; Vägran har en egen kolumn. När resultatet räknas ihop motsvarar en vägran fem felpoäng. Om listan visar en vägran ska du alltså inte lägga till en enda poäng bara för att siffran i kolumnen är ett. Läs Tot. Fel som den sammanräknade poängen, inte som antalet händelser."
+      },
+      {
+        "type": "p",
+        "text": "Tidsfel är det antal sekunder, med decimaler, som bantiden ligger över referenstiden. Om referenstiden är 48,00 och ekipaget går i mål på 49,40 blir det 1,40 tidsfel. En tid på 44,20 ger noll tidsfel, inte minus 3,80. Sekunderna under referenstiden dras alltså inte bort från banfelen. Ett snabbt ekipage kan därför inte springa bort en vägran ur resultatet."
+      },
+      {
+        "type": "p",
+        "text": "Ibland undrar man om två poängsummor som ligger nära varandra beskriver nästan samma lopp. Svaret är inte nödvändigtvis. Fem felpoäng kan till exempel komma från ett banfel medan 5,00 tidsfel kan komma från ett lopp utan sådana fel. Summan används för placeringen, men delkolumnerna hjälper dig att förstå vilken sorts resultat du tittar på. De berättar inte vid vilket hinder något hände eller vad som orsakade det."
+      },
+      {
+        "type": "p",
+        "text": "För definitionerna och beräkningen, se avsnitten om tidtagning och resultat i [Svenska Agilityklubbens svenska regler](https://agilityklubben.se/arrangor/regelverk/regler/). Där finns både reglerna genom 2026 och utgåvan som gäller från den 1 januari 2027. Utgå från tävlingsdatumet när du tittar på en gammal lista. Sättet att räkna ihop felpoäng och skilja ekipage åt vid lika poäng finns i båda utgåvorna."
+      },
+      {
+        "type": "h2",
+        "text": "Ett fiktivt exempel med fyra ekipage"
+      },
+      {
+        "type": "p",
+        "text": "Anta att fyra ekipage är placerade i samma individuella lopp och att den fastställda referenstiden är 48,00 sekunder. Inget av ekipagen är diskat. Alla tider och poäng är påhittade för att visa hur man läser en lista, inte exempel på förväntad fart i en viss klass."
+      },
+      {
+        "type": "p",
+        "text": "**Ekipage A** har bantiden 49,40 sekunder, utan banfel eller vägran. Tidsfelet är 49,40 minus 48,00, alltså 1,40. Totalt blir det 1,40 felpoäng."
+      },
+      {
+        "type": "p",
+        "text": "**Ekipage B** har bantiden 44,20 sekunder och en vägran. Eftersom tiden ligger under referenstiden blir tidsfelet noll. En vägran blir fem felpoäng, så totalen är 5,00."
+      },
+      {
+        "type": "p",
+        "text": "**Ekipage C** har bantiden 45,10 sekunder och ett banfel som ger fem felpoäng. Ingen vägran eller tidsfel tillkommer. Totalt blir det 5,00."
+      },
+      {
+        "type": "p",
+        "text": "**Ekipage D** har bantiden 53,00 sekunder, utan banfel eller vägran. Hela skillnaden mot referenstiden, 5,00 sekunder, blir tidsfel. Totalt blir det också 5,00."
+      },
+      {
+        "type": "p",
+        "text": "A hamnar först, eftersom 1,40 är lägre än 5,00. B, C och D är lika på felpoängen, så deras inbördes ordning blir B, C och D efter bantid. Den snabbaste hunden i exemplet vann alltså inte. Den långsammaste av ekipagen med fem felpoäng hade samtidigt inga banfel. Båda iakttagelserna kan vara sanna utan att något behöver rättas i listan."
+      },
+      {
+        "type": "p",
+        "text": "Vill du kontrollräkna själv? Byt A:s tid till 53,00 och låt alla andra värden vara kvar. Nu har A inte längre lägre total än B. En träningskompis som bara jämför kolumnen Fel kan ändå tro att A måste vara före. Det visar vad du tappar om du hoppar över tidsfelen."
+      },
+      {
+        "type": "h2",
+        "text": "Blanda inte ihop referenstid med maxtid"
+      },
+      {
+        "type": "p",
+        "text": "Referenstiden är gränsen som används för tidsfel. Den är inte samma sak som maxtiden för att genomföra loppet. Ett ekipage som får några tiondelar i tidsfel är inte därför diskat. Läs i första hand listans referenstid för just banan, snarare än att ta med en siffra från senaste tävlingen eller försöka gissa den från vinnartiden."
+      },
+      {
+        "type": "p",
+        "text": "Det räcker inte heller att se en snabb tid bredvid en notering om diskvalificering och räkna fram en egen placering. Diskvalificering är en egen resultatsituation, inte bara ett tillägg på till exempel fem felpoäng. Använd inte tabellen för att gissa exakt när eller varför den inträffade. Om du är osäker på din egen rad, leta efter den information som arrangören hänvisade till i tävlings-PM."
+      },
+      {
+        "type": "p",
+        "text": "Kolumnen M/S anger fart i meter per sekund. Den används inte som en separat poäng i placeringsberäkningen. Två tider på två banor med olika längd säger mindre om hundens utveckling än de först verkar göra. Olika banor kan ställa olika frågor även när banlängden är densamma. Om du vill jämföra dina egna lopp över tid kan du anteckna banlängd och referenstid tillsammans med resultatet, men håll isär det som går att läsa i resultatlistan och din tolkning av varför det gick som det gick."
+      },
+      {
+        "type": "h2",
+        "text": "Vad kan meritkolumnen säga?"
+      },
+      {
+        "type": "p",
+        "text": "Läs Merit som ett separat fält. Ett lopp kan vara värdefullt för träningen oavsett vad som visas i kolumnen. Om du behöver veta om ett resultat räknas för uppflyttning, kval eller en särskild utmärkelse, kontrollera den relevanta regeln och om det är rätt tävlingsform. Gå inte från en placering eller en nolla i Tot. Fel till en säker slutsats om en merit utan att först läsa villkoren."
+      },
+      {
+        "type": "p",
+        "text": "Det finns också en skillnad mellan vad du såg under ett lopp och vad du själv vill skriva i en träningsdagbok. Om något saknas eller verkar avvika, spara uppgifterna för rätt tävling och klass. Använd den kontaktväg som arrangören anger för resultatfrågor. Beskriv sakligt vilken ruta du undrar över och vad som fick dig att reagera. Skicka inte uppgifter om andra ekipage om din fråga går att ställa utan dem. En egen uträkning eller film kan hjälpa dig att formulera frågan, men den skriver inte om den officiella listan."
+      },
+      {
+        "type": "p",
+        "text": "Här är ett fiktivt sätt att beskriva en fråga utan att börja med en anklagelse: ”Jag tittar på resultatet för mitt första individuella hopplopp på söndagen. Jag ser en vägran i min rad men får inte ihop totalen när jag jämför tiden med listans referenstid. Kan ni hjälpa mig kontrollera att jag tittar på rätt lopp och rätt uppgifter?” Om du bara undrar varför en snabbare tid hamnade längre ner, kontrollera först om ekipagen hade olika totalpoäng. Det behöver normalt inte bli en fråga till arrangören alls."
+      },
+      {
+        "type": "h2",
+        "text": "Gör en anteckning som hjälper nästa gång"
+      },
+      {
+        "type": "p",
+        "text": "Efter tävlingen räcker det att skriva två rader. I den första sparar du vad listan visar: tävling, datum, klass, storlek, lopp, tid och felens fördelning. I den andra skriver du vad du faktiskt såg eller vad du ännu inte vet. Ett resultat från en längre bana ska till exempel inte få etiketten ”för långsam” bara för att du fick tidsfel. Du kanske vill se var du själv behövde ropa om eller var du tappade bort nästa hinder. Det är en fråga att undersöka, inte en orsak som kolumnen Tidsfel avslöjar."
+      },
+      {
+        "type": "p",
+        "text": "Ett fiktivt exempel: ”Hopp, andra loppet, tid 49,40, referenstid 48,00, inga banfel registrerade. Jag minns att jag tvekar efter svängen men vet inte om det påverkade tiden. På nästa träning vill jag jämföra två tydliga sätt att ge signal före svängen.” Välj bara något som passar hunden och träningssituationen. Om du har film kan du i lugn och ro jämföra minnet med det som syns. [Guiden till att filma agilityträningen](/blogg/filma-agilitytraning-med-mobilen) visar hur du kan skilja en observation från din tolkning, utan att behöva analysera hela passet på en gång."
+      },
+      {
+        "type": "p",
+        "text": "Spara gärna en liten kopierbar mall: **Klass och lopp:** … **Ur listan:** … **Det jag såg:** … **Det jag vill kontrollera eller prova:** … Fyll i det sista fältet med en enda fråga. Lämna det tomt om du inte lärde dig något nytt den här gången. Din egen anteckning kan vara kort även om den officiella listan innehåller många kolumner."
+      },
+      {
+        "type": "h2",
+        "text": "Om du bara hinner göra tre kontroller"
+      },
+      {
+        "type": "p",
+        "text": "Se först att rubriken stämmer med din tävlingsdag och ditt lopp. Läs sedan Tot. Fel och gå tillbaka till Fel, Vägran och Tidsfel om totalen överraskar dig. Jämför till sist bantiden mellan ekipage med samma total. Det är ett bättre sätt att läsa listan än att börja med den snabbaste tiden. Letar du efter nästa tävling i stället för en gammal resultatlista, använd [AgilityManagers tävlingskalender](/tavlingar) för att hitta arrangemanget och följ den officiella tävlingsinformationen därifrån."
+      }
+    ],
+    "cta": {
+      "heading": "Hitta nästa tävling",
+      "text": "Se kommande agilitytävlingar och gå vidare till arrangörens tävlingsinformation.",
+      "to": "/tavlingar",
+      "label": "Öppna tävlingskalendern"
+    },
+    "related": [
+      "filma-agilitytraning-med-mobilen",
+      "uppfoljning-tavlingsdag-agility"
+    ]
   },
   {
     "schema_version": 1,

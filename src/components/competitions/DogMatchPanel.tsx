@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DogProfileStorageNotice } from "./DogProfileStorageNotice";
 import { CheckCircle2, Copy, Dog, Plus, Ruler, Sparkles, Trash2, X } from "lucide-react";
 import {
   AGILITY_LEVELS,
@@ -39,6 +40,8 @@ interface Props {
   onToggle: (next: boolean) => void;
   matchCount: number;
   loading: boolean;
+  storageError: boolean;
+  onRetrySave: () => void;
 }
 
 const selectClass =
@@ -59,6 +62,8 @@ export function DogMatchPanel({
   onToggle,
   matchCount,
   loading,
+  storageError,
+  onRetrySave,
 }: Props) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pendingProfile = profiles.find((p) => p.id === pendingDeleteId);
@@ -95,6 +100,8 @@ export function DogMatchPanel({
             {active ? "Matchning på" : "Visa bara matchande"}
           </button>
         </div>
+
+        {storageError && <DogProfileStorageNotice onRetry={onRetrySave} />}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-ink/75">Profiler</span>

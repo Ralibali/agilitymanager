@@ -8,8 +8,10 @@ import legacyArticleRedirects from "./content/legacyArticleRedirects.json";
 
 // Route-nivå code splitting: startsidan (Home) laddas direkt, övriga sidor —
 // särskilt banplaneraren med 3D/PDF — hämtas först när routen besöks.
+const ShopPublic = lazy(() => import("./butik/Store"));
 const InstructorPage = lazy(() => import("./pages/InstructorPage"));
 const StudentTrainingPage = lazy(() => import("./pages/StudentTrainingPage"));
+const ClubPlanningPage = lazy(() => import("./pages/ClubPlanningPage"));
 const TrainingPage = lazy(() => import("./pages/TrainingPage"));
 const PlannerPage = lazy(() => import("./pages/PlannerPage"));
 const PublicCoursePage = lazy(() => import("./pages/PublicCoursePage"));
@@ -58,6 +60,10 @@ export default function App() {
       <Toaster position="top-center" richColors />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
+          <Route path="/butik" element={<ShopPublic />} />
+          <Route path="/butik/angra" element={<ShopPublic />} />
+          <Route path="/butik/integritet" element={<ShopPublic />} />
+          <Route path="/butik/villkor" element={<ShopPublic />} />
           <Route path="/" element={<Home />} />
           <Route path="/integritet" element={<CookieInformationPage />} />
           <Route path="/cookies" element={<CookieInformationPage />} />
@@ -78,11 +84,12 @@ export default function App() {
           <Route path="/priser" element={<GratisPage />} />
           <Route path="/gratis" element={<Navigate to="/priser" replace />} />
           <Route path="/traning" element={<TrainingPage />} />
+          <Route path="/klubbplanering" element={<ClubPlanningPage />} />
           <Route path="/instruktor" element={<InstructorPage />} />
           <Route path="/elev" element={<StudentTrainingPage />} />
           <Route path="/banor" element={<CoursesPage />} />
           <Route path="/delade-banor" element={<SharedCoursesPage />} />
-          <Route path="/bana/:id" element={<><AffiliateBanner compact /><PublicCoursePage /></>} />
+          <Route path="/bana/:id" element={<><AffiliateBanner compact placement="shared-course" /><PublicCoursePage /></>} />
 
           {/* Motor 2: svensk tävlingskalender, matchning och favoriter.
               Behåll dessa routes som first-class även när planeraren utvecklas. */}

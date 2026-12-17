@@ -1,19 +1,17 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
-import { ArrowRight, CalendarPlus, Heart, LocateFixed, MapPin, RefreshCw, Search } from "lucide-react";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { ArrowRight, CalendarPlus, Heart, LocateFixed, MapPin, RefreshCw, Search, X } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/Reveal";
 import { calendarSeo } from "@/lib/competitionSeo";
 import { Seo, SITE_URL } from "@/components/Seo";
 import { PartnerAdCard } from "@/components/AffiliateBanner";
 import { CompetitionCard } from "@/components/competitions/CompetitionCard";
 import {
-  deadlineInfo,
+  registrationOpen,
   downloadIcs,
-  fetchUpcomingCompetitions,
   monthLabel,
   type UnifiedCompetition,
 } from "@/lib/competitionData";
@@ -26,7 +24,19 @@ import { DogMatchPanel } from "@/components/competitions/DogMatchPanel";
 import { ProfileQuickSwitch } from "@/components/competitions/ProfileQuickSwitch";
 import { FriendProfilesPanel } from "@/components/competitions/FriendProfilesPanel";
 import { useFriendDogProfiles } from "@/lib/dogMatchFriends";
-import { readFilterPrefs, writeFilterPrefs } from "@/lib/competitionFilterPrefs";
+import { useUpcomingCompetitions } from "@/hooks/useUpcomingCompetitions";
+import { CompetitionLoadError } from "@/components/competitions/CompetitionLoadError";
+import { CompetitionPlanningLinks } from "@/components/competitions/CompetitionPlanningLinks";
+import { CompetitionSourceStatus } from "@/components/competitions/CompetitionSourceStatus";
+import {
+  calendarFiltersFromSearch,
+  competitionCalendarPath,
+  DEFAULT_FILTER_PREFS,
+  sanitizeFilterPrefs,
+  writeFilterPrefs,
+  type CalendarFilters,
+  type SportFilterPref,
+} from "@/lib/competitionFilterPrefs";
 
 import { buildIcsFeed, icsFeedCount, icsFeedFilename } from "@/lib/competitionIcsFeed";
 
@@ -36,27 +46,29 @@ const CompetitionMap = lazy(() =>
 );
 
 
-type SportFilter = "alla" | "agility" | "hoopers";
 
 export default function CompetitionsPage() {
-  const initialPrefs = useMemo(() => readFilterPrefs(), []);
-  const [all, setAll] = useState<UnifiedCompetition[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [sport, setSport] = useState<SportFilter>(initialPrefs.sport);
-  const [county, setCounty] = useState<string>(initialPrefs.county);
-  const [onlyOpen, setOnlyOpen] = useState(initialPrefs.onlyOpen);
-  const [query, setQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const filters = useMemo(() => calendarFiltersFromSearch(searchParams), [searchParams]);
+  const { sport, county, onlyOpen, query, onlyFavorites, matchOn } = filters;
+  const calendarReturnTo = competitionCalendarPath(filters, searchParams);
+  const { competitions: all, loading, refreshing, error, refresh } = useUpcomingCompetitions();
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
   const [userPos, setUserPos] = useState<GeoPoint | null>(null);
-  const [onlyFavorites, setOnlyFavorites] = useState(initialPrefs.onlyFavorites);
-  const [matchOn, setMatchOn] = useState(initialPrefs.matchOn);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortMode, setSortMode] = useState<"datum" | "match">("datum");
 
-  useEffect(() => {
-    writeFilterPrefs({ sport, county, onlyOpen, onlyFavorites, matchOn });
-  }, [sport, county, onlyOpen, onlyFavorites, matchOn]);
+  const updateFilters = (patch: Partial<CalendarFilters>) => {
+    // A position lookup can finish after the visitor changed another filter or left.
+    if (window.location.pathname.replace(/\/$/, "") !== "/tavlingar") return;
+    const params = new URLSearchParams(window.location.search);
+    const next = { ...calendarFiltersFromSearch(params), ...patch };
+    if (Object.keys(patch).some((key) => key !== "query")) {
+      writeFilterPrefs(sanitizeFilterPrefs(next));
+    }
+    navigate(competitionCalendarPath(next, params), { replace: true, preventScrollReset: true });
+  };
 
   const {
     profile: dogProfile,
@@ -69,6 +81,8 @@ export default function CompetitionsPage() {
     remove: removeDogProfile,
     importProfile: importDogProfile,
     canAdd: canAddDogProfile,
+    storageError: dogStorageError,
+    retrySave: retrySaveDogProfile,
   } = useDogProfile();
 
   const {
@@ -92,7 +106,7 @@ export default function CompetitionsPage() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setCounty(nearestCounty(pos.coords.latitude, pos.coords.longitude).name);
+        updateFilters({ county: nearestCounty(pos.coords.latitude, pos.coords.longitude).name });
         setGeoState("idle");
       },
       () => setGeoState("denied"),
@@ -102,39 +116,24 @@ export default function CompetitionsPage() {
 
 
 
-  /** Hämtar listan. Vid omladdning behålls befintliga siffror så de aldrig blinkar bort. */
-  const loadCompetitions = useCallback((mode: "initial" | "refresh") => {
-    if (mode === "refresh") setRefreshing(true);
-    let cancelled = false;
-    fetchUpcomingCompetitions()
-      .then((list) => {
-        if (!cancelled) setAll(list);
-      })
-      .finally(() => {
-        if (cancelled) return;
-        setLoading(false);
-        setRefreshing(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cleanup: (() => void) | undefined;
-    const timer = window.setTimeout(() => {
-      cleanup = loadCompetitions("initial");
-    }, 0);
-    return () => {
-      window.clearTimeout(timer);
-      cleanup?.();
-    };
-  }, [loadCompetitions]);
-
   const counties = useMemo(
-    () => [...new Set(all.map((c) => c.county).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "sv")),
-    [all],
+    () => [...new Set([...(all.map((c) => c.county).filter(Boolean) as string[]), ...(county === "alla" ? [] : [county])])].sort((a, b) => a.localeCompare(b, "sv")),
+    [all, county],
   );
+
+  const activeFilters = [
+    ...(sport !== "alla" ? [{ label: sport === "agility" ? "Agility" : "Hoopers", clear: () => updateFilters({ sport: "alla" }) }] : []),
+    ...(county !== "alla" ? [{ label: county, clear: () => updateFilters({ county: "alla" }) }] : []),
+    ...(onlyOpen ? [{ label: "Öppen anmälan", clear: () => updateFilters({ onlyOpen: false }) }] : []),
+    ...(onlyFavorites ? [{ label: "Bara favoriter", clear: () => updateFilters({ onlyFavorites: false }) }] : []),
+    ...(matchOn ? [{ label: `Matchar ${dogProfile.name || "din hund"}`, clear: () => updateFilters({ matchOn: false }) }] : []),
+    ...(query.trim() ? [{ label: `Sökning: ${query.trim()}`, clear: () => updateFilters({ query: "" }) }] : []),
+  ];
+  const clearFilters = () => {
+    updateFilters({ ...DEFAULT_FILTER_PREFS, query: "" });
+    setSortMode("datum");
+    setUserPos(null);
+  };
 
   /** Urval utan matchningsfiltret – bas för alla live-räknare. */
   const base = useMemo(() => {
@@ -142,7 +141,7 @@ export default function CompetitionsPage() {
     return all.filter((c) => {
       if (county !== "alla" && c.county !== county) return false;
       if (onlyFavorites && !favoriteKeys.includes(c.key)) return false;
-      if (onlyOpen && deadlineInfo(c.registrationCloses).tone === "closed") return false;
+      if (onlyOpen && !registrationOpen(c)) return false;
       if (q) {
         const hay = `${c.name} ${c.club} ${c.location} ${c.county ?? ""} ${c.judges.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -196,8 +195,7 @@ export default function CompetitionsPage() {
   const activateProfile = (id: string) => {
     const next = dogProfiles.find((p) => p.id === id);
     selectDogProfile(id);
-    setMatchOn(true);
-    if (next) setSport(next.sport);
+    updateFilters({ matchOn: true, sport: next?.sport ?? sport });
   };
 
 
@@ -221,32 +219,52 @@ export default function CompetitionsPage() {
 
 
   const openCount = useMemo(
-    () => all.filter((c) => deadlineInfo(c.registrationCloses).tone !== "closed").length,
+    () => all.filter((c) => registrationOpen(c)).length,
     [all],
   );
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="am-calendar-page min-h-screen bg-paper text-ink">
       <Seo
         {...calendarSeo()}
       />
       <SiteNav />
-      <main>
-      <PageHero kicker="Tävlingskalender" title="Hitta er nästa start.">
-        Agility och hoopers över hela landet — med anmälningsstatus, klasser,
-        domare och plats. Uppdateras automatiskt från arrangörernas källor.
-      </PageHero>
+      <main className="am-calendar-workspace">
+        <header className="am-calendar-header">
+          <div>
+            <h1>Tävlingskalender</h1>
+            <p className="am-calendar-subtitle">Hitta er nästa start. Agility och hoopers över hela Sverige, med datum, klasser och anmälan på ett ställe.</p>
+          </div>
+          <div className="am-calendar-segmented" role="group" aria-label="Visa alla eller sparade tävlingar">
+            <button type="button" aria-pressed={!onlyFavorites} onClick={() => updateFilters({ onlyFavorites: false })}>Alla tävlingar</button>
+            <button type="button" aria-pressed={onlyFavorites} onClick={() => updateFilters({ onlyFavorites: true })}>Sparade ({favoriteCount})</button>
+          </div>
+        </header>
 
-      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-        <div className="grid grid-cols-[1fr_auto] items-center gap-2 sm:flex sm:flex-wrap">
-          <label className="relative min-w-0 sm:flex-1"><Search className="absolute left-4 top-3.5 h-4 w-4 text-ink/70" aria-hidden /><input aria-label="Sök klubb, ort eller domare" value={query} onChange={event => setQuery(event.target.value)} placeholder="Sök klubb, ort eller domare" className="min-h-11 w-full rounded-full border-2 border-ink/30 bg-paper pl-11 pr-4 text-sm" /></label>
-          <button onClick={() => setFiltersOpen(true)} className="min-h-11 rounded-full border-2 border-ink px-5 text-sm font-bold">Filter</button>
-          <button onClick={() => setFiltersOpen(true)} className="min-h-11 rounded-full border-2 border-ink px-3 text-sm font-bold">{matchOn ? `Matchar ${dogProfile.name || 'din hund'}` : 'Matcha mot din hund'}</button>
-          <button onClick={exportIcsFeed} disabled={icsCount === 0} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-ink bg-ink px-3 text-sm font-bold text-paper disabled:opacity-50"><CalendarPlus className="h-4 w-4" />Lägg i kalendern</button>
+        <div className="am-calendar-filterbar">
+          <label className="am-calendar-search"><Search aria-hidden /><input type="search" aria-label="Sök tävling, klubb, ort eller domare" value={query} onChange={(event) => updateFilters({ query: event.target.value })} placeholder="Sök tävling, klubb eller ort…" /></label>
+          <select className="am-calendar-select" value={county} onChange={(event) => updateFilters({ county: event.target.value })} aria-label="Filtrera på län">
+            <option value="alla">Alla län</option>
+            {counties.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+          <div className="am-calendar-pills" role="group" aria-label="Filtrera på sport">
+            {(["alla", "agility", "hoopers"] as SportFilterPref[]).map((value) => <button key={value} type="button" className="am-calendar-pill" aria-pressed={sport === value} onClick={() => updateFilters({ sport: value })}>{value === "alla" ? "Alla sporter" : value === "agility" ? "Agility" : "Hoopers"}</button>)}
+          </div>
+          <button type="button" onClick={() => setFiltersOpen(true)} className="am-calendar-button">Fler filter{activeFilters.length > 0 ? ` (${activeFilters.length})` : ""}</button>
         </div>
+        {activeFilters.length > 0 && (
+          <div className="am-calendar-active-filters" aria-label="Aktiva filter">
+            {activeFilters.map((filter) => (
+              <button key={filter.label} type="button" onClick={filter.clear} aria-label={`Ta bort filter: ${filter.label}`} className="inline-flex max-w-full items-center gap-2 rounded-full bg-forest/10 px-3 py-1 text-xs font-medium text-forest">
+                <span className="truncate">{filter.label}</span><X className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              </button>
+            ))}
+            <button type="button" onClick={clearFilters} className="px-2 text-xs font-medium underline underline-offset-4">Rensa alla filter</button>
+          </div>
+        )}
         <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-          <SheetContent className="w-full overflow-y-auto border-l-2 border-ink bg-paper text-ink sm:max-w-2xl">
-            <SheetHeader><SheetTitle className="font-display text-3xl uppercase">Filter och hundmatchning</SheetTitle><SheetDescription>Listan visas utan hundfilter tills du aktiverar matchning. Välj hundens klass och storlek innan du slår på filtret.</SheetDescription></SheetHeader>
+          <SheetContent className="am-calendar-sheet w-full overflow-y-auto text-ink sm:max-w-2xl">
+            <SheetHeader><SheetTitle className="text-2xl font-medium">Filter och hundmatchning</SheetTitle><SheetDescription>Listan visas utan hundfilter tills du aktiverar matchning. Välj hundens klass och storlek innan du slår på filtret.</SheetDescription></SheetHeader>
             <div className="mt-6">        <div className="mb-8">
           <DogMatchPanel
             profile={dogProfile}
@@ -255,7 +273,7 @@ export default function CompetitionsPage() {
             onSelect={(id) => {
               selectDogProfile(id);
               const next = dogProfiles.find((p) => p.id === id);
-              if (matchOn && next) setSport(next.sport);
+              if (matchOn && next) updateFilters({ sport: next.sport });
             }}
             onAdd={addDogProfile}
             onDuplicate={duplicateDogProfile}
@@ -264,21 +282,24 @@ export default function CompetitionsPage() {
             onChange={updateDogProfile}
             active={matchOn}
             onToggle={(next) => {
-              setMatchOn(next);
-              if (next) setSport(dogProfile.sport);
+              updateFilters({ matchOn: next, sport: next ? dogProfile.sport : sport });
             }}
             matchCount={matchCount}
             loading={loading && all.length === 0}
+            storageError={dogStorageError}
+            onRetrySave={retrySaveDogProfile}
           />
-          <p className="mt-2 text-xs text-muted-foreground">
+          {!dogStorageError && <p className="mt-2 text-xs text-muted-foreground">
             {syncState === "synced"
               ? "Dina matchningsprofiler är sparade på ditt konto och följer med till andra enheter."
               : syncState === "syncing"
                 ? "Synkar dina matchningsprofiler med ditt konto …"
+                : syncState === "account-conflict"
+                  ? "Hundprofilerna på den här enheten hör till ett annat konto. De behålls här och laddas inte upp till det nya kontot. Logga in med det tidigare kontot för att synka dem."
                 : syncState === "error"
-                  ? "Kunde inte synka profilerna just nu — de sparas ändå i den här webbläsaren."
+                  ? "Kunde inte synka profilerna just nu. Dina lokala profiler behålls på den här enheten."
                   : "Profilerna sparas i den här webbläsaren. Logga in för att synka dem mellan enheter."}
-          </p>
+          </p>}
         </div>
 
 
@@ -295,8 +316,7 @@ export default function CompetitionsPage() {
             canAdd={canAddDogProfile}
 
             onClear={() => {
-              setMatchOn(false);
-              setSport("alla");
+              updateFilters({ matchOn: false, sport: "alla" });
             }}
             loading={loading && all.length === 0}
           />
@@ -309,8 +329,7 @@ export default function CompetitionsPage() {
             countFor={(p) => filterMatching(base, p).length}
             onUse={(p) => {
               importDogProfile({ ...p, name: p.name.trim() ? `${p.name} (delad)` : "" });
-              setMatchOn(true);
-              setSport(p.sport);
+              updateFilters({ matchOn: true, sport: p.sport });
             }}
             onEdit={updateFriendProfile}
             onRefresh={refreshFriendProfiles}
@@ -320,10 +339,11 @@ export default function CompetitionsPage() {
         <div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(["alla", "agility", "hoopers"] as SportFilter[]).map((f) => (
+            {(["alla", "agility", "hoopers"] as SportFilterPref[]).map((f) => (
               <button
                 key={f}
-                onClick={() => setSport(f)}
+                onClick={() => updateFilters({ sport: f })}
+                aria-pressed={sport === f}
                 className={`rounded-full border-2 px-5 py-2.5 text-sm font-bold capitalize transition-all ${
                   sport === f
                     ? "border-ink bg-ink text-paper shadow-hard-sm"
@@ -350,7 +370,8 @@ export default function CompetitionsPage() {
             </div>
 
             <button
-              onClick={() => setOnlyOpen((v) => !v)}
+              onClick={() => updateFilters({ onlyOpen: !onlyOpen })}
+              aria-pressed={onlyOpen}
               className={`rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all ${
                 onlyOpen
                   ? "border-ink bg-forest text-paper shadow-hard-sm"
@@ -362,7 +383,7 @@ export default function CompetitionsPage() {
 
             <select
               value={county}
-              onChange={(e) => setCounty(e.target.value)}
+              onChange={(e) => updateFilters({ county: e.target.value })}
               className="rounded-full border-2 border-ink/15 bg-paper px-5 py-2.5 text-sm font-bold text-ink/70 transition-colors hover:border-ink focus:border-ink focus:outline-none"
               aria-label="Filtrera på län"
             >
@@ -375,7 +396,7 @@ export default function CompetitionsPage() {
             </select>
 
             <button
-              onClick={() => setOnlyFavorites((v) => !v)}
+              onClick={() => updateFilters({ onlyFavorites: !onlyFavorites })}
               aria-pressed={onlyFavorites}
               className={`inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition-all ${
                 onlyFavorites
@@ -396,6 +417,7 @@ export default function CompetitionsPage() {
 
             <button
               onClick={locateMe}
+              disabled={geoState === "locating"}
               className="inline-flex items-center gap-2 rounded-full border-2 border-ink/15 px-5 py-2.5 text-sm font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
             >
               <LocateFixed className="h-4 w-4" />
@@ -406,38 +428,32 @@ export default function CompetitionsPage() {
           </div>
 
 </div></div>
-            <button onClick={() => setFiltersOpen(false)} className="sticky bottom-0 mt-6 min-h-11 w-full rounded-full border-2 border-ink bg-ink px-5 font-bold text-paper">Visa {filtered.length} tävlingar</button>
+            <div className="am-calendar-sheet-footer"><button type="button" onClick={() => setFiltersOpen(false)} className="am-calendar-button am-calendar-button-primary">Visa {filtered.length} tävlingar</button></div>
           </SheetContent>
         </Sheet>
-        <Reveal>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p aria-live="polite" className="text-sm font-semibold text-ink/75">
-              {loading && all.length === 0
-                ? "Hämtar tävlingar…"
-                : `${filtered.length} av ${all.length} kommande tävlingar · ${openCount} med öppen anmälan`}
-              {matchOn &&
-                ` · matchade mot ${dogProfile.name.trim() || "din hund"} (${
-                  dogProfile.sport === "agility" ? dogProfile.agilityLevel : dogProfile.hoopersLevel
-                }, ${dogProfile.size})`}
-              {refreshing && all.length > 0 && " · uppdaterar i bakgrunden…"}
-              {geoState === "denied" && " · kunde inte hämta din position — välj län manuellt"}
-            </p>
-            <button
-              onClick={() => loadCompetitions("refresh")}
-              disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/15 px-3 py-1 text-xs font-bold text-ink/75 transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-              Uppdatera listan
-            </button>
+        <div className="am-calendar-tools">
+          <p aria-live="polite" className="am-calendar-count">
+            {(loading || refreshing) && all.length === 0
+              ? "Hämtar tävlingar…"
+              : error && all.length === 0 ? "Hämtningen misslyckades"
+                : <><strong>{filtered.length}</strong> av {all.length} kommande tävlingar · {openCount} med öppen anmälan</>}
+            {refreshing && all.length > 0 && " · uppdaterar…"}
+            {geoState === "denied" && " · välj län manuellt, din position kunde inte hämtas"}
+          </p>
+          <div className="am-calendar-actions">
+            <button type="button" onClick={() => void refresh()} disabled={loading || refreshing} className="am-calendar-button"><RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden />Uppdatera listan</button>
+            <button type="button" onClick={() => setFiltersOpen(true)} className="am-calendar-button">{matchOn ? `Matchar ${dogProfile.name || "din hund"}` : "Matcha min hund"}</button>
+            <button type="button" onClick={exportIcsFeed} disabled={icsCount === 0} className="am-calendar-button am-calendar-button-primary"><CalendarPlus className="h-4 w-4" aria-hidden />Lägg i kalendern</button>
           </div>
-
-        </Reveal>
+        </div>
+        {(loading || refreshing) && all.length === 0 && <div className="am-calendar-loading" aria-hidden><div /><div /><div /></div>}
+        {!loading && <CompetitionSourceStatus competitions={all} />}
+        {error && <CompetitionLoadError onRetry={() => void refresh()} busy={refreshing} hasData={all.length > 0} />}
 
         {userPos && nearby.length > 0 && (
           <Reveal className="mt-10">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="font-display text-4xl tracking-wide">Nära dig</h2>
+              <h2 className="text-2xl font-medium tracking-tight">Nära dig</h2>
               <p className="text-sm font-semibold text-ink/75">
                 {nearby.length} tävlingar på kartan · närmast {formatDistance(nearby[0].distanceKm)} bort
               </p>
@@ -447,14 +463,15 @@ export default function CompetitionsPage() {
                 <div className="mt-5 h-64 animate-pulse rounded-3xl border-2 border-ink/10 bg-ink/5" />
               }
             >
-              <CompetitionMap center={userPos} competitions={nearby.slice(0, 60)} className="mt-5" />
+              <CompetitionMap calendarReturnTo={calendarReturnTo} center={userPos} competitions={nearby.slice(0, 60)} className="mt-5" />
             </Suspense>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {nearby.slice(0, 6).map((c) => (
                 <Link
                   key={c.key}
                   to={c.path}
-                  className="flex items-start gap-3 rounded-2xl border-2 border-ink/15 bg-[#FCFAF4] p-4 transition-colors hover:border-ink"
+                  state={{ calendarReturnTo }}
+                  className="flex items-start gap-3 rounded-[14px] border border-ink/15 bg-white p-4 transition-colors hover:border-ink/40"
                 >
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
                   <span>
@@ -472,55 +489,36 @@ export default function CompetitionsPage() {
 
 
 
-        {!loading && groups.length === 0 && (
-          <p className="mt-16 text-lg font-semibold text-ink/75">
+        {!loading && !refreshing && !error && groups.length === 0 && (
+          <div className="am-calendar-empty">
+            <h2 className="text-xl font-semibold">{all.length === 0 ? "Inga kommande tävlingar just nu" : "Inga träffar med de här filtren"}</h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink/70">
             {onlyFavorites && favoriteCount === 0
               ? "Du har inga favoriter än — tryck på hjärtat på en tävling för att spara den."
               : matchOn
                 ? "Inga tävlingar matchar hundens klass just nu — prova en annan klass eller stäng av matchningen."
-                : "Inga tävlingar matchar filtret."}
-
-          </p>
+                : all.length === 0 ? "När arrangörerna publicerar nya tävlingar kan de visas här." : "Prova ett annat län, en annan sport eller visa alla tävlingar."}
+            </p>
+            {activeFilters.length > 0 && <button type="button" onClick={clearFilters} className="mt-5 min-h-11 rounded-xl bg-forest px-5 text-sm font-semibold text-white">Visa alla tävlingar</button>}
+          </div>
         )}
 
 
         {sortMode === "match" && ranked.length > 0 && (
-          <div className="mt-8">
-            <Reveal>
-              <h2 className="font-display text-5xl tracking-wide">Bäst match först</h2>
-              <p className="mt-2 text-sm font-semibold text-ink/75">
-                Rangordnat mot {dogProfile.name.trim() || "din hund"} — sport, klass och storlek.
-              </p>
-              <div className="mt-3 h-0.5 w-full bg-ink/10" />
-            </Reveal>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {ranked.map((c, i) => (
-                <Reveal key={c.key} delay={Math.min(i, 6) * 70}>
-                  <CompetitionCard comp={c} showMatch={matchOn} />
-                </Reveal>
-              ))}
-            </div>
-          </div>
+          <section className="am-calendar-group" aria-label="Tävlingar efter matchstyrka">
+            <h2 className="am-calendar-month">Bäst match för {dogProfile.name.trim() || "din hund"}</h2>
+            <div className="am-competition-list">{ranked.map((competition) => <CompetitionCard key={competition.key} comp={competition} showMatch={matchOn} calendarReturnTo={calendarReturnTo} />)}</div>
+          </section>
         )}
-
         {sortMode === "datum" && groups.map(([month, comps]) => (
-          <div key={month} className="mt-8">
-            <Reveal>
-              <h2 className="font-display text-5xl capitalize tracking-wide">{month}</h2>
-              <div className="mt-3 h-0.5 w-full bg-ink/10" />
-            </Reveal>
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {comps.map((c, i) => (
-                <Reveal key={c.key} delay={Math.min(i, 6) * 70}>
-                  <CompetitionCard comp={c} showMatch={matchOn} />
-                </Reveal>
-              ))}
-            </div>
-          </div>
+          <section key={month} className="am-calendar-group" aria-label={month}>
+            <h2 className="am-calendar-month">{month}</h2>
+            <div className="am-competition-list">{comps.map((competition) => <CompetitionCard key={competition.key} comp={competition} showMatch={matchOn} calendarReturnTo={calendarReturnTo} />)}</div>
+          </section>
         ))}
 
         <Reveal className="mt-20">
-          <h2 className="font-display text-4xl tracking-wide">Tävlingar län för län</h2>
+          <h2 className="text-2xl font-medium tracking-tight">Tävlingar län för län</h2>
           <p className="mt-2 text-sm font-semibold text-ink/75">
             Egen sida per län med kommande agility- och hooperstävlingar.
           </p>
@@ -529,7 +527,7 @@ export default function CompetitionsPage() {
               <Link
                 key={c.slug}
                 to={`/tavlingar/lan/${c.slug}`}
-                className="rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
+                className="am-calendar-pill"
               >
                 {c.name}
               </Link>
@@ -538,37 +536,9 @@ export default function CompetitionsPage() {
         </Reveal>
 
 
-        <Reveal className="mt-16">
-          <div className="mx-auto grid max-w-4xl items-center gap-8 rounded-3xl border-2 border-ink bg-ink p-8 text-paper shadow-hard sm:p-10 lg:grid-cols-[1fr_1.1fr]">
-            <div>
-              <h2 className="font-display text-4xl leading-[1.02] sm:text-5xl">
-                Tävlingar är bättre med en plan.
-              </h2>
-              <p className="mt-4 leading-relaxed text-paper/60">
-                Rita träningsbanan inför starten och dela den med klubben —
-                mottagaren behöver inget konto.
-              </p>
-              <Link to="/banplanerare" className="group mt-5 inline-flex items-center gap-2 font-bold text-tang">
-                Öppna planeraren
-                <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5" />
-              </Link>
-            </div>
-            <div className="rounded-2xl border border-paper/15 p-5">
-              <p className="text-sm font-bold uppercase tracking-wider text-tang">Kunskapsbanken</p>
-              <p className="mt-2 text-sm leading-relaxed text-paper/70">
-                Fördjupa dig i bandesign, regler och träningsupplägg inför tävlingssäsongen.
-              </p>
-              <Link to="/blogg" className="group -mb-3 mt-1 inline-flex items-center gap-2 py-3 text-sm font-bold text-paper hover:text-tang">
-                Läs guiderna
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+        <CompetitionPlanningLinks />
 
-        <PartnerAdCard className="mt-16" />
-      </section>
-
+        <PartnerAdCard className="mt-16" placement="competitions" />
       </main>
       <SiteFooter />
     </div>

@@ -5,13 +5,13 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        paper: "#F6F1E7",
-        cream: "#EDE5D3",
-        ink: "#161812",
-        forest: "#006937",
-        pine: "#0A3D24",
-        tang: "#FF6900",
-        ember: "#E24C00",
+        paper: "#F6F5F0",
+        cream: "#E4E3DE",
+        ink: "#080808",
+        forest: "#123E36",
+        pine: "#0C302A",
+        tang: "#FFDA43",
+        ember: "#B8432D",
         // Porterade v2-komponenter (3D-vy m.fl.) använder dessa tokens
         "v3-text-primary": "#161812",
         "v3-text-secondary": "rgba(22,24,18,0.68)",
@@ -72,9 +72,9 @@ module.exports = {
         "v3-xl": "0 24px 60px -12px rgb(22 24 18 / 0.25)",
       },
       fontFamily: {
-        display: ['"Bebas Neue"', '"Archivo Black"', 'sans-serif'],
-        black: ['"Archivo Black"', 'sans-serif'],
-        sans: ['Archivo', 'system-ui', 'sans-serif'],
+        display: ['Roboto', 'system-ui', 'sans-serif'],
+        black: ['Roboto', 'system-ui', 'sans-serif'],
+        sans: ['Roboto', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         marquee: {

@@ -68,6 +68,10 @@ export async function getExistingSubscription(): Promise<PushSubscription | null
   }
 }
 
+function deviceProof(sub: PushSubscription) {
+  return { endpoint: sub.endpoint, p256dh: keyToBase64(sub.getKey("p256dh")), auth: keyToBase64(sub.getKey("auth")) };
+}
+
 async function callFunction(body: Record<string, unknown>) {
   const { error } = await supabase.functions.invoke("push-subscribe", { body });
   if (error) throw new Error(error.message);
@@ -93,9 +97,7 @@ export async function enablePushReminders(competitionKeys: string[]): Promise<vo
 
   await callFunction({
     action: "subscribe",
-    endpoint: sub.endpoint,
-    p256dh: keyToBase64(sub.getKey("p256dh")),
-    auth: keyToBase64(sub.getKey("auth")),
+    ...deviceProof(sub),
     competitionKeys,
   });
 }
@@ -104,14 +106,13 @@ export async function enablePushReminders(competitionKeys: string[]): Promise<vo
 export async function syncPushCompetitions(competitionKeys: string[]): Promise<void> {
   const sub = await getExistingSubscription();
   if (!sub) return;
-  await callFunction({ action: "sync", endpoint: sub.endpoint, competitionKeys });
+  await callFunction({ action: "sync", ...deviceProof(sub), competitionKeys });
 }
 
 /** Stänger av notiser helt för den här webbläsaren. */
 export async function disablePushReminders(): Promise<void> {
   const sub = await getExistingSubscription();
   if (!sub) return;
-  const endpoint = sub.endpoint;
-  await sub.unsubscribe().catch(() => undefined);
-  await callFunction({ action: "unsubscribe", endpoint });
+  await callFunction({ action: "unsubscribe", ...deviceProof(sub) });
+  await sub.unsubscribe();
 }

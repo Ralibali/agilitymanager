@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowRight, Check, Medal, Pencil, Plus, Trash2, Trophy, X } from "lucide-react";
+import { toast } from "sonner";
+import "@/styles/account-experience.css";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageHero } from "@/components/PageHero";
@@ -8,6 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { Seo } from "@/components/Seo";
 import { PAGE_SEO, seoProps } from "@/lib/pageSeo";
 import { profileLabel, useDogProfile, type SavedDogProfile } from "@/lib/dogMatch";
+import { DogProfileStorageNotice } from "@/components/competitions/DogProfileStorageNotice";
 import {
   DISCIPLINES,
   isClean,
@@ -22,12 +25,13 @@ import {
   type RunResult,
 } from "@/lib/dogResults";
 import { fmtDate } from "@/lib/format";
+import { parseResultNumbers } from "@/lib/resultInput";
 
 const inputClass =
-  "w-full rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:border-ink focus:border-ink focus:outline-none";
-const labelClass = "mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink/75";
+  "w-full min-h-11 rounded-xl border border-ink/20 bg-white px-3 py-2.5 text-base font-normal text-ink transition-colors hover:border-ink/40 focus:border-forest focus:outline-2 focus:outline-forest sm:text-sm";
+const labelClass = "mb-1.5 block text-xs font-medium uppercase tracking-wider text-ink/75";
 
-const RULES_URL = "https://agilityklubben.se/regler/";
+const RULES_URL = "https://agilityklubben.se/arrangor/regelverk/regler/";
 
 function today(): string {
   const d = new Date();
@@ -107,26 +111,22 @@ function draftFromRun(run: RunResult): Draft {
   };
 }
 
-function parseNum(value: string): number | null {
-  const n = Number(value.replace(",", ".").trim());
-  return value.trim() === "" || !Number.isFinite(n) ? null : n;
-}
-
 function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-3xl border-2 border-ink bg-[#FCFAF4] p-5 shadow-hard-sm">
-      <p className="text-xs font-extrabold uppercase tracking-wider text-ink/75">{label}</p>
-      <p className="mt-1 font-display text-5xl leading-none tracking-wide">{value}</p>
-      {sub && <p className="mt-1 text-sm font-semibold text-ink/75">{sub}</p>}
+    <div className="am-stat-card">
+      <p>{label}</p>
+      <p>{value}</p>
+      {sub && <p>{sub}</p>}
     </div>
   );
 }
 
 export default function ResultsPage() {
-  const { profile, profiles, activeId, select, update } = useDogProfile();
+  const { profile, profiles, activeId, select, update, storageError: dogStorageError, retrySave: retrySaveDogProfile } = useDogProfile();
   const { store, save, remove, setMeritTarget } = useDogResults();
   const [params, setParams] = useSearchParams();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [formError, setFormError] = useState<{ field: string; message: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // Förifyllt formulär när man kommer från en tävlingssida.
@@ -149,7 +149,10 @@ export default function ResultsPage() {
   }, [params]);
 
   useEffect(() => {
-    if (draft) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (draft) formRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "start",
+    });
   }, [draft?.id, draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runs = useMemo(() => store.results.filter((r) => r.dogId === activeId), [store.results, activeId]);
@@ -161,13 +164,26 @@ export default function ResultsPage() {
   );
   const dogName = profileLabel(profile, profiles.findIndex((p) => p.id === activeId));
 
-  const set = (patch: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
+  const set = (patch: Partial<Draft>) => {
+    setFormError(null);
+    setDraft((d) => (d ? { ...d, ...patch } : d));
+  };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!draft) return;
-    const faults = parseNum(draft.faults);
-    save({
+    const parsed = parseResultNumbers(draft);
+    const error = !draft.competitionName.trim()
+      ? { field: "competitionName", message: "Ange tävlingens namn." }
+      : parsed.error;
+    if (error) {
+      setFormError(error);
+      (formRef.current?.elements.namedItem(error.field) as HTMLElement | null)?.focus();
+      return;
+    }
+    if (!parsed.values) return;
+    try {
+      save({
       id: draft.id ?? newResultId(),
       dogId: draft.dogId ?? activeId,
       date: draft.date,
@@ -175,47 +191,53 @@ export default function ResultsPage() {
       ...(draft.competitionKey ? { competitionKey: draft.competitionKey } : {}),
       discipline: draft.discipline,
       level: draft.level,
-      faults: draft.disqualified ? null : faults,
+      faults: parsed.values.faults,
       disqualified: draft.disqualified,
-      timeSec: parseNum(draft.timeSec),
-      placement: draft.disqualified ? null : parseNum(draft.placement),
-      starters: parseNum(draft.starters),
+      timeSec: parsed.values.timeSec,
+      placement: parsed.values.placement,
+      starters: parsed.values.starters,
       merit: !draft.disqualified && draft.merit,
       ...(draft.judge.trim() ? { judge: draft.judge.trim() } : {}),
       ...(draft.notes.trim() ? { notes: draft.notes.trim() } : {}),
       updatedAt: 0,
-    });
-    setDraft(null);
+      });
+      setDraft(null);
+      setFormError(null);
+      toast.success("Loppet är sparat i den här webbläsaren.");
+    } catch (error) {
+      setFormError({ field: "", message: error instanceof Error ? error.message : "Kunde inte spara loppet. Försök igen." });
+    }
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="am-personal min-h-screen bg-paper text-ink">
       <Seo
         {...seoProps(PAGE_SEO.results)}
       />
       <SiteNav />
-      <PageHero kicker="Resultat & meriter" title="Varje lopp räknas.">
-        Logga loppen efter tävlingen och se direkt hur det går: felfria lopp, placeringar, bästa tider och
-        hur nära ni är nästa klass. Allt sparas i den här webbläsaren — inget konto behövs.
+      <PageHero kicker="Mitt AgilityManager" title="Mina resultat">
+        Följ loppen, felfria starter och vägen till nästa klass.
+        Resultaten sparas i den här webbläsaren.
       </PageHero>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+      <main className="am-content">
         {/* ── Välj hund ── */}
         <Reveal>
+          {dogStorageError && <DogProfileStorageNotice onRetry={retrySaveDogProfile} />}
           <div className="flex flex-wrap items-center gap-2">
             {profiles.map((p, i) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => {
-                  if (p.id !== activeId) setDraft(null);
+                  if (p.id !== activeId) { setDraft(null); setFormError(null); }
                   select(p.id);
                 }}
                 aria-pressed={p.id === activeId}
-                className={`min-h-11 rounded-full border-2 px-5 py-2 text-sm font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
                   p.id === activeId
-                    ? "border-ink bg-ink text-paper shadow-hard-sm"
-                    : "border-ink/15 bg-paper text-ink hover:border-ink"
+                    ? "border-ink/15 bg-ink text-paper "
+                    : "border-ink/15 bg-paper text-ink hover:border-ink/15"
                 }`}
               >
                 {profileLabel(p, i)}
@@ -223,10 +245,11 @@ export default function ResultsPage() {
             ))}
             <Link
               to="/tavlingar"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-forest hover:text-tang"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-forest hover:text-ink"
             >
               Hantera hundar <ArrowRight className="h-4 w-4" />
             </Link>
+            {!draft && <button type="button" onClick={() => { setFormError(null); setDraft(emptyDraft(profile)); }} className="am-button am-button-primary ml-auto"><Plus size={17} aria-hidden />Logga lopp</button>}
           </div>
           {!profile.name.trim() && (
             <label className="mt-4 block max-w-sm">
@@ -258,13 +281,16 @@ export default function ResultsPage() {
         {/* ── Mot nästa klass ── */}
         <Reveal className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-4xl tracking-wide">Mot nästa klass</h2>
-            <label className="flex items-center gap-2 text-sm font-semibold text-ink/75">
+            <h2 className="text-2xl font-medium tracking-tight">Mot nästa klass</h2>
+            <label className="flex items-center gap-2 text-sm font-medium text-ink/75">
               Meriter för uppflyttning
               <select
                 value={store.meritTarget}
-                onChange={(e) => setMeritTarget(Number(e.target.value))}
-                className="rounded-full border-2 border-ink/15 bg-paper px-3 py-1.5 font-bold text-ink hover:border-ink"
+                onChange={(e) => {
+                  try { setMeritTarget(Number(e.target.value)); }
+                  catch (error) { toast.error(error instanceof Error ? error.message : "Kunde inte spara målet."); }
+                }}
+                className="min-h-11 rounded-xl border border-ink/15 bg-white px-3 py-1.5 font-medium text-ink hover:border-ink/40"
               >
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>{n}</option>
@@ -272,16 +298,16 @@ export default function ResultsPage() {
               </select>
             </label>
           </div>
-          <p className="mt-2 max-w-2xl text-sm font-semibold text-ink/75">
+          <p className="mt-2 max-w-2xl text-sm font-medium text-ink/75">
             Markera ett lopp som merit när det gav en pinne. Kraven kan ändras mellan regelversioner — kontrollera
             alltid i{" "}
-            <a href={RULES_URL} target="_blank" rel="noopener noreferrer" className="text-forest underline hover:text-tang">
+            <a href={RULES_URL} target="_blank" rel="noopener noreferrer" className="text-forest underline hover:text-ink">
               SAgiK:s regler
             </a>
             .
           </p>
           {progress.length === 0 ? (
-            <p className="mt-4 rounded-3xl border-2 border-dashed border-ink/20 bg-cream/50 p-6 text-sm font-semibold text-ink/75">
+            <p className="mt-4 rounded-[14px] border border-dashed border-ink/20 bg-cream/50 p-6 text-sm font-medium text-ink/75">
               Här visas meriterna per klass när {dogName} har loggade lopp i klass 1 eller 2 (startklass–klass 2 i
               hoopers).
             </p>
@@ -291,14 +317,14 @@ export default function ResultsPage() {
                 const pct = Math.min(1, p.merits / p.target);
                 const next = nextLevel(p.discipline, p.level);
                 return (
-                  <div key={`${p.discipline}|${p.level}`} className="rounded-3xl border-2 border-ink bg-[#FCFAF4] p-5 shadow-hard-sm">
+                  <div key={`${p.discipline}|${p.level}`} className="rounded-[14px] border border-ink/15 bg-white p-5 ">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-bold">
+                      <p className="font-medium">
                         {disciplineLabel(p.discipline)} · {p.level}
                         {next && <span className="text-ink/75"> → {next}</span>}
                       </p>
                       {p.reached && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-paper">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-xs font-medium uppercase tracking-wider text-paper">
                           <Trophy className="h-3.5 w-3.5" aria-hidden /> Klart
                         </span>
                       )}
@@ -313,7 +339,7 @@ export default function ResultsPage() {
                     >
                       <div className="h-full rounded-full bg-forest transition-all" style={{ width: `${pct * 100}%` }} />
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-ink/75">
+                    <p className="mt-2 text-sm font-medium text-ink/75">
                       {p.reached
                         ? `${p.merits} meriter — dags att flytta upp${next ? ` till ${next}` : ""}!`
                         : `${p.merits} av ${p.target} meriter — ${p.target - p.merits} kvar`}
@@ -327,26 +353,18 @@ export default function ResultsPage() {
 
         {/* ── Logga lopp ── */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-4xl tracking-wide">Loppen</h2>
-          {!draft && (
-            <button
-              type="button"
-              onClick={() => setDraft(emptyDraft(profile))}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-tang px-6 py-2.5 text-sm font-bold shadow-hard-sm"
-            >
-              <Plus className="h-4 w-4" /> Logga lopp
-            </button>
-          )}
+          <h2 className="text-2xl font-medium tracking-tight">Loppen</h2>
+          <span className="text-sm text-ink/60">{runs.length} lopp</span>
         </div>
 
         {draft && (
           <form
             ref={formRef}
             onSubmit={onSubmit}
-            className="mt-6 scroll-mt-28 rounded-3xl border-2 border-ink bg-card p-5 shadow-hard sm:p-6"
+            className="mt-6 scroll-mt-28 rounded-[14px] border border-ink/15 bg-card p-5 sm:p-6"
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xl font-extrabold">{draft.id ? "Ändra lopp" : `Nytt lopp för ${dogName}`}</h3>
+              <h3 className="text-xl font-medium">{draft.id ? "Ändra lopp" : `Nytt lopp för ${dogName}`}</h3>
               <button
                 type="button"
                 onClick={() => setDraft(null)}
@@ -357,11 +375,16 @@ export default function ResultsPage() {
               </button>
             </div>
 
+            {formError && <p id="result-form-error" role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{formError.message}</p>}
+
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block sm:col-span-2">
                 <span className={labelClass}>Tävling</span>
                 <input
                   required
+                  name="competitionName"
+                  aria-invalid={formError?.field === "competitionName"}
+                  aria-describedby={formError?.field === "competitionName" ? "result-form-error" : undefined}
                   maxLength={200}
                   list="am-known-competitions"
                   value={draft.competitionName}
@@ -411,11 +434,14 @@ export default function ResultsPage() {
               <label className="block">
                 <span className={labelClass}>Fel</span>
                 <input
-                  inputMode="numeric"
+                  inputMode="decimal"
+                  name="faults"
+                  aria-invalid={formError?.field === "faults"}
+                  aria-describedby={formError?.field === "faults" ? "result-form-error" : undefined}
                   disabled={draft.disqualified}
                   value={draft.disqualified ? "" : draft.faults}
                   onChange={(e) => set({ faults: e.target.value })}
-                  placeholder="0"
+                  placeholder="T.ex. 0 eller 2,66"
                   className={`${inputClass} disabled:opacity-40`}
                 />
               </label>
@@ -423,6 +449,9 @@ export default function ResultsPage() {
                 <span className={labelClass}>Tid (sek)</span>
                 <input
                   inputMode="decimal"
+                  name="timeSec"
+                  aria-invalid={formError?.field === "timeSec"}
+                  aria-describedby={formError?.field === "timeSec" ? "result-form-error" : undefined}
                   value={draft.timeSec}
                   onChange={(e) => set({ timeSec: e.target.value })}
                   placeholder="T.ex. 38,52"
@@ -433,6 +462,9 @@ export default function ResultsPage() {
                 <span className={labelClass}>Placering</span>
                 <input
                   inputMode="numeric"
+                  name="placement"
+                  aria-invalid={formError?.field === "placement"}
+                  aria-describedby={formError?.field === "placement" ? "result-form-error" : undefined}
                   disabled={draft.disqualified}
                   value={draft.disqualified ? "" : draft.placement}
                   onChange={(e) => set({ placement: e.target.value })}
@@ -441,7 +473,9 @@ export default function ResultsPage() {
               </label>
               <label className="block">
                 <span className={labelClass}>Antal startande</span>
-                <input inputMode="numeric" value={draft.starters} onChange={(e) => set({ starters: e.target.value })} className={inputClass} />
+                <input name="starters" inputMode="numeric" value={draft.starters} onChange={(e) => set({ starters: e.target.value })} className={inputClass}
+                  aria-invalid={formError?.field === "starters"}
+                  aria-describedby={formError?.field === "starters" ? "result-form-error" : undefined} />
               </label>
               <label className="block sm:col-span-2">
                 <span className={labelClass}>Anteckning</span>
@@ -456,7 +490,7 @@ export default function ResultsPage() {
             </div>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold has-[:checked]:border-ember has-[:checked]:bg-ember/10">
+              <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-sm font-medium has-[:checked]:border-ember has-[:checked]:bg-ember/10">
                 <input
                   type="checkbox"
                   checked={draft.disqualified}
@@ -466,7 +500,7 @@ export default function ResultsPage() {
                 Diskad
               </label>
               <label
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-ink/15 px-4 py-2 text-sm font-bold has-[:checked]:border-forest has-[:checked]:bg-forest/10 ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-sm font-medium has-[:checked]:border-forest has-[:checked]:bg-forest/10 ${
                   draft.disqualified ? "pointer-events-none opacity-40" : ""
                 }`}
               >
@@ -484,14 +518,14 @@ export default function ResultsPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-ink px-6 py-2.5 text-sm font-bold text-paper shadow-hard-sm"
+                className="am-button am-button-dark"
               >
                 <Check className="h-4 w-4" /> {draft.id ? "Spara ändringar" : "Spara loppet"}
               </button>
               <button
                 type="button"
                 onClick={() => setDraft(null)}
-                className="inline-flex min-h-11 items-center rounded-full border-2 border-ink/15 px-5 py-2.5 text-sm font-bold text-ink/75 hover:border-ink hover:text-ink"
+                className="am-button am-button-secondary"
               >
                 Avbryt
               </button>
@@ -500,12 +534,12 @@ export default function ResultsPage() {
         )}
 
         {runs.length === 0 && !draft ? (
-          <div className="mt-6 rounded-3xl border-2 border-dashed border-ink/20 bg-cream/50 p-10 text-center">
+          <div className="mt-6 rounded-[14px] border border-dashed border-ink/20 bg-cream/50 p-10 text-center">
             <Medal className="mx-auto h-8 w-8 text-forest" />
-            <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-relaxed text-ink/75">
+            <p className="mx-auto mt-3 max-w-md text-sm font-medium leading-relaxed text-ink/75">
               Inga lopp loggade för {dogName} än. Logga första loppet här, eller tryck på "Logga resultat" på en
               tävling i{" "}
-              <Link to="/tavlingar" className="text-forest underline hover:text-tang">tävlingskalendern</Link>.
+              <Link to="/tavlingar" className="text-forest underline hover:text-ink">tävlingskalendern</Link>.
             </p>
           </div>
         ) : (
@@ -513,23 +547,23 @@ export default function ResultsPage() {
             {runs.map((r) => (
               <li
                 key={r.id}
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-3xl border-2 border-ink/15 bg-[#FCFAF4] p-4 sm:p-5"
+                className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[14px] border border-ink/15 bg-white p-4 sm:p-5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold [overflow-wrap:anywhere]">{r.competitionName}</p>
-                  <p className="text-sm font-semibold text-ink/75">
+                  <p className="font-medium [overflow-wrap:anywhere]">{r.competitionName}</p>
+                  <p className="text-sm font-medium text-ink/75">
                     {fmtDate(r.date)} · {disciplineLabel(r.discipline)} {r.level}
                     {r.judge ? ` · ${r.judge}` : ""}
                   </p>
                   {r.notes && <p className="mt-1 text-sm text-ink/65 [overflow-wrap:anywhere]">{r.notes}</p>}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {r.disqualified ? (
                     <span className="rounded-full bg-ember/10 px-3 py-1 text-ember">Disk</span>
                   ) : (
                     r.faults !== null && (
                       <span className={`rounded-full px-3 py-1 ${isClean(r) ? "bg-forest/10 text-forest" : "bg-ink/5 text-ink/70"}`}>
-                        {isClean(r) ? "Felfri" : `${r.faults} fel`}
+                        {isClean(r) ? "Felfri" : `${r.faults.toLocaleString("sv-SE")} fel`}
                       </span>
                     )
                   )}
@@ -539,7 +573,7 @@ export default function ResultsPage() {
                     </span>
                   )}
                   {r.placement !== null && (
-                    <span className="rounded-full bg-tang/15 px-3 py-1 text-ember">
+                    <span className="rounded-full bg-tang/30 px-3 py-1 text-ink">
                       {ordinal(r.placement)}{r.starters ? ` av ${r.starters}` : ""}
                     </span>
                   )}
@@ -552,7 +586,7 @@ export default function ResultsPage() {
                 <div className="flex gap-1">
                   <button
                     type="button"
-                    onClick={() => setDraft(draftFromRun(r))}
+                    onClick={() => { setFormError(null); setDraft(draftFromRun(r)); }}
                     aria-label={`Ändra loppet ${r.competitionName} ${r.date}`}
                     className="grid h-11 w-11 place-items-center rounded-full text-ink/75 hover:bg-ink/5 hover:text-ink"
                   >
@@ -562,8 +596,11 @@ export default function ResultsPage() {
                     type="button"
                     onClick={() => {
                       if (window.confirm(`Ta bort loppet ${r.competitionName} (${fmtDate(r.date)})?`)) {
-                        remove(r.id);
-                        if (draft?.id === r.id) setDraft(null);
+                        try {
+                          remove(r.id);
+                          if (draft?.id === r.id) setDraft(null);
+                          toast.success("Loppet är borttaget.");
+                        } catch (error) { toast.error(error instanceof Error ? error.message : "Kunde inte ta bort loppet."); }
                       }
                     }}
                     aria-label={`Ta bort loppet ${r.competitionName} ${r.date}`}
@@ -576,7 +613,7 @@ export default function ResultsPage() {
             ))}
           </ul>
         )}
-      </section>
+      </main>
       <SiteFooter />
     </div>
   );

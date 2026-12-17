@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   emptyResultStore,
   isClean,
@@ -10,8 +10,11 @@ import {
   sanitizeResultStore,
   statsFor,
   upsertResult,
+  writeResultStore,
   type RunResult,
 } from "./dogResults";
+
+afterEach(() => vi.unstubAllGlobals());
 
 function run(patch: Partial<RunResult> = {}): RunResult {
   return {
@@ -54,6 +57,7 @@ describe("sanitizeResult", () => {
     expect(r?.timeSec).toBe(41.27);
     expect(r?.faults).toBeNull();
     expect(r?.placement).toBeNull();
+    expect(sanitizeResult({ ...run(), faults: "2,66" })?.faults).toBe(2.66);
   });
 
   it("faller tillbaka till giltig disciplin och klass", () => {
@@ -95,6 +99,18 @@ describe("upsertResult / removeResult", () => {
     expect(store.results[0]).toMatchObject({ faults: 5, updatedAt: 20 });
     store = removeResult(store, "a");
     expect(store.results).toHaveLength(0);
+  });
+});
+
+describe("result storage", () => {
+  it("reports a failed write without telling other views to replace their results", () => {
+    const dispatchEvent = vi.fn();
+    vi.stubGlobal("window", {
+      localStorage: { setItem: () => { throw new Error("Quota exceeded"); } },
+      dispatchEvent,
+    });
+    expect(() => writeResultStore({ meritTarget: 3, results: [run()] })).toThrow("Kunde inte spara");
+    expect(dispatchEvent).not.toHaveBeenCalled();
   });
 });
 

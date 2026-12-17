@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgilityManager — Gratis banplanerare &amp; svenska tävlingskalendern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #f6f5f0;
+      --surface-white: #ffffff;
+      --surface-pale: #f8f8f8;
+      --surface-stone: #e4e3de;
+      --surface-forest: #123e36;
+      --surface-charcoal: #303030;
+      --surface-yellow: #ffda43;
+      --surface-yellow-hover: #fde86a;
+      --border-yellow: #e9d64f;
+      --border-hairline: #dddddd;
+      --border-strong: #cccccc;
+      --ink-primary: #080808;
+      --ink-dark: #161616;
+      --ink-secondary: #454545;
+      --ink-muted: #777777;
+      --ink-subtle: #888888;
+      --ink-white: #ffffff;
+      --avatar-ground: #d9d9d9;
+
+      --radius-sm: 8px;
+      --radius-btn: 12px;
+      --radius-card: 14px;
+      --radius-panel: 22px;
+      --radius-pill: 999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-primary);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 75px;
+      background-color: var(--bg-cream);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-btn {
+      position: relative;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      padding: 8px 0;
+      transition: color 180ms ease;
+    }
+
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 2px;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .nav-btn:hover,
+    .nav-btn.is-active {
+      color: var(--ink-primary);
+    }
+
+    .nav-btn:hover::after,
+    .nav-btn.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-btn.is-active {
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Main Workspace Container */
+    .workspace {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* Page Header / Hero */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy {
+      max-width: 600px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--surface-forest);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 44px;
+      line-height: 1.12;
+      font-weight: 400;
+      letter-spacing: -0.6px;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin-top: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-yellow);
+      border: 1px solid var(--border-yellow);
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--surface-yellow-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary-sm {
+      padding: 9px 15px;
+      font-size: 13px;
+      gap: 7px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 20px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-charcoal);
+      border: 1px solid var(--surface-charcoal);
+      color: var(--ink-white);
+      font-size: 15px;
+      font-weight: 500;
+      transition: opacity 150ms ease, transform 120ms ease;
+    }
+
+    .btn-dark:hover {
+      opacity: 0.92;
+    }
+
+    .btn-dark:active {
+      transform: scale(0.98);
+    }
+
+    .icon-sm {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .icon-xs {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Arrow Circle (Signature Component) */
+    .arrow-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 200ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+    }
+
+    .card-interactive:hover .arrow-circle {
+      transform: translateX(4px);
+    }
+
+    /* Bento Grid */
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .bento-bottom {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .card {
+      border-radius: var(--radius-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: cardDeal 480ms var(--ease-out) both;
+    }
+
+    .bento-top .card:nth-child(2) {
+      animation-delay: 70ms;
+    }
+
+    .bento-bottom .card:nth-child(1) {
+      animation-delay: 130ms;
+    }
+
+    .bento-bottom .card:nth-child(2) {
+      animation-delay: 190ms;
+    }
+
+    @keyframes cardDeal {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-forest {
+      background-color: var(--surface-forest);
+      color: var(--ink-white);
+      min-height: 256px;
+      cursor: pointer;
+    }
+
+    .card-yellow {
+      background-color: var(--surface-yellow);
+      border: 1px solid var(--border-yellow);
+      color: var(--ink-primary);
+      min-height: 256px;
+      cursor: pointer;
+    }
+
+    .card-white {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .card-stone {
+      background-color: var(--surface-stone);
+      color: var(--ink-primary);
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .hero-comp-title {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .hero-comp-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+      opacity: 0.9;
+      flex-wrap: wrap;
+    }
+
+    .hero-comp-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-foot {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tag-stack {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .forest-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: var(--ink-white);
+    }
+
+    .big-stat {
+      font-size: 52px;
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .big-stat-label {
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .card-foot-meta {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    /* Section Headers inside Cards */
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+    }
+
+    .text-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .text-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Course Library List */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .course-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+
+    .course-row:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .course-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .course-row:hover .row-title {
+      text-decoration: underline;
+    }
+
+    .course-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background-color: var(--bg-cream);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--surface-forest);
+      flex-shrink: 0;
+    }
+
+    .row-main {
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .place-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .place-tag.is-highlight {
+      background-color: var(--surface-yellow);
+      border-color: var(--border-yellow);
+    }
+
+    .open-hint {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    /* Feature List inside Stone Card */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-cream);
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--surface-forest);
+      flex-shrink: 0;
+    }
+
+    .training-strip {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      gap: 10px;
+    }
+
+    /* Section Block Headers */
+    .section-block {
+      margin-bottom: 56px;
+      scroll-margin-top: 96px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      color: var(--ink-primary);
+    }
+
+    .section-sub {
+      margin-top: 5px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Course Planner Preview */
+    .planner-shell {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .planner-toolbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      background-color: var(--surface-pale);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-stone);
+    }
+
+    .seg-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--surface-white);
+      color: var(--ink-primary);
+    }
+
+    .tool-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-white);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .pill-btn.is-active {
+      background-color: var(--surface-charcoal);
+      border-color: var(--surface-charcoal);
+      color: var(--ink-white);
+    }
+
+    .planner-canvas-wrap {
+      padding: 20px;
+      background-color: var(--surface-white);
+    }
+
+    .planner-canvas {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background-color: #fbfaf6;
+      background-image:
+        linear-gradient(to right, rgba(18, 62, 54, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 62, 54, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      pointer-events: none;
+    }
+
+    .canvas-dim {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .obstacle-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px 6px 7px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-forest);
+      color: var(--ink-white);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(8, 8, 8, 0.12);
+      pointer-events: none;
+      animation: nodePop 180ms var(--ease-out) both;
+    }
+
+    .obstacle-node.is-hoopers {
+      background-color: var(--surface-charcoal);
+    }
+
+    .obstacle-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--surface-yellow);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes nodePop {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .planner-svg-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .planner-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Filter Bar & Calendar List */
+    .filter-bar {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .filter-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .class-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .comp-list {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: 62px 1fr auto auto 28px;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .comp-row:first-child {
+      border-top: none;
+    }
+
+    .comp-row:hover {
+      background-color: var(--surface-pale);
+    }
+
+    .date-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background-color: var(--bg-cream);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .date-badge strong {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .date-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .comp-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .comp-class {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-oppen {
+      background-color: var(--surface-yellow);
+      color: var(--ink-primary);
+    }
+
+    .status-snart {
+      background-color: var(--surface-stone);
+      color: var(--ink-primary);
+    }
+
+    .status-hoopers {
+      background-color: var(--surface-forest);
+      color: var(--ink-white);
+    }
+
+    .empty-state {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Slide-over Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(8, 8, 8, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background-color: var(--bg-cream);
+      border-left: 1px solid var(--border-hairline);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 280ms var(--ease-out);
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-title {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-club {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+    }
+
+    .drawer-facts {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 6px 18px;
+      margin-bottom: 24px;
+    }
+
+    .fact-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 14px;
+    }
+
+    .fact-row:first-child {
+      border-top: none;
+    }
+
+    .fact-label {
+      color: var(--ink-muted);
+    }
+
+    .fact-val {
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: right;
+    }
+
+    .drawer-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 20px;
+    }
+
+    .drawer-actions .btn-primary,
+    .drawer-actions .btn-secondary {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .topbar {
+        padding: 14px 20px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 18px;
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 10px;
+        overflow-x: auto;
+      }
+
+      .workspace {
+        padding: 28px 16px 64px;
+      }
+
+      .page-title {
+        font-size: 34px;
+      }
+
+      .bento-top,
+      .bento-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-row {
+        grid-template-columns: 54px 1fr auto;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .comp-class,
+      .comp-chevron {
+        display: none;
+      }
+
+      .course-row {
+        grid-template-columns: 40px 1fr auto;
+      }
+
+      .open-hint {
+        display: none;
+      }
+
+      .site-footer {
+        padding: 24px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <a href="#" class="brand" aria-label="AgilityManager startsida">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="#080808" stroke-width="2.2" />
+        <path d="M12 22C12 16.5 15 12 19.5 12C22.5 12 24.5 14 24.5 16.8C24.5 19.5 22 21.5 18.5 21.5C16.2 21.5 14.8 20.2 14.8 18.4C14.8 16.6 16.2 15.4 18 15.4C19.8 15.4 21 16.8 21 18.8C21 21.5 22.8 23.2 25 23.2" stroke="#080808" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <span>agilitymanager</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Huvudmeny">
+      <a href="#banplanerare" class="nav-btn">Banplanerare</a>
+      <a href="#tavlingskalender" class="nav-btn">Tävlingskalender</a>
+      <a href="#banbibliotek" class="nav-btn">Banbibliotek</a>
+      <a href="#traning-resultat" class="nav-btn">Träning &amp; resultat</a>
+    </nav>
+
+    <div class="topbar-right">
+      <button type="button" class="btn-secondary" id="loginBtn">Logga in</button>
+      <a href="#banplanerare" class="btn-primary btn-primary-sm">
+        <span>Rita bana</span>
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- HERO HEADER -->
+    <section class="page-header" aria-label="Introduktion">
+      <div class="hero-copy">
+        <div class="hero-pill">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span>Gratis banplanerare utan konto · Svenska tävlingskalendern</span>
+        </div>
+        <h1 class="page-title">Planera banor. Hitta tävlingar.</h1>
+        <p class="page-subtitle">
+          Allt för agility och hoopers på ett ställe — rita banor direkt i webbläsaren, sök bland svenska tävlingar och logga din träning.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#banplanerare" class="btn-primary">
+          <span>Börja rita en bana</span>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#tavlingskalender" class="btn-dark">
+          <span>Hitta tävling</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- TOP BENTO ROW: THE TWO PRIMARY PATHWAYS -->
+    <div class="bento-top">
+      <!-- Lead Card: Free Course Planner -->
+      <a href="#banplanerare" class="card card-forest card-interactive" aria-label="Börja rita en bana i banplaneraren">
+        <div>
+          <div class="card-kicker">Gratis banplanerare · Inget konto krävs</div>
+          <h2 class="hero-comp-title">Rita agility- och hoopersbanor</h2>
+          <div class="hero-comp-meta">
+            <span>
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+              </svg>
+              Skalenligt rutnät
+            </span>
+            <span>
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              Skriv ut som PDF
+            </span>
+            <span>Dela med träningsgruppen</span>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <div class="tag-stack">
+            <span class="forest-pill">Agility</span>
+            <span class="forest-pill">Hoopers</span>
+            <span class="forest-pill">Gratis</span>
+          </div>
+          <span class="arrow-circle" aria-hidden="true">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- Highlight Card: Swedish Competition Calendar -->
+      <a href="#tavlingskalender" class="card card-yellow card-interactive" aria-label="Gå till svenska tävlingskalendern">
+        <div>
+          <div class="card-kicker">Svenska tävlingskalendern</div>
+          <div class="big-stat">142</div>
+          <p class="big-stat-label">kommande tävlingar att söka och filtrera i hela Sverige</p>
+        </div>
+
+        <div class="card-foot">
+          <span class="card-foot-meta">Uppdateras automatiskt</span>
+          <span class="arrow-circle" aria-hidden="true">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <!-- BOTTOM BENTO ROW: BANBIBLIOTEK + TRÄNING & RESULTATLOGG -->
+    <div class="bento-bottom">
+      <!-- Banbibliotek -->
+      <section class="card card-white" id="banbibliotek" aria-label="Banbibliotek">
+        <div class="card-head">
+          <h2 class="card-title">Banbibliotek</h2>
+          <a href="#banplanerare" class="text-link">
+            Öppna i planeraren
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="course-list">
+          <div class="course-row" data-preset="agility-kval" tabindex="0" role="button" aria-label="Ladda Kvalbana Hopp Klass 2 i banplaneraren">
+            <div class="course-thumb" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 18c4-12 12-12 16 0"></path>
+                <circle cx="4" cy="18" r="1.5"></circle>
+                <circle cx="20" cy="18" r="1.5"></circle>
+              </svg>
+            </div>
+            <div class="row-main">
+              <div class="row-title">Kvalbana Hopp · Klass 2</div>
+              <div class="row-sub">18 hinder · 15×30 m · Snabb linje</div>
+            </div>
+            <span class="place-tag is-highlight">Agility</span>
+            <span class="open-hint">Ladda →</span>
+          </div>
+
+          <div class="course-row" data-preset="hoopers-flyt" tabindex="0" role="button" aria-label="Ladda Flyt och svängar i banplaneraren">
+            <div class="course-thumb" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 19V11a7 7 0 0 1 14 0v8"></path>
+              </svg>
+            </div>
+            <div class="row-main">
+              <div class="row-title">Flyt &amp; svängar · Nybörjare</div>
+              <div class="row-sub">12 hinder · 20×30 m · Hoopers &amp; tunnor</div>
+            </div>
+            <span class="place-tag">Hoopers</span>
+            <span class="open-hint">Ladda →</span>
+          </div>
+
+          <div class="course-row" data-preset="agility-slalom" tabindex="0" role="button" aria-label="Ladda Slalom och kontaktfält i banplaneraren">
+            <div class="course-thumb" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 16 9 8 15 16 20 8"></polyline>
+              </svg>
+            </div>
+            <div class="row-main">
+              <div class="row-title">Slalom &amp; kontaktfält · Klass 3</div>
+              <div class="row-sub">20 hinder · 20×40 m · Teknisk sekvens</div>
+            </div>
+            <span class="place-tag">Agility</span>
+            <span class="open-hint">Ladda →</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Träning & resultatlogg -->
+      <section class="card card-stone" id="traning-resultat" aria-label="Träning och resultatlogg">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">Träning &amp; resultatlogg</h2>
+          </div>
+
+          <div class="feature-list">
+            <div class="feature-row">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="row-title">Resultatlogg per hund</div>
+                <div class="row-sub">Spara placeringar, fel och snittpoäng</div>
+              </div>
+            </div>
+
+            <div class="feature-row">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div>
+                <div class="row-title">Träningsdagbok</div>
+                <div class="row-sub">Planera pass, tränare och egna banor</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="training-strip">
+          <span>Gratis konto</span>
+          <strong>Synkar i mobil &amp; dator</strong>
+        </div>
+      </section>
+    </div>
+
+    <!-- INTERACTIVE SECTION 1: PROVA BANPLANERAREN DIREKT -->
+    <section class="section-block" id="banplanerare" aria-label="Banplanerare">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Prova banplaneraren direkt</h2>
+          <p class="section-sub">Välj gren och klicka på planen för att placera ut hinder — helt utan konto.</p>
+        </div>
+        <button type="button" class="btn-secondary" id="clearCanvasBtn">Rensa plan</button>
+      </div>
+
+      <div class="planner-shell">
+        <div class="planner-toolbar">
+          <div class="segmented" role="tablist" aria-label="Välj gren">
+            <button type="button" class="seg-btn is-active" data-sport="agility" role="tab" aria-selected="true">Agility</button>
+            <button type="button" class="seg-btn" data-sport="hoopers" role="tab" aria-selected="false">Hoopers</button>
+          </div>
+
+          <div class="tool-pills" id="obstaclePalette" role="group" aria-label="Välj hinder">
+            <button type="button" class="pill-btn is-active" data-tool="Hopp">Hopp</button>
+            <button type="button" class="pill-btn" data-tool="Tunnel">Tunnel</button>
+            <button type="button" class="pill-btn" data-tool="Slalom">Slalom</button>
+            <button type="button" class="pill-btn" data-tool="Balans">Balans</button>
+          </div>
+        </div>
+
+        <div class="planner-canvas-wrap">
+          <div class="planner-canvas" id="plannerCanvas" aria-label="Interaktiv banplan, klicka för att lägga till hinder">
+            <svg class="planner-svg-lines" id="plannerLines" aria-hidden="true"></svg>
+            <div id="plannerNodes"></div>
+            <span class="canvas-dim" id="canvasDim">20 × 40 m · Agility</span>
+            <span class="canvas-hint">Klicka på planen för att placera ut valt hinder</span>
+          </div>
+        </div>
+
+        <div class="planner-footer">
+          <span id="obstacleCountText">4 hinder utplacerade · Inget konto krävs</span>
+          <button type="button" class="btn-primary btn-primary-sm" id="openFullPlannerBtn">
+            <span>Öppna hela banplaneraren</span>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SECTION 2: SVENSKA TÄVLINGSKALENDERN -->
+    <section class="section-block" id="tavlingskalender" aria-label="Svenska tävlingskalendern">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Hitta en tävling</h2>
+          <p class="section-sub">Svenska tävlingskalendern för agility och hoopers — filtrera på län och klass.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <label class="search-box">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="calSearch" placeholder="Sök tävling, klubb eller ort..." aria-label="Sök tävling" />
+        </label>
+
+        <select class="filter-select" id="regionSelect" aria-label="Välj län">
+          <option value="alla">Alla län</option>
+          <option value="Uppsala">Uppsala</option>
+          <option value="Stockholm">Stockholm</option>
+          <option value="Västra Götaland">Västra Götaland</option>
+          <option value="Skåne">Skåne</option>
+        </select>
+
+        <div class="class-pills" role="group" aria-label="Filtrera på klass">
+          <button type="button" class="pill-btn is-active" data-klass="alla">Alla</button>
+          <button type="button" class="pill-btn" data-klass="Klass 1">Klass 1</button>
+          <button type="button" class="pill-btn" data-klass="Klass 2">Klass 2</button>
+          <button type="button" class="pill-btn" data-klass="Klass 3">Klass 3</button>
+          <button type="button" class="pill-btn" data-klass="Hoopers">Hoopers</button>
+        </div>
+      </div>
+
+      <div id="calendarContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="#080808" stroke-width="2.2" />
+        <path d="M12 22C12 16.5 15 12 19.5 12C22.5 12 24.5 14 24.5 16.8C24.5 19.5 22 21.5 18.5 21.5C16.2 21.5 14.8 20.2 14.8 18.4C14.8 16.6 16.2 15.4 18 15.4C19.8 15.4 21 16.8 21 18.8C21 21.5 22.8 23.2 25 23.2" stroke="#080808" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <span>agilitymanager</span>
+    </div>
+
+    <div class="footer-links">
+      <a href="#banplanerare">Banplanerare</a>
+      <a href="#tavlingskalender">Tävlingskalender</a>
+      <a href="#banbibliotek">Banbibliotek</a>
+      <a href="#traning-resultat">Träning &amp; resultat</a>
+    </div>
+
+    <span>Gratis för svenska agility- och hoopersförare</span>
+  </footer>
+
+  <!-- Slide-over Competition Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="compDrawer" aria-hidden="true" aria-label="Tävlingsdetaljer">
+    <div class="drawer-top">
+      <span class="status-badge status-oppen" id="drawerStatus">Öppen</span>
+      <button type="button" class="close-btn" id="closeDrawerBtn" aria-label="Stäng">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <h2 class="drawer-title" id="drawerTitle">Sommartävling 2024</h2>
+    <p class="drawer-club" id="drawerClub">Uppsala BK · Uppsala</p>
+
+    <div class="drawer-facts">
+      <div class="fact-row">
+        <span class="fact-label">Datum</span>
+        <span class="fact-val" id="drawerDate">31 aug 2024</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Klasser</span>
+        <span class="fact-val" id="drawerClasses">Klass 1, Klass 2, Klass 3</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Sista anmälan</span>
+        <span class="fact-val" id="drawerDeadline">25 aug 2024</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Underlag</span>
+        <span class="fact-val" id="drawerSurface">Gräs utomhus</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Källa</span>
+        <span class="fact-val">Svenska tävlingskalendern</span>
+      </div>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn-primary" id="drawerSaveBtn">Spara i min tävlingslista</button>
+      <button type="button" class="btn-secondary" id="drawerCloseSecondary">Stäng</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      /* ---------------- INTERACTIVE COURSE PLANNER ---------------- */
+      const palettes = {
+        agility: ["Hopp", "Tunnel", "Slalom", "Balans"],
+        hoopers: ["Hoop", "Tunna", "Tunnel", "Gate"]
+      };
+
+      const presets = {
+        "agility-kval": {
+          sport: "agility",
+          nodes: [
+            { x: 18, y: 72, label: "Hopp" },
+            { x: 38, y: 34, label: "Tunnel" },
+            { x: 64, y: 66, label: "Slalom" },
+            { x: 84, y: 30, label: "Hopp" }
+          ]
+        },
+        "hoopers-flyt": {
+          sport: "hoopers",
+          nodes: [
+            { x: 16, y: 65, label: "Hoop" },
+            { x: 38, y: 32, label: "Tunna" },
+            { x: 62, y: 35, label: "Hoop" },
+            { x: 82, y: 68, label: "Tunnel" }
+          ]
+        },
+        "agility-slalom": {
+          sport: "agility",
+          nodes: [
+            { x: 15, y: 34, label: "Hopp" },
+            { x: 36, y: 66, label: "Balans" },
+            { x: 60, y: 34, label: "Slalom" },
+            { x: 84, y: 64, label: "Tunnel" }
+          ]
+        }
+      };
+
+      let plannerState = {
+        sport: "agility",
+        tool: "Hopp",
+        nodes: presets["agility-kval"].nodes.map((n) => ({ ...n }))
+      };
+
+      const canvasEl = document.getElementById("plannerCanvas");
+      const nodesEl = document.getElementById("plannerNodes");
+      const linesEl = document.getElementById("plannerLines");
+      const paletteEl = document.getElementById("obstaclePalette");
+      const dimEl = document.getElementById("canvasDim");
+      const countEl = document.getElementById("obstacleCountText");
+
+      function renderPalette() {
+        const tools = palettes[plannerState.sport];
+        if (!tools.includes(plannerState.tool)) {
+          plannerState.tool = tools[0];
+        }
+        paletteEl.innerHTML = tools
+          .map(
+            (t) =>
+              `<button type="button" class="pill-btn ${plannerState.tool === t ? "is-active" : ""}" data-tool="${t}">${t}</button>`
+          )
+          .join("");
+
+        paletteEl.querySelectorAll("[data-tool]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            plannerState.tool = btn.dataset.tool;
+            renderPalette();
+          });
+        });
+      }
+
+      function renderCanvas() {
+        dimEl.textContent = plannerState.sport === "agility" ? "20 × 40 m · Agility" : "20 × 30 m · Hoopers";
+        const n = plannerState.nodes.length;
+        countEl.textContent = `${n} ${n === 1 ? "hinder" : "hinder"} utplacerade · Inget konto krävs`;
+
+        nodesEl.innerHTML = plannerState.nodes
+          .map(
+            (node, idx) => `
+            <div class="obstacle-node ${plannerState.sport === "hoopers" ? "is-hoopers" : ""}" style="left:${node.x}%; top:${node.y}%;">
+              <span class="obstacle-num">${idx + 1}</span>
+              <span>${node.label}</span>
+            </div>
+          `
+          )
+          .join("");
+
+        if (n > 1) {
+          const pts = plannerState.nodes
+            .map((node) => `${node.x}% ${node.y}%`)
+            .join(", ");
+          const segments = [];
+          for (let i = 0; i < n - 1; i++) {
+            const a = plannerState.nodes[i];
+            const b = plannerState.nodes[i + 1];
+            segments.push(
+              `<line x1="${a.x}%" y1="${a.y}%" x2="${b.x}%" y2="${b.y}%" stroke="#123e36" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="5 5" />`
+            );
+          }
+          linesEl.innerHTML = segments.join("");
+        } else {
+          linesEl.innerHTML = "";
+        }
+      }
+
+      canvasEl.addEventListener("click", (e) => {
+        const rect = canvasEl.getBoundingClientRect();
+        const x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+        const y = Math.max(14, Math.min(82, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+        plannerState.nodes.push({ x, y, label: plannerState.tool });
+        renderCanvas();
+      });
+
+      document.querySelectorAll("[data-sport]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          plannerState.sport = btn.dataset.sport;
+          document.querySelectorAll("[data-sport]").forEach((b) => {
+            b.classList.toggle("is-active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          renderPalette();
+          renderCanvas();
+        });
+      });
+
+      document.getElementById("clearCanvasBtn").addEventListener("click", () => {
+        plannerState.nodes = [];
+        renderCanvas();
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((row) => {
+        const loadPreset = () => {
+          const key = row.dataset.preset;
+          const preset = presets[key];
+          if (!preset) return;
+          plannerState.sport = preset.sport;
+          plannerState.nodes = preset.nodes.map((n) => ({ ...n }));
+          document.querySelectorAll("[data-sport]").forEach((b) => {
+            const match = b.dataset.sport === preset.sport;
+            b.classList.toggle("is-active", match);
+            b.setAttribute("aria-selected", match ? "true" : "false");
+          });
+          renderPalette();
+          renderCanvas();
+          document.getElementById("banplanerare").scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+        row.addEventListener("click", loadPreset);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            loadPreset();
+          }
+        });
+      });
+
+      renderPalette();
+      renderCanvas();
+
+      /* ---------------- SWEDISH COMPETITION CALENDAR ---------------- */
+      const competitions = [
+        {
+          id: "sommartavling-2024",
+          day: "31",
+          mon: "AUG",
+          fullDate: "31 aug 2024",
+          title: "Sommartävling 2024",
+          club: "Uppsala BK",
+          city: "Uppsala",
+          region: "Uppsala",
+          classes: ["Klass 1", "Klass 2", "Klass 3"],
+          classLabel: "Klass 1–3",
+          deadline: "25 aug 2024",
+          surface: "Gräs utomhus",
+          status: "Öppen"
+        },
+        {
+          id: "stockholm-open-sep",
+          day: "07",
+          mon: "SEP",
+          fullDate: "7 sep 2024",
+          title: "Stockholm Agility Open",
+          club: "Täby Hundsällskap",
+          city: "Täby",
+          region: "Stockholm",
+          classes: ["Klass 1", "Klass 2"],
+          classLabel: "Klass 1–2",
+          deadline: "1 sep 2024",
+          surface: "Konstgräs inomhus",
+          status: "Öppen"
+        },
+        {
+          id: "hosthoppet-goteborg",
+          day: "14",
+          mon: "SEP",
+          fullDate: "14 sep 2024",
+          title: "Hösthoppet 2024",
+          club: "Göteborgs BK",
+          city: "Göteborg",
+          region: "Västra Götaland",
+          classes: ["Klass 2", "Klass 3"],
+          classLabel: "Klass 2–3",
+          deadline: "4 sep 2024",
+          surface: "Gräs utomhus",
+          status: "Stänger snart"
+        },
+        {
+          id: "skane-hoopers-sep",
+          day: "21",
+          mon: "SEP",
+          fullDate: "21 sep 2024",
+          title: "Skåne Hoopers Cup",
+          club: "Malmö Agilityklubb",
+          city: "Malmö",
+          region: "Skåne",
+          classes: ["Hoopers"],
+          classLabel: "Hoopers",
+          deadline: "12 sep 2024",
+          surface: "Konstgräs",
+          status: "Hoopers"
+        },
+        {
+          id: "solna-kval-okt",
+          day: "28",
+          mon: "SEP",
+          fullDate: "28 sep 2024",
+          title: "SM-kval Höst",
+          club: "Solna-Sundbybergs BK",
+          city: "Solna",
+          region: "Stockholm",
+          classes: ["Klass 3"],
+          classLabel: "Klass 3",
+          deadline: "18 sep 2024",
+          surface: "Konstgräs inomhus",
+          status: "Öppen"
+        }
+      ];
+
+      let calState = {
+        search: "",
+        region: "alla",
+        klass: "alla",
+        activeCompId: null
+      };
+
+      const calendarContainer = document.getElementById("calendarContainer");
+
+      function statusClass(status) {
+        if (status === "Hoopers") return "status-hoopers";
+        if (status === "Öppen") return "status-oppen";
+        return "status-snart";
+      }
+
+      function renderCalendar() {
+        const q = calState.search.trim().toLowerCase();
+        const filtered = competitions.filter((c) => {
+          if (calState.region !== "alla" && c.region !== calState.region) return false;
+          if (calState.klass !== "alla" && !c.classes.includes(calState.klass)) return false;
+          if (q && !(c.title.toLowerCase().includes(q) || c.club.toLowerCase().includes(q) || c.city.toLowerCase().includes(q))) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          calendarContainer.innerHTML = '<div class="empty-state">Inga tävlingar matchar dina filter.</div>';
+          return;
+        }
+
+        const rows = filtered
+          .map(
+            (c) => `
+          <div class="comp-row" data-id="${c.id}" tabindex="0" role="button" aria-label="${c.title}, ${c.club}">
+            <div class="date-badge">
+              <strong>${c.day}</strong>
+              <span>${c.mon}</span>
+            </div>
+            <div class="row-main">
+              <div class="row-title">${c.title}</div>
+              <div class="comp-meta">
+                <span>${c.club} · ${c.city}</span>
+              </div>
+            </div>
+            <span class="comp-class">${c.classLabel}</span>
+            <span class="status-badge ${statusClass(c.status)}">${c.status}</span>
+            <svg class="icon-xs comp-chevron" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        `
+          )
+          .join("");
+
+        calendarContainer.innerHTML = `<div class="comp-list">${rows}</div>`;
+
+        calendarContainer.querySelectorAll(".comp-row").forEach((row) => {
+          row.addEventListener("click", () => openDrawer(row.dataset.id));
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openDrawer(row.dataset.id);
+            }
+          });
+        });
+      }
+
+      document.getElementById("calSearch").addEventListener("input", (e) => {
+        calState.search = e.target.value;
+        renderCalendar();
+      });
+
+      document.getElementById("regionSelect").addEventListener("change", (e) => {
+        calState.region = e.target.value;
+        renderCalendar();
+      });
+
+      document.querySelectorAll("[data-klass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          calState.klass = btn.dataset.klass;
+          document.querySelectorAll("[data-klass]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCalendar();
+        });
+      });
+
+      /* ---------------- DETAIL DRAWER ---------------- */
+      const drawer = document.getElementById("compDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      const drawerSaveBtn = document.getElementById("drawerSaveBtn");
+
+      function openDrawer(id) {
+        const comp = competitions.find((c) => c.id === id);
+        if (!comp) return;
+        calState.activeCompId = id;
+
+        const statusEl = document.getElementById("drawerStatus");
+        statusEl.textContent = comp.status;
+        statusEl.className = "status-badge " + statusClass(comp.status);
+
+        document.getElementById("drawerTitle").textContent = comp.title;
+        document.getElementById("drawerClub").textContent = comp.club + " · " + comp.city;
+        document.getElementById("drawerDate").textContent = comp.fullDate;
+        document.getElementById("drawerClasses").textContent = comp.classes.join(", ");
+        document.getElementById("drawerDeadline").textContent = comp.deadline;
+        document.getElementById("drawerSurface").textContent = comp.surface;
+
+        drawerSaveBtn.textContent = "Spara i min tävlingslista";
+        drawer.classList.add("is-open");
+        backdrop.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      document.getElementById("drawerCloseSecondary").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      drawerSaveBtn.addEventListener("click", () => {
+        drawerSaveBtn.textContent = "Sparad — logga in för att synka";
+      });
+
+      document.getElementById("loginBtn").addEventListener("click", () => {
+        document.getElementById("traning-resultat").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      document.getElementById("openFullPlannerBtn").addEventListener("click", () => {
+        canvasEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      renderCalendar();
+    })();
+  </script>
+</body>
+</html>

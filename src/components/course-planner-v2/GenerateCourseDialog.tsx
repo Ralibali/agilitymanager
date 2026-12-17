@@ -70,7 +70,7 @@ function Preview({ obstacles, w, h }: { obstacles: PlacedObstacle[]; w: number; 
       {obstacles.filter((o) => o.number != null).map((ob) => (
         <g key={`n${ob.id}`} transform={`translate(${ob.x + 0.95} ${ob.y - 0.95})`}>
           <circle r="0.62" fill="#161812" />
-          <text y="0.24" textAnchor="middle" fontSize="0.72" fontWeight="800" fill="#F6F1E7" fontFamily="Archivo, sans-serif">{ob.number}</text>
+          <text y="0.24" textAnchor="middle" fontSize="0.72" fontWeight="800" fill="#F6F1E7" fontFamily="Roboto, sans-serif">{ob.number}</text>
         </g>
       ))}
     </svg>

@@ -101,7 +101,9 @@ export function sanitizeResult(raw: unknown): RunResult | null {
     ...(competitionKey ? { competitionKey } : {}),
     discipline,
     level,
-    faults: num(r.faults, { max: 100, int: true }),
+    // SAgiK 2022–2026 §3.4: time penalties retain hundredths of a second.
+    // https://agilityklubben.se/wp-content/uploads/2022/02/REGLER_AGILITY-_TAVLINGAR_2022_2026.pdf
+    faults: num(r.faults, { max: 100 }),
     disqualified: r.disqualified === true,
     timeSec: num(r.timeSec, { max: 1000 }),
     placement: num(r.placement, { min: 1, max: 1000, int: true }),
@@ -237,7 +239,7 @@ export function writeResultStore(store: ResultStore): void {
   try {
     window.localStorage.setItem(STORE_KEY, JSON.stringify(store));
   } catch {
-    /* lagring kan vara blockerad – loggen fungerar ändå i sessionen */
+    throw new Error("Kunde inte spara resultatet i webbläsaren. Frigör utrymme eller tillåt lokal lagring och försök igen. Inget har ändrats.");
   }
   window.dispatchEvent(new CustomEvent(RESULTS_EVENT));
 }
@@ -258,8 +260,8 @@ export function useDogResults() {
   }, []);
 
   const commit = useCallback((next: ResultStore) => {
-    setStore(next);
     writeResultStore(next);
+    setStore(next);
   }, []);
 
   const save = useCallback((run: RunResult) => commit(upsertResult(readResultStore(), run)), [commit]);

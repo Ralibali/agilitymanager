@@ -58,3 +58,39 @@ test("editing and deleting keep each result tied to its dog", async ({ page }) =
   await expect(page.getByRole("button", { name: "Spara ändringar", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_dog_results")!).results.some((run: { id: string }) => run.id === "run-rio"))).toBe(false);
 });
+
+test("invalid numbers and failed storage keep the result form open", async ({ page }, testInfo) => {
+  await page.goto("/resultat", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Endast nödvändiga", exact: true }).click();
+  await page.getByRole("button", { name: "Logga lopp", exact: true }).click();
+  await page.getByLabel("Tävling", { exact: true }).fill("Resultat som ska sparas");
+  await page.getByLabel("Tid (sek)", { exact: true }).fill("fel värde");
+  await page.getByRole("button", { name: "Spara loppet", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Tid: ange" })).toBeVisible();
+  await expect(page.getByLabel("Tid (sek)", { exact: true })).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("am_dog_results"))).toBeNull();
+
+  await page.getByLabel("Tid (sek)", { exact: true }).fill("38,52");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Object.defineProperty(window, "restoreResultStorage", {
+      configurable: true,
+      value: () => { Storage.prototype.setItem = original; },
+    });
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "am_dog_results") throw new DOMException("Quota exceeded", "QuotaExceededError");
+      return original.call(this, key, value);
+    };
+  });
+  await page.getByRole("button", { name: "Spara loppet", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Kunde inte spara" })).toBeVisible();
+  await expect(page.getByLabel("Tävling", { exact: true })).toHaveValue("Resultat som ska sparas");
+  await expect(page.getByLabel("Tid (sek)", { exact: true })).toHaveValue("38,52");
+
+  await page.evaluate(() => (window as unknown as { restoreResultStorage: () => void }).restoreResultStorage());
+  await page.getByRole("button", { name: "Spara loppet", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Spara loppet", exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_dog_results")!).results[0]))
+    .toMatchObject({ competitionName: "Resultat som ska sparas", timeSec: 38.52, faults: null });
+  await page.screenshot({ path: testInfo.outputPath("results.png"), fullPage: true });
+});

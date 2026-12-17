@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   ArrowLeftRight, ArrowUpDown, BookOpen, Box, Check,
   ChevronDown, ChevronUp, ClipboardPaste, CloudCheck, Command, Copy, Download, Eraser, Footprints,
@@ -40,6 +40,7 @@ import { MAX_IMPORT_JSON_CHARS, parseCourseJson } from "@/features/course-planne
 import { clampArenaM, gridTicks } from "@/lib/courseSafety";
 import { instantiatePrebuilt, type PrebuiltCourse } from "@/features/course-planner-v2/templates";
 import { COURSE_BANK } from "@/features/course-planner-v2/courseBank";
+import { validCourseLink } from "@/features/training/trainingPlans";
 import type { LibraryCourse } from "@/features/course-planner-v2/library";
 import CourseLibraryDialog from "@/features/course-planner-v2/CourseLibraryDialog";
 import { CommandPalette, type PaletteCommand } from "@/components/course-planner-v2/CommandPalette";
@@ -351,8 +352,15 @@ function loadInitial(search: URLSearchParams): Draft {
 }
 
 export default function PlannerPage() {
-  const isMobile = useIsMobile();
   const [search] = useSearchParams();
+  // A client-side change of template is a new board, including its undo history.
+  const source = JSON.stringify(["bana", "template", "delad", "sport"].map((key) => search.get(key)));
+  return <PlannerEditor key={source} search={search} />;
+}
+
+function PlannerEditor({ search }: { search: URLSearchParams }) {
+  const isMobile = useIsMobile();
+  const navigate = useNavigate();
   const { profile: plannerProfile } = usePlannerProfile();
   const isExternalCopy = search.has("bana") || search.has("template") || search.has("delad");
   const [draft, setDraft] = useState<Draft>(() => loadInitial(search));
@@ -1877,6 +1885,25 @@ export default function PlannerPage() {
 
   const shareUrl_ = () =>
     `${window.location.origin}${window.location.pathname}?bana=${encodeCourse(draft)}`;
+
+  const planTraining = () => {
+    const templateKey = search.get("template");
+    if (templateKey && isExternalUnedited && !search.has("bana") && !search.has("delad") &&
+        COURSE_BANK.some((course) => course.key === templateKey)) {
+      void navigate(`/traning?template=${encodeURIComponent(templateKey)}`);
+      return;
+    }
+    const href = `/banplanerare?bana=${encodeCourse(draft)}`;
+    if (!validCourseLink(href)) {
+      toast.error("Banan är för stor för att länkas till ett träningspass. Exportera den som JSON.");
+      return;
+    }
+    // Preserve edits made during the autosave delay before leaving the editor.
+    if (!isExternalUnedited && !persistDraft(draft)) return;
+    void navigate("/traning", {
+      state: { trainingCourse: { name: name.trim().slice(0, 120) || "Min bana", href } },
+    });
+  };
   /**
    * QR-koden i PDF:erna: hela banan i länken när den ryms, annars den
    * publika banlänken (/bana/:id) om banan är delad.
@@ -2504,6 +2531,8 @@ export default function PlannerPage() {
               onSaveAs={handleSaveAs}
               onOpen={() => setOpenCourseOpen(true)}
               onNew={handleNewCourse}
+              onPlanTraining={planTraining}
+              canPlanTraining={obstacles.length > 0 && !loadingShared && !sharedFailed}
               dirty={dirty}
               lastSavedAt={lastSavedAt}
             />
@@ -2895,7 +2924,7 @@ export default function PlannerPage() {
                       />
                       <text
                         y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800"
-                        fill={level === "error" ? "#FFFFFF" : "#161812"} fontFamily="Archivo, sans-serif"
+                        fill={level === "error" ? "#FFFFFF" : "#161812"} fontFamily="Roboto, sans-serif"
                       >
                         {text}
                       </text>
@@ -2922,7 +2951,7 @@ export default function PlannerPage() {
                       data-obstacle-ref={ob.id}
                     >
                       <rect x={-width / 2} y={-r} width={width} height={2 * r} rx={r} fill={exerciseEditing && latest ? "#006937" : "#1D4ED8"} stroke="#F6F1E7" strokeWidth={0.08 * detail} />
-                      <text y={0.25 * detail} textAnchor="middle" fontSize={0.66 * detail} fontWeight="800" fill="#F6F1E7" fontFamily="Archivo, sans-serif">
+                      <text y={0.25 * detail} textAnchor="middle" fontSize={0.66 * detail} fontWeight="800" fill="#F6F1E7" fontFamily="Roboto, sans-serif">
                         {text}
                       </text>
                     </g>
@@ -2955,7 +2984,7 @@ export default function PlannerPage() {
                       <text
                         y={0.25 * detail} textAnchor="middle" fontSize={0.7 * detail} fontWeight="800"
                         fill={done === false ? "#161812" : "#F6F1E7"} fillOpacity={done === false ? 0.55 : 1}
-                        fontFamily="Archivo, sans-serif"
+                        fontFamily="Roboto, sans-serif"
                       >
                         {ob.number}
                       </text>
@@ -3036,7 +3065,7 @@ export default function PlannerPage() {
                       ))}
                       <g transform={`translate(${mx} ${my})`}>
                         <rect x={-pillW / 2} y={-pillH / 2} width={pillW} height={pillH} rx={pillH / 2} fill="#006937" />
-                        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F6F1E7" fontFamily="Archivo, sans-serif">
+                        <text y={fs * 0.36} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F6F1E7" fontFamily="Roboto, sans-serif">
                           {text}
                         </text>
                       </g>

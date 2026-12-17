@@ -30,6 +30,12 @@ export function validCourseLink(href: unknown): href is string {
     return false;
   }
 }
+export function parseTrainingCourse(raw: unknown): TrainingSession["course"] {
+  if (!raw || typeof raw !== "object") return null;
+  const course = raw as Record<string, unknown>;
+  if (!text(course.name, 120) || !validCourseLink(course.href)) return null;
+  return { name: course.name, href: course.href };
+}
 export function validVideoUrl(value: string): boolean {
   if (!value) return true;
   try {
@@ -61,13 +67,8 @@ export function parseSession(raw: unknown): TrainingSession | null {
     !validVideoUrl(x.videoUrl)
   )
     return null;
-  let course: TrainingSession["course"] = null;
-  if (x.course !== null) {
-    if (!x.course || typeof x.course !== "object") return null;
-    const c = x.course as Record<string, unknown>;
-    if (!text(c.name, 120) || !validCourseLink(c.href)) return null;
-    course = { name: c.name, href: c.href };
-  }
+  const course = parseTrainingCourse(x.course);
+  if (x.course !== null && !course) return null;
   return {
     id: x.id,
     title: x.title.trim(),

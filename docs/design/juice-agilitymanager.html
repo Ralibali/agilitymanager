@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agilitymanager — Översikt &amp; Tävlingskalender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #f6f5f0;
+      --surface-white: #ffffff;
+      --surface-pale: #f8f8f8;
+      --surface-stone: #e4e3de;
+      --surface-forest: #123e36;
+      --surface-charcoal: #303030;
+      --surface-yellow: #ffda43;
+      --surface-yellow-hover: #fde86a;
+      --border-yellow: #e9d64f;
+      --border-hairline: #dddddd;
+      --border-strong: #cccccc;
+      --ink-primary: #080808;
+      --ink-dark: #161616;
+      --ink-secondary: #454545;
+      --ink-muted: #777777;
+      --ink-subtle: #888888;
+      --ink-white: #ffffff;
+      --avatar-ground: #d9d9d9;
+
+      --radius-sm: 8px;
+      --radius-btn: 12px;
+      --radius-card: 14px;
+      --radius-panel: 22px;
+      --radius-pill: 999px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    /* Top App Navigation */
+    .topbar {
+      height: 75px;
+      background-color: var(--bg-cream);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-btn {
+      position: relative;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      padding: 8px 0;
+      transition: color 180ms ease;
+    }
+
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 2px;
+      width: 100%;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 180ms var(--ease-out);
+    }
+
+    .nav-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-btn:hover::after,
+    .nav-btn.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-btn.is-active {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--surface-forest);
+    }
+
+    .sync-pill.is-syncing .sync-dot {
+      background-color: var(--surface-yellow);
+      animation: pulse 700ms ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 12px 4px 4px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--avatar-ground);
+    }
+
+    /* Main Workspace Container */
+    .workspace {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 44px 24px 80px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.is-active {
+      display: block;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 40px;
+      line-height: 1.15;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-yellow);
+      border: 1px solid var(--border-yellow);
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--surface-yellow-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: border-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-charcoal);
+      border: 1px solid var(--surface-charcoal);
+      color: var(--ink-white);
+      font-size: 14px;
+      font-weight: 500;
+      transition: opacity 150ms ease, transform 120ms ease;
+    }
+
+    .btn-dark:active {
+      transform: scale(0.98);
+    }
+
+    .icon-sm {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .icon-xs {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Arrow Circle (Signature Juice-1 Component) */
+    .arrow-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 200ms var(--ease-out), background-color 200ms ease, color 200ms ease;
+    }
+
+    .card-interactive:hover .arrow-circle {
+      transform: translateX(4px);
+    }
+
+    /* Overview Grid */
+    .bento-top {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .bento-bottom {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      border-radius: var(--radius-card);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: cardDeal 480ms var(--ease-out) both;
+    }
+
+    .card:nth-child(2) {
+      animation-delay: 70ms;
+    }
+
+    .bento-bottom .card:nth-child(1) {
+      animation-delay: 130ms;
+    }
+
+    .bento-bottom .card:nth-child(2) {
+      animation-delay: 190ms;
+    }
+
+    @keyframes cardDeal {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-forest {
+      background-color: var(--surface-forest);
+      color: var(--ink-white);
+      min-height: 236px;
+      cursor: pointer;
+    }
+
+    .card-yellow {
+      background-color: var(--surface-yellow);
+      border: 1px solid var(--border-yellow);
+      color: var(--ink-primary);
+      min-height: 236px;
+      cursor: pointer;
+    }
+
+    .card-white {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+    }
+
+    .card-stone {
+      background-color: var(--surface-stone);
+      color: var(--ink-primary);
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .hero-comp-title {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .hero-comp-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+      opacity: 0.9;
+      flex-wrap: wrap;
+    }
+
+    .hero-comp-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-foot {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dog-stack {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dog-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 4px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.14);
+      font-size: 13px;
+      color: var(--ink-white);
+    }
+
+    .dog-pill img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--avatar-ground);
+    }
+
+    .big-stat {
+      font-size: 52px;
+      line-height: 1;
+      font-weight: 400;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .big-stat-label {
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .card-foot-meta {
+      font-size: 13px;
+      opacity: 0.78;
+    }
+
+    /* Section Headers inside Cards */
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.2px;
+    }
+
+    .text-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .text-link:hover {
+      color: var(--ink-primary);
+    }
+
+    /* Results Table / List */
+    .result-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 40px 1fr auto auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .result-row:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .result-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .dog-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: var(--avatar-ground);
+    }
+
+    .row-main {
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .place-tag {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      text-align: center;
+      min-width: 44px;
+    }
+
+    .place-tag.is-first {
+      background-color: var(--surface-yellow);
+      border-color: var(--border-yellow);
+    }
+
+    .points-val {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: right;
+      min-width: 56px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dogs Card */
+    .dog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dog-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background-color: var(--bg-cream);
+    }
+
+    .dog-row-stat {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .dog-row-stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dog-row-stat span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .training-strip {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* Calendar View */
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: var(--radius-btn);
+      background-color: var(--surface-stone);
+    }
+
+    .seg-btn {
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--surface-white);
+      color: var(--ink-primary);
+    }
+
+    .filter-bar {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .filter-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background-color: var(--surface-pale);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .class-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-white);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .pill-btn.is-active {
+      background-color: var(--surface-charcoal);
+      border-color: var(--surface-charcoal);
+      color: var(--ink-white);
+    }
+
+    /* Month Groups */
+    .month-group {
+      margin-bottom: 28px;
+    }
+
+    .month-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .comp-list {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: 62px 1fr auto auto 36px;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background-color 140ms ease;
+    }
+
+    .comp-row:first-child {
+      border-top: none;
+    }
+
+    .comp-row:hover {
+      background-color: var(--surface-pale);
+    }
+
+    .date-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background-color: var(--bg-cream);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .date-badge strong {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .date-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .comp-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .comp-class {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-badge {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-anmald {
+      background-color: var(--surface-forest);
+      color: var(--ink-white);
+    }
+
+    .status-oppen {
+      background-color: var(--surface-yellow);
+      color: var(--ink-primary);
+    }
+
+    .status-snart {
+      background-color: var(--surface-stone);
+      color: var(--ink-primary);
+    }
+
+    .save-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .save-btn:hover {
+      background-color: var(--surface-stone);
+      color: var(--ink-primary);
+    }
+
+    .save-btn.is-saved {
+      color: var(--ink-primary);
+    }
+
+    .empty-state {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+
+    /* Slide-over Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(8, 8, 8, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      background-color: var(--bg-cream);
+      border-left: 1px solid var(--border-hairline);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 280ms var(--ease-out);
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-title {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 400;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-club {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+    }
+
+    .drawer-facts {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 6px 18px;
+      margin-bottom: 24px;
+    }
+
+    .fact-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 14px;
+    }
+
+    .fact-row:first-child {
+      border-top: none;
+    }
+
+    .fact-label {
+      color: var(--ink-muted);
+    }
+
+    .fact-val {
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: right;
+    }
+
+    .drawer-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 20px;
+    }
+
+    .drawer-actions .btn-primary,
+    .drawer-actions .btn-secondary {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .topbar {
+        padding: 14px 20px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 20px;
+        border-top: 1px solid var(--border-hairline);
+        padding-top: 10px;
+      }
+
+      .workspace {
+        padding: 28px 16px 64px;
+      }
+
+      .page-title {
+        font-size: 32px;
+      }
+
+      .bento-top,
+      .bento-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .comp-row {
+        grid-template-columns: 54px 1fr auto;
+        gap: 12px;
+        padding: 14px;
+      }
+
+      .comp-class,
+      .save-btn {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header class="topbar">
+    <a href="#oversikt" class="brand" id="brandHome" aria-label="Agilitymanager översikt">
+      <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="#080808" stroke-width="2.2" />
+        <path d="M12 22C12 16.5 15 12 19.5 12C22.5 12 24.5 14 24.5 16.8C24.5 19.5 22 21.5 18.5 21.5C16.2 21.5 14.8 20.2 14.8 18.4C14.8 16.6 16.2 15.4 18 15.4C19.8 15.4 21 16.8 21 18.8C21 21.5 22.8 23.2 25 23.2" stroke="#080808" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <span>agilitymanager</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Huvudmeny">
+      <button type="button" class="nav-btn is-active" data-view="oversikt">Översikt</button>
+      <button type="button" class="nav-btn" data-view="kalender">Tävlingskalender</button>
+      <button type="button" class="nav-btn" data-view="oversikt" data-focus="resultat">Mina resultat</button>
+      <button type="button" class="nav-btn" data-view="oversikt" data-focus="hundar">Mina hundar</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="sync-pill" id="globalSyncPill" title="Tävlingskalendern hämtas automatiskt">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="globalSyncText">Synkad 09:41</span>
+      </div>
+      <div class="user-chip">
+        <img
+          class="user-avatar"
+          src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/0.jpg"
+          alt="Henrik, handler"
+          data-img="6"
+        />
+        <span>Henrik</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- VIEW 1: INLOGGAD ÖVERSIKT -->
+    <section id="view-oversikt" class="view is-active" aria-label="Översikt">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Hej Henrik</h1>
+          <p class="page-subtitle">Torsdag 29 augusti · 2 hundar aktiva</p>
+        </div>
+        <button type="button" class="btn-primary" id="goCalendarBtn">
+          <span>Tävlingskalender</span>
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Top Bento Row -->
+      <div class="bento-top">
+        <!-- Lead Card: Next Competition -->
+        <article class="card card-forest card-interactive" id="nextCompCard" tabindex="0" role="button" aria-label="Öppna nästa tävling Sommartävling 2024">
+          <div>
+            <div class="card-kicker">Nästa tävling</div>
+            <h2 class="hero-comp-title">Sommartävling 2024</h2>
+            <div class="hero-comp-meta">
+              <span>
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Lör 31 aug
+              </span>
+              <span>
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                Uppsala BK
+              </span>
+              <span>Klass 2</span>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <div class="dog-stack">
+              <span class="dog-pill">
+                <img src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/1.jpg" alt="Molly, vit hund" data-img="1" />
+                Molly
+              </span>
+              <span class="dog-pill">
+                <img src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/2.jpg" alt="Jacky, mörk hund" data-img="2" />
+                Jacky
+              </span>
+            </div>
+            <span class="arrow-circle" aria-hidden="true">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </div>
+        </article>
+
+        <!-- Auto-Synced Calendar Summary Card -->
+        <article class="card card-yellow card-interactive" id="autoCalCard" tabindex="0" role="button" aria-label="Öppna tävlingskalendern">
+          <div>
+            <div class="card-kicker">Automatisk kalender</div>
+            <div class="big-stat">14</div>
+            <p class="big-stat-label">öppna tävlingar i ditt område</p>
+          </div>
+
+          <div class="card-foot">
+            <span class="card-foot-meta">Hämtas automatiskt</span>
+            <span class="arrow-circle" aria-hidden="true">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Bento Row -->
+      <div class="bento-bottom">
+        <!-- Recent Results -->
+        <section class="card card-white" id="section-resultat" aria-label="Senaste resultat">
+          <div class="card-head">
+            <h2 class="card-title">Senaste resultat</h2>
+            <button type="button" class="text-link" data-view="kalender">
+              Kommande
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="result-list">
+            <div class="result-row">
+              <img class="dog-avatar" src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/3.jpg" alt="Molly, vit hund" data-img="1" />
+              <div class="row-main">
+                <div class="row-title">Molly · Kval B</div>
+                <div class="row-sub">28 aug 2024 · Hoppklass 2</div>
+              </div>
+              <span class="place-tag">2:a</span>
+              <span class="points-val">98,5 p</span>
+            </div>
+
+            <div class="result-row">
+              <img class="dog-avatar" src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/4.jpg" alt="Jacky, mörk hund" data-img="2" />
+              <div class="row-main">
+                <div class="row-title">Jacky · Kval B</div>
+                <div class="row-sub">28 aug 2024 · Agilityklass 2</div>
+              </div>
+              <span class="place-tag">5:a</span>
+              <span class="points-val">86,2 p</span>
+            </div>
+
+            <div class="result-row">
+              <img class="dog-avatar" src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/5.jpg" alt="Molly, vit hund" data-img="1" />
+              <div class="row-main">
+                <div class="row-title">Molly · Sommarcupen</div>
+                <div class="row-sub">18 aug 2024 · Agilityklass 2</div>
+              </div>
+              <span class="place-tag is-first">1:a</span>
+              <span class="points-val">100,0 p</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dogs & Next Training -->
+        <section class="card card-stone" id="section-hundar" aria-label="Mina hundar">
+          <div>
+            <div class="card-head">
+              <h2 class="card-title">Mina hundar</h2>
+            </div>
+
+            <div class="dog-list">
+              <div class="dog-row">
+                <img class="dog-avatar" src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/6.jpg" alt="Molly, vit hund" data-img="1" />
+                <div>
+                  <div class="row-title">Molly</div>
+                  <div class="row-sub">Medium · Klass 2</div>
+                </div>
+                <div class="dog-row-stat">
+                  <strong>94,2</strong>
+                  <span>snittpoäng</span>
+                </div>
+              </div>
+
+              <div class="dog-row">
+                <img class="dog-avatar" src="https://images.tryjuice.ai/assets/gen_FhrxBp0Db2gox4SuFvWeuKx8/7.jpg" alt="Jacky, mörk hund" data-img="2" />
+                <div>
+                  <div class="row-title">Jacky</div>
+                  <div class="row-sub">Large · Klass 2</div>
+                </div>
+                <div class="dog-row-stat">
+                  <strong>86,8</strong>
+                  <span>snittpoäng</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="training-strip">
+            <span>Nästa träning</span>
+            <strong>Mån 2 sep · Jonny Berg</strong>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TÄVLINGSKALENDER -->
+    <section id="view-kalender" class="view" aria-label="Tävlingskalender">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Tävlingskalender</h1>
+          <p class="page-subtitle">
+            <span>Hämtas automatiskt · <strong id="calSyncTime">Synkad 09:41</strong></span>
+            <button type="button" class="btn-secondary" id="syncNowBtn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Synka nu
+            </button>
+          </p>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Kalendervy">
+          <button type="button" class="seg-btn is-active" data-mode="alla" role="tab" aria-selected="true">Alla tävlingar</button>
+          <button type="button" class="seg-btn" data-mode="sparade" role="tab" aria-selected="false">Sparade (<span id="savedCount">2</span>)</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <label class="search-box">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="calSearch" placeholder="Sök tävling, klubb eller ort..." aria-label="Sök tävling" />
+        </label>
+
+        <select class="filter-select" id="regionSelect" aria-label="Välj län">
+          <option value="alla">Alla län</option>
+          <option value="Uppsala">Uppsala</option>
+          <option value="Stockholm">Stockholm</option>
+          <option value="Västra Götaland">Västra Götaland</option>
+          <option value="Skåne">Skåne</option>
+        </select>
+
+        <div class="class-pills" role="group" aria-label="Filtrera på klass">
+          <button type="button" class="pill-btn is-active" data-klass="alla">Alla</button>
+          <button type="button" class="pill-btn" data-klass="Klass 1">Klass 1</button>
+          <button type="button" class="pill-btn" data-klass="Klass 2">Klass 2</button>
+          <button type="button" class="pill-btn" data-klass="Klass 3">Klass 3</button>
+        </div>
+      </div>
+
+      <!-- Competition List Container -->
+      <div id="calendarContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- Slide-over Competition Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="compDrawer" aria-hidden="true" aria-label="Tävlingsdetaljer">
+    <div class="drawer-top">
+      <span class="status-badge" id="drawerStatus">Öppen</span>
+      <button type="button" class="close-btn" id="closeDrawerBtn" aria-label="Stäng">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <h2 class="drawer-title" id="drawerTitle">Sommartävling 2024</h2>
+    <p class="drawer-club" id="drawerClub">Uppsala BK · Uppsala</p>
+
+    <div class="drawer-facts">
+      <div class="fact-row">
+        <span class="fact-label">Datum</span>
+        <span class="fact-val" id="drawerDate">31 aug 2024</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Klasser</span>
+        <span class="fact-val" id="drawerClasses">Klass 1, Klass 2, Klass 3</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Sista anmälan</span>
+        <span class="fact-val" id="drawerDeadline">25 aug 2024</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Underlag</span>
+        <span class="fact-val" id="drawerSurface">Gräs utomhus</span>
+      </div>
+      <div class="fact-row">
+        <span class="fact-label">Källa</span>
+        <span class="fact-val">Hämtad automatiskt</span>
+      </div>
+    </div>
+
+    <div class="drawer-actions">
+      <button type="button" class="btn-primary" id="drawerRegisterBtn">Anmäl hund</button>
+      <button type="button" class="btn-secondary" id="drawerSaveBtn">Spara i min lista</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const competitions = [
+        {
+          id: "sommartavling-2024",
+          month: "Augusti 2024",
+          day: "31",
+          mon: "AUG",
+          fullDate: "31 aug 2024",
+          title: "Sommartävling 2024",
+          club: "Uppsala BK",
+          city: "Uppsala",
+          region: "Uppsala",
+          classes: ["Klass 1", "Klass 2", "Klass 3"],
+          classLabel: "Klass 1–3",
+          deadline: "25 aug 2024",
+          surface: "Gräs utomhus",
+          status: "Anmäld",
+          saved: true
+        },
+        {
+          id: "stockholm-open-sep",
+          month: "September 2024",
+          day: "07",
+          mon: "SEP",
+          fullDate: "7 sep 2024",
+          title: "Stockholm Agility Open",
+          club: "Täby Hundsällskap",
+          city: "Täby",
+          region: "Stockholm",
+          classes: ["Klass 1", "Klass 2"],
+          classLabel: "Klass 1–2",
+          deadline: "1 sep 2024",
+          surface: "Konstgräs inomhus",
+          status: "Öppen",
+          saved: true
+        },
+        {
+          id: "hosthoppet-goteborg",
+          month: "September 2024",
+          day: "14",
+          mon: "SEP",
+          fullDate: "14 sep 2024",
+          title: "Hösthoppet 2024",
+          club: "Göteborgs BK",
+          city: "Göteborg",
+          region: "Västra Götaland",
+          classes: ["Klass 2", "Klass 3"],
+          classLabel: "Klass 2–3",
+          deadline: "4 sep 2024",
+          surface: "Gräs utomhus",
+          status: "Stänger snart",
+          saved: false
+        },
+        {
+          id: "malmo-kvallscup",
+          month: "September 2024",
+          day: "21",
+          mon: "SEP",
+          fullDate: "21 sep 2024",
+          title: "Skånecupen Deltävling 3",
+          club: "Malmö Agilityklubb",
+          city: "Malmö",
+          region: "Skåne",
+          classes: ["Klass 1", "Klass 2", "Klass 3"],
+          classLabel: "Klass 1–3",
+          deadline: "12 sep 2024",
+          surface: "Konstgräs",
+          status: "Öppen",
+          saved: false
+        },
+        {
+          id: "solna-kval-okt",
+          month: "September 2024",
+          day: "28",
+          mon: "SEP",
+          fullDate: "28 sep 2024",
+          title: "SM-kval Höst",
+          club: "Solna-Sundbybergs BK",
+          city: "Solna",
+          region: "Stockholm",
+          classes: ["Klass 3"],
+          classLabel: "Klass 3",
+          deadline: "18 sep 2024",
+          surface: "Konstgräs inomhus",
+          status: "Öppen",
+          saved: false
+        }
+      ];
+
+      let state = {
+        view: "oversikt",
+        mode: "alla",
+        search: "",
+        region: "alla",
+        klass: "alla",
+        activeCompId: null
+      };
+
+      const views = {
+        oversikt: document.getElementById("view-oversikt"),
+        kalender: document.getElementById("view-kalender")
+      };
+
+      const navBtns = document.querySelectorAll(".nav-btn");
+      const calendarContainer = document.getElementById("calendarContainer");
+      const savedCountEl = document.getElementById("savedCount");
+
+      function switchView(targetView, focusSection) {
+        state.view = targetView;
+        Object.keys(views).forEach((k) => {
+          views[k].classList.toggle("is-active", k === targetView);
+        });
+
+        navBtns.forEach((btn) => {
+          const isMatch = btn.dataset.view === targetView && !btn.dataset.focus;
+          const isFocusMatch = focusSection && btn.dataset.focus === focusSection;
+          btn.classList.toggle("is-active", focusSection ? isFocusMatch : isMatch);
+        });
+
+        if (targetView === "kalender") {
+          renderCalendar();
+        } else if (focusSection) {
+          const el = document.getElementById("section-" + focusSection);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchView(btn.dataset.view, btn.dataset.focus || null);
+        });
+      });
+
+      document.getElementById("brandHome").addEventListener("click", (e) => {
+        e.preventDefault();
+        switchView("oversikt");
+      });
+
+      document.getElementById("goCalendarBtn").addEventListener("click", () => switchView("kalender"));
+      document.getElementById("autoCalCard").addEventListener("click", () => switchView("kalender"));
+      document.getElementById("autoCalCard").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          switchView("kalender");
+        }
+      });
+
+      document.querySelectorAll("[data-view='kalender']").forEach((el) => {
+        if (!el.classList.contains("nav-btn")) {
+          el.addEventListener("click", () => switchView("kalender"));
+        }
+      });
+
+      document.getElementById("nextCompCard").addEventListener("click", () => {
+        openDrawer("sommartavling-2024");
+      });
+
+      // Calendar Rendering
+      function statusClass(status) {
+        if (status === "Anmäld") return "status-anmald";
+        if (status === "Öppen") return "status-oppen";
+        return "status-snart";
+      }
+
+      function renderCalendar() {
+        const savedTotal = competitions.filter((c) => c.saved).length;
+        savedCountEl.textContent = savedTotal;
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = competitions.filter((c) => {
+          if (state.mode === "sparade" && !c.saved) return false;
+          if (state.region !== "alla" && c.region !== state.region) return false;
+          if (state.klass !== "alla" && !c.classes.includes(state.klass)) return false;
+          if (q && !(c.title.toLowerCase().includes(q) || c.club.toLowerCase().includes(q) || c.city.toLowerCase().includes(q))) {
+            return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          calendarContainer.innerHTML = '<div class="empty-state">Inga tävlingar matchar dina filter.</div>';
+          return;
+        }
+
+        const grouped = {};
+        filtered.forEach((c) => {
+          if (!grouped[c.month]) grouped[c.month] = [];
+          grouped[c.month].push(c);
+        });
+
+        calendarContainer.innerHTML = Object.keys(grouped)
+          .map((month) => {
+            const rows = grouped[month]
+              .map(
+                (c) => `
+              <div class="comp-row" data-id="${c.id}" tabindex="0" role="button" aria-label="${c.title}, ${c.club}">
+                <div class="date-badge">
+                  <strong>${c.day}</strong>
+                  <span>${c.mon}</span>
+                </div>
+                <div class="row-main">
+                  <div class="row-title">${c.title}</div>
+                  <div class="comp-meta">
+                    <span>${c.club} · ${c.city}</span>
+                  </div>
+                </div>
+                <span class="comp-class">${c.classLabel}</span>
+                <span class="status-badge ${statusClass(c.status)}">${c.status}</span>
+                <button type="button" class="save-btn ${c.saved ? "is-saved" : ""}" data-save="${c.id}" aria-label="${c.saved ? "Ta bort från sparade" : "Spara tävling"}">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="${c.saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
+              </div>
+            `
+              )
+              .join("");
+
+            return `
+              <div class="month-group">
+                <div class="month-label">${month}</div>
+                <div class="comp-list">${rows}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        calendarContainer.querySelectorAll(".comp-row").forEach((row) => {
+          row.addEventListener("click", (e) => {
+            if (e.target.closest("[data-save]")) return;
+            openDrawer(row.dataset.id);
+          });
+        });
+
+        calendarContainer.querySelectorAll("[data-save]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const item = competitions.find((c) => c.id === btn.dataset.save);
+            if (item) {
+              item.saved = !item.saved;
+              renderCalendar();
+            }
+          });
+        });
+      }
+
+      // Filter Listeners
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll(".seg-btn").forEach((b) => {
+            b.classList.toggle("is-active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          renderCalendar();
+        });
+      });
+
+      document.getElementById("calSearch").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderCalendar();
+      });
+
+      document.getElementById("regionSelect").addEventListener("change", (e) => {
+        state.region = e.target.value;
+        renderCalendar();
+      });
+
+      document.querySelectorAll(".pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.klass = btn.dataset.klass;
+          document.querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCalendar();
+        });
+      });
+
+      // Live Sync Simulation
+      const syncBtn = document.getElementById("syncNowBtn");
+      const globalSyncPill = document.getElementById("globalSyncPill");
+      const globalSyncText = document.getElementById("globalSyncText");
+      const calSyncTime = document.getElementById("calSyncTime");
+
+      syncBtn.addEventListener("click", () => {
+        globalSyncPill.classList.add("is-syncing");
+        globalSyncText.textContent = "Synkar...";
+        calSyncTime.textContent = "Hämtar tävlingar...";
+        setTimeout(() => {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          const stamp = "Synkad " + hh + ":" + mm;
+          globalSyncPill.classList.remove("is-syncing");
+          globalSyncText.textContent = stamp;
+          calSyncTime.textContent = stamp;
+        }, 650);
+      });
+
+      // Detail Drawer
+      const drawer = document.getElementById("compDrawer");
+      const backdrop = document.getElementById("drawerBackdrop");
+      const drawerRegisterBtn = document.getElementById("drawerRegisterBtn");
+      const drawerSaveBtn = document.getElementById("drawerSaveBtn");
+
+      function updateDrawerUI(comp) {
+        const statusEl = document.getElementById("drawerStatus");
+        statusEl.textContent = comp.status;
+        statusEl.className = "status-badge " + statusClass(comp.status);
+
+        document.getElementById("drawerTitle").textContent = comp.title;
+        document.getElementById("drawerClub").textContent = comp.club + " · " + comp.city;
+        document.getElementById("drawerDate").textContent = comp.fullDate;
+        document.getElementById("drawerClasses").textContent = comp.classes.join(", ");
+        document.getElementById("drawerDeadline").textContent = comp.deadline;
+        document.getElementById("drawerSurface").textContent = comp.surface;
+
+        drawerRegisterBtn.textContent = comp.status === "Anmäld" ? "Avanmäl" : "Anmäl hund";
+        drawerSaveBtn.textContent = comp.saved ? "Sparad i din lista" : "Spara i min lista";
+      }
+
+      function openDrawer(id) {
+        const comp = competitions.find((c) => c.id === id);
+        if (!comp) return;
+        state.activeCompId = id;
+        updateDrawerUI(comp);
+        drawer.classList.add("is-open");
+        backdrop.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+      }
+
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      drawerRegisterBtn.addEventListener("click", () => {
+        const comp = competitions.find((c) => c.id === state.activeCompId);
+        if (!comp) return;
+        comp.status = comp.status === "Anmäld" ? "Öppen" : "Anmäld";
+        updateDrawerUI(comp);
+        if (state.view === "kalender") renderCalendar();
+      });
+
+      drawerSaveBtn.addEventListener("click", () => {
+        const comp = competitions.find((c) => c.id === state.activeCompId);
+        if (!comp) return;
+        comp.saved = !comp.saved;
+        updateDrawerUI(comp);
+        if (state.view === "kalender") renderCalendar();
+      });
+
+      // Initial render of calendar in background
+      renderCalendar();
+    })();
+  </script>
+</body>
+</html>

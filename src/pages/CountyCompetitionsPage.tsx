@@ -25,7 +25,7 @@ export default function CountyCompetitionsPage() {
       kicker="Tävlingar i länet"
       title={`Agility & hoopers i ${county.name}.`}
       intro={`Alla kommande agility- och hooperstävlingar i ${label} — med datum, klasser, domare och sista anmälningsdag. Listan uppdateras automatiskt från arrangörernas källor.`}
-      seoTitle={seo.title}
+      seoTitle={(comps) => countySeo(county, new Date(), comps).title}
       seoDescription={seo.description}
       canonicalPath={seo.canonicalPath}
       match={match}

@@ -226,7 +226,7 @@ export default function CompetitionsPage() {
   return (
     <div className="am-calendar-page min-h-screen bg-paper text-ink">
       <Seo
-        {...calendarSeo()}
+        {...calendarSeo(new Date(), all)}
       />
       <SiteNav />
       <main className="am-calendar-workspace">

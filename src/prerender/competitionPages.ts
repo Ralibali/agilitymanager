@@ -69,7 +69,7 @@ const countyLinks = (exceptSlug?: string) =>
 
 function calendarPage(comps: UnifiedCompetition[], now: Date): PrerenderedPage {
   return {
-    ...calendarSeo(now),
+    ...calendarSeo(now, comps),
     body: `${MAIN}${HOME}<h1>Hitta er nästa start.</h1><p>Agility och hoopers över hela landet — med anmälningsstatus, klasser, domare och plats. Uppdateras automatiskt från arrangörernas källor.</p><p><a href="/klubbar">Alla klubbar som arrangerar tävlingar</a></p>${listByMonth(comps)}<h2>Tävlingar per län</h2>${countyLinks()}</main>`,
   };
 }
@@ -77,7 +77,7 @@ function calendarPage(comps: UnifiedCompetition[], now: Date): PrerenderedPage {
 function countyPages(comps: UnifiedCompetition[], now: Date): PrerenderedPage[] {
   return COUNTIES.map((county) => {
     const list = comps.filter((c) => countySlug(c.county) === county.slug);
-    const seo = countySeo(county, now);
+    const seo = countySeo(county, now, list);
     const label = `${county.name} län`;
     return {
       ...seo,

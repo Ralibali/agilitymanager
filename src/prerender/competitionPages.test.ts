@@ -66,9 +66,29 @@ describe("buildCompetitionPages", () => {
     expect(mixed.description).not.toContain("i Kungälv");
   });
 
+  it("visar bara startår i respektive lista vid årsskiftet", () => {
+    const mixed = buildCompetitionPages([
+      comp({ county: "Skåne", dateStart: "2027-02-05" }),
+      comp({ county: "Skåne", dateStart: "2027-01-19" }),
+      comp({ dateStart: "2026-12-27" }),
+    ], NOW);
+    const titles = new Map(mixed.map((p) => [p.canonicalPath, p.title]));
+    expect(titles.get("/tavlingar")).toBe("Tävlingskalender agility & hoopers 2026–2027 | AgilityManager");
+    expect(titles.get("/tavlingar/lan/skane")).toBe("Agilitytävlingar i Skåne län 2027 | AgilityManager");
+    expect(titles.get("/tavlingar/lan/vastra-gotalands")).toContain("län 2026 |");
+    expect(titles.get("/tavlingar/lan/gotlands")).toContain("län 2026 |");
+  });
+
+  it("visar båda grenarna och undviker att ange mellanliggande år utan tävling", () => {
+    const mixed = buildCompetitionPages([comp({}), comp({ sport: "hoopers", dateStart: "2028-01-03" })], NOW);
+    const county = mixed.find((p) => p.canonicalPath === "/tavlingar/lan/vastra-gotalands")!;
+    expect(county.title).toBe("Agility och hoopers i Västra Götalands län 2026, 2028 | AgilityManager");
+    expect(county.jsonLd?.name).toBe(county.title);
+  });
+
   it("länssidan listar bara länets tävlingar och har årtal i titeln", () => {
     const skane = byPath.get("/tavlingar/lan/skane")!;
-    expect(skane.title).toBe("Agilitytävlingar i Skåne län 2026 | AgilityManager");
+    expect(skane.title).toBe("Hooperstävlingar i Skåne län 2026 | AgilityManager");
     expect(skane.body).toContain("Hoopers &lt;3");
     expect(skane.body).not.toContain("Höstagility");
     expect(byPath.get("/tavlingar/lan/gotlands")!.body).toContain("Inga kommande tävlingar");

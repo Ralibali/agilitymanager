@@ -12,11 +12,20 @@ export interface PageSeo {
   canonicalPath: string;
 }
 
-const year = (now: Date) => now.getFullYear();
+// En länslista kan redan ha gått över till nästa säsong när rikslistan har båda åren.
+function competitionYears(comps: UnifiedCompetition[], now: Date): string {
+  const years = [...new Set(comps.map((c) => c.dateStart?.slice(0, 4))
+    .filter((y): y is string => !!y && /^\d{4}$/.test(y)))].sort();
+  if (!years.length) return String(now.getFullYear());
+  if (years.length > 1 && years.every((y, i) => Number(y) === Number(years[0]) + i)) {
+    return `${years[0]}–${years.at(-1)}`;
+  }
+  return years.join(", ");
+}
 
-export function calendarSeo(now = new Date()): PageSeo {
+export function calendarSeo(now = new Date(), comps: UnifiedCompetition[] = []): PageSeo {
   return {
-    title: `Tävlingskalender agility & hoopers ${year(now)} | AgilityManager`,
+    title: `Tävlingskalender agility & hoopers ${competitionYears(comps, now)} | AgilityManager`,
     description:
       "Alla kommande agility- och hooperstävlingar i Sverige: datum, klasser, domare, sista anmälningsdag och plats. Filtrera på sport och län.",
     canonicalPath: "/tavlingar",
@@ -32,10 +41,13 @@ export function clubsSeo(): PageSeo {
   };
 }
 
-export function countySeo(county: CountyInfo, now = new Date()): PageSeo {
+export function countySeo(county: CountyInfo, now = new Date(), comps: UnifiedCompetition[] = []): PageSeo {
   const label = `${county.name} län`;
+  const sports = new Set(comps.map((c) => c.sport));
+  const events = sports.size !== 1 ? "Agility och hoopers"
+    : sports.has("agility") ? "Agilitytävlingar" : "Hooperstävlingar";
   return {
-    title: `Agilitytävlingar i ${label} ${year(now)} | AgilityManager`,
+    title: `${events} i ${label} ${competitionYears(comps, now)} | AgilityManager`,
     description: `Kommande agility- och hooperstävlingar i ${label}: datum, arrangör, klasser, domare och sista anmälningsdag. Uppdateras automatiskt.`,
     canonicalPath: `/tavlingar/lan/${county.slug}`,
   };

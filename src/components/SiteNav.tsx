@@ -138,6 +138,18 @@ function DesktopGroup({ group, active }: { group: NavGroup; active: boolean }) {
   );
 }
 
+// Före React behöver även den smala menyn vanliga länkar utan menyknappar.
+export function EntryNav() {
+  return (
+    <nav id="entry-nav" aria-label="Huvudmeny" className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-4 px-4 py-2">
+      <Logo />
+      {NAV_GROUPS.map(({ to, links }) => (
+        <Link key={to} to={to} className="am-nav-link">{links[0].label}</Link>
+      ))}
+    </nav>
+  );
+}
+
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

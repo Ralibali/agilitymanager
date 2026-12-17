@@ -32,7 +32,7 @@ async function main() {
 
   const mod = await import(pathToFileURL(join(outDir, "entry.mjs")).href);
   const template = await readFile(join(root, "dist/index.html"), "utf8");
-  // Lovable uses index.html as its general SPA fallback, so keep it neutral.
+  // Lovable shares index.html across SPA routes. Only shared links are static.
   // The full homepage remains in _home.html for hosts that support root rewrites.
   await mod.writePublicEntries(join(root, "dist"), template, mod.buildHomePage());
 

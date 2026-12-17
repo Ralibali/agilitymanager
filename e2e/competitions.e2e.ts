@@ -168,7 +168,9 @@ test("club pages index a verified organizer and keep arbitrary club names out of
   await expect(robots).toHaveAttribute("content", "index,follow");
   fails = false;
   await page.getByRole("button", { name: "Försök igen" }).click();
-  await expect(page).toHaveTitle(/Linköpings BK/);
+  await expect(page).toHaveTitle("Linköpings BK – agilitytävlingar i Linköping | AgilityManager");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /datum för agilitytävlingar i Linköping/);
+  await expect(page.getByRole("link", { name: "Planera ett träningspass", exact: true })).toHaveAttribute("href", "/traning");
   await expect(robots).toHaveAttribute("content", "index,follow");
 
   await page.goto("/tavlingar/klubb/pahittad-klubb");

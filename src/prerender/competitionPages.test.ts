@@ -50,6 +50,22 @@ describe("buildCompetitionPages", () => {
     expect([...byPath.keys()].some((p) => p.includes("%"))).toBe(false);
   });
 
+  it("visar bara arrangörens grenar och leder från kalendern till träningen", () => {
+    const agility = byPath.get("/tavlingar/klubb/kungalvs-bk")!;
+    expect(agility.title).toBe("Kungälvs BK – agilitytävlingar i Kungälv | AgilityManager");
+    expect(agility.description).not.toContain("hoopers");
+    expect(agility.body).toContain(agility.description);
+    expect(agility.body).toContain('<a href="/traning">Planera ett träningspass</a>');
+    expect(byPath.get("/tavlingar/klubb/malmo-hk")!.title).toContain("hooperstävlingar i Malmö");
+  });
+
+  it.each(["Göteborg", "  "])("anger ingen gemensam ort när nästa ort är '%s'", (location) => {
+    const mixed = buildCompetitionPages([comp({}), comp({ sport: "hoopers", location })], NOW)
+      .find((page) => page.canonicalPath === "/tavlingar/klubb/kungalvs-bk")!;
+    expect(mixed.title).toBe("Kungälvs BK – agility- och hooperstävlingar | AgilityManager");
+    expect(mixed.description).not.toContain("i Kungälv");
+  });
+
   it("länssidan listar bara länets tävlingar och har årtal i titeln", () => {
     const skane = byPath.get("/tavlingar/lan/skane")!;
     expect(skane.title).toBe("Agilitytävlingar i Skåne län 2026 | AgilityManager");

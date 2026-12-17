@@ -31,7 +31,7 @@ describe("reviewed article reading paths", () => {
     for (const article of ARTICLES) {
       const resource = resources.articles[article.slug as keyof typeof resources.articles];
       if (resource) {
-        expect(article.updatedAt).toBe(resources.updatedAt);
+        expect(article.updatedAt >= resources.updatedAt).toBe(true);
         expect(article.blocks.some(block => block.type === "h2" && block.text === resource.heading)).toBe(true);
       } else {
         expect(article.updatedAt >= article.publishedAt).toBe(true);

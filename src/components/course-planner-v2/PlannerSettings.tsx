@@ -10,7 +10,7 @@ import {
   ARENA_PRESETS, SIZE_CLASSES,
   type ClassTemplate, type ClassTemplateKey, type SizeClassKey, type Sport,
 } from "@/features/course-planner-v2/config";
-import { getRuleSetsForSport, type RuleSet } from "@/features/course-planner-v2/rules";
+import { getRuleSetsForSport, SAGIK_2027_RULESET_ID, type RuleSet } from "@/features/course-planner-v2/rules";
 import { ARENA_MAX_M, ARENA_MIN_M } from "@/lib/courseSafety";
 
 /** Hoopers har två storlekskategorier (SHoK: < 40 / ≥ 40 cm, FCI: ≤ 40 / > 40 cm). */
@@ -70,7 +70,11 @@ export function PlannerSettings({
   const presets = ARENA_PRESETS.filter((p) => p.sport.includes(sport));
   const sizes = sport === "hoopers"
     ? HOOPERS_SIZES
-    : SIZE_CLASSES.map((s) => ({ key: s.key, label: s.label, hint: AGILITY_SIZE_HINT[s.key] }));
+    : SIZE_CLASSES.map((s) => ({
+        key: s.key,
+        label: s.label,
+        hint: s.key === "XL" && ruleSet?.id === SAGIK_2027_RULESET_ID ? "från 48 cm" : AGILITY_SIZE_HINT[s.key],
+      }));
 
   // Egna mått: skrivs in fritt och verkställs vid blur/Enter.
   const [customW, setCustomW] = useState(String(arenaWidthM));

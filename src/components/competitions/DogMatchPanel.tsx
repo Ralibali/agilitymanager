@@ -6,7 +6,7 @@ import {
   HOOPERS_LEVELS,
   jumpHeightLabel,
   SIZE_CLASS_KEYS,
-  SIZE_WITHERS,
+  withersLabel,
   hoopersSizeFor,
   profileLabel,
   type DogProfile,
@@ -224,7 +224,7 @@ export function DogMatchPanel({
             >
               {SIZES.map((s) => (
                 <option key={s} value={s}>
-                  {s} · {SIZE_WITHERS[s]}
+                  {s} · {withersLabel(s)}
                 </option>
               ))}
             </select>

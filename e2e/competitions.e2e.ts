@@ -72,6 +72,14 @@ test("calendar distinguishes a failed fetch from an empty list and retries", asy
   await expect(page.getByRole("link", { name: agility.competition_name, exact: true })).toBeVisible();
 });
 
+test("calendar and county titles use the event year after loading", async ({ page }) => {
+  await mockCalendar(page, () => false);
+  await page.goto("/tavlingar");
+  await expect(page).toHaveTitle("Tävlingskalender agility & hoopers 2099 | AgilityManager");
+  await page.goto("/tavlingar/lan/uppsala");
+  await expect(page).toHaveTitle("Hooperstävlingar i Uppsala län 2099 | AgilityManager");
+});
+
 test("saved filters are visible and one action restores the whole calendar", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("am_competition_filters", JSON.stringify({ sport: "hoopers", county: "Stockholm", onlyOpen: true, onlyFavorites: false, matchOn: false }));

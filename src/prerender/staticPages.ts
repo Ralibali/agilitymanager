@@ -80,7 +80,7 @@ export function buildStaticPages(now = new Date()): PrerenderedPage[] {
       ["/banor", "Färdiga banor att börja från"],
       ["/blogg/regelverk-agility-hoopers-sverige", "Regelverken för agility och hoopers i korthet"],
       ["/blogg/bygga-saker-traningsbana-agility", "Bygg en säker träningsbana"],
-    ])),
+    ]) + `<p>${esc(PAGE_SEO.pricing.intro)} <a href="/priser">Läs mer om pris och banprofil</a></p>`),
     page(PAGE_SEO.features, links([
       ["/banplanerare", "Öppna banplaneraren — gratis, utan konto"],
       ["/banor", "Banbibliotek"],

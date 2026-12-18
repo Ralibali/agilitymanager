@@ -25,6 +25,7 @@ import {
   type RunResult,
 } from "@/lib/dogResults";
 import { fmtDate } from "@/lib/format";
+import { suggestNextSession } from "@/features/training/nextSession";
 import { parseResultNumbers } from "@/lib/resultInput";
 
 const inputClass =
@@ -156,6 +157,7 @@ export default function ResultsPage() {
   }, [draft?.id, draft === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runs = useMemo(() => store.results.filter((r) => r.dogId === activeId), [store.results, activeId]);
+  const suggested = suggestNextSession(runs, activeId, today());
   const stats = useMemo(() => statsFor(runs), [runs]);
   const progress = useMemo(() => meritProgress(runs, store.meritTarget), [runs, store.meritTarget]);
   const knownCompetitions = useMemo(
@@ -276,6 +278,11 @@ export default function ResultsPage() {
             <StatTile label="Pallplatser" value={String(stats.podiums)} sub={stats.wins ? `varav ${stats.wins} segrar` : undefined} />
             <StatTile label="Meriter" value={String(stats.merits)} />
           </div>
+          {suggested && !draft && !dogStorageError && (
+            <Link to="/traning" className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-forest underline">
+              Se träningsförslag för {dogName} <ArrowRight size={16} aria-hidden />
+            </Link>
+          )}
         </Reveal>
 
         {/* ── Mot nästa klass ── */}

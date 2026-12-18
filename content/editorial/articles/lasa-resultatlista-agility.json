@@ -76,19 +76,19 @@
     },
     {
       "type": "p",
-      "text": "**Ekipage A** har bantiden 49,40 sekunder, utan banfel eller vägran. Tidsfelet är 49,40 minus 48,00, alltså 1,40. Totalt blir det 1,40 felpoäng."
+      "text": "Ekipage A har bantiden 49,40 sekunder, utan banfel eller vägran. Tidsfelet är 49,40 minus 48,00, alltså 1,40. Totalt blir det 1,40 felpoäng."
     },
     {
       "type": "p",
-      "text": "**Ekipage B** har bantiden 44,20 sekunder och en vägran. Eftersom tiden ligger under referenstiden blir tidsfelet noll. En vägran blir fem felpoäng, så totalen är 5,00."
+      "text": "Ekipage B har bantiden 44,20 sekunder och en vägran. Eftersom tiden ligger under referenstiden blir tidsfelet noll. En vägran blir fem felpoäng, så totalen är 5,00."
     },
     {
       "type": "p",
-      "text": "**Ekipage C** har bantiden 45,10 sekunder och ett banfel som ger fem felpoäng. Ingen vägran eller tidsfel tillkommer. Totalt blir det 5,00."
+      "text": "Ekipage C har bantiden 45,10 sekunder och ett banfel som ger fem felpoäng. Ingen vägran eller tidsfel tillkommer. Totalt blir det 5,00."
     },
     {
       "type": "p",
-      "text": "**Ekipage D** har bantiden 53,00 sekunder, utan banfel eller vägran. Hela skillnaden mot referenstiden, 5,00 sekunder, blir tidsfel. Totalt blir det också 5,00."
+      "text": "Ekipage D har bantiden 53,00 sekunder, utan banfel eller vägran. Hela skillnaden mot referenstiden, 5,00 sekunder, blir tidsfel. Totalt blir det också 5,00."
     },
     {
       "type": "p",
@@ -144,7 +144,7 @@
     },
     {
       "type": "p",
-      "text": "Spara gärna en liten kopierbar mall: **Klass och lopp:** … **Ur listan:** … **Det jag såg:** … **Det jag vill kontrollera eller prova:** … Fyll i det sista fältet med en enda fråga. Lämna det tomt om du inte lärde dig något nytt den här gången. Din egen anteckning kan vara kort även om den officiella listan innehåller många kolumner."
+      "text": "Spara gärna en liten kopierbar mall: Klass och lopp: … Ur listan: … Det jag såg: … Det jag vill kontrollera eller prova: … Fyll i det sista fältet med en enda fråga. Lämna det tomt om du inte lärde dig något nytt den här gången. Din egen anteckning kan vara kort även om den officiella listan innehåller många kolumner."
     },
     {
       "type": "h2",

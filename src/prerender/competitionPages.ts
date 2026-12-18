@@ -2,6 +2,7 @@
 // Bygget skriver en HTML-fil per tävling, län och klubb med riktig titel,
 // beskrivning och innehåll, så att sökmotorer ser sidan utan JavaScript.
 // React ersätter innehållet i #root när appen startar.
+import { calendarTraining } from "@/lib/calendarTraining";
 import { buildClubDirectory, groupClubsByCounty } from "@/lib/clubs";
 import { competitionRegistrationSource, dateRange, longDate, monthLabel, type UnifiedCompetition } from "@/lib/competitionData";
 import {
@@ -67,10 +68,15 @@ const countyLinks = (exceptSlug?: string) =>
     .map((c) => `<li><a href="/tavlingar/lan/${c.slug}">Tävlingar i ${esc(c.name)} län</a></li>`)
     .join("")}</ul>`;
 
+export function calendarTrainingHtml(): string {
+  const { example, storage, href, label } = calendarTraining;
+  return `<p>${esc(example)}</p><p>${esc(storage)} <a href="${esc(href)}">${esc(label)}</a></p>`;
+}
+
 function calendarPage(comps: UnifiedCompetition[], now: Date): PrerenderedPage {
   return {
     ...calendarSeo(now, comps),
-    body: `${MAIN}${HOME}<h1>Hitta er nästa start.</h1><p>Agility och hoopers över hela landet — med anmälningsstatus, klasser, domare och plats. Uppdateras automatiskt från arrangörernas källor.</p><p><a href="/klubbar">Alla klubbar som arrangerar tävlingar</a></p>${listByMonth(comps)}<h2>Tävlingar per län</h2>${countyLinks()}</main>`,
+    body: `${MAIN}${HOME}<h1>Hitta er nästa start.</h1><p>Agility och hoopers över hela landet — med anmälningsstatus, klasser, domare och plats. Uppdateras automatiskt från arrangörernas källor.</p><p><a href="/klubbar">Alla klubbar som arrangerar tävlingar</a></p>${listByMonth(comps)}<h2>Tävlingar per län</h2>${countyLinks()}${calendarTrainingHtml()}</main>`,
   };
 }
 

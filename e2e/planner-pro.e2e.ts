@@ -106,6 +106,8 @@ test("generera bana: förhandsvisning, regelkontroll och ångra", async ({ page 
   await page.getByRole("button", { name: "Generera bana" }).first().click();
   const dialog = page.getByRole("dialog", { name: /Generera bana/ });
   await expect(dialog.getByText("Regelkontroll utan anmärkningar")).toBeVisible({ timeout: 20_000 });
+  // Utan klass öppnas träningsläget — byt till tävlingsbana och välj klass.
+  await dialog.getByRole("button", { name: /^Tävlingsbana/ }).click();
   await dialog.getByRole("combobox").selectOption("agility_2");
   await expect(dialog.getByText("Regelkontroll utan anmärkningar")).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole("button", { name: /Använd banan/ }).click();
@@ -121,6 +123,72 @@ test("generera bana: förhandsvisning, regelkontroll och ångra", async ({ page 
   // Hela genereringen är ETT ångra-steg.
   await page.getByRole("button", { name: "Ångra", exact: false }).first().click();
   await expect.poll(async () => (await obstacles(page)).length).toBe(0);
+});
+
+test("generera träningsbana: fokus, yta och antal hinder", async ({ page }) => {
+  await openPlanner(page);
+  await page.getByRole("button", { name: "Generera bana" }).first().click();
+  const dialog = page.getByRole("dialog", { name: /Generera bana/ });
+  await expect(dialog.getByRole("button", { name: /^Träningsbana/ })).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("group", { name: "Fokus" }).getByRole("button", { name: /^Slalom/ }).click();
+  await dialog.getByRole("group", { name: "Yta" }).getByRole("button", { name: "20 × 30" }).click();
+  await dialog.getByRole("slider", { name: "Antal hinder" }).fill("6");
+  await expect(dialog.getByText("Regelkontroll utan anmärkningar")).toBeVisible({ timeout: 20_000 });
+  await expect(dialog.getByText("6 hinder", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: /Använd banan/ }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(async () => (await draft(page))?.arenaWidthM).toBe(20);
+  const d = await draft(page);
+  expect(d.classTemplate).toBeNull();
+  expect(d.arenaHeightM).toBe(30);
+  expect(d.name).toBe("Träningsbana · slalom · genererad");
+  const competing = (d.obstacles as Ob[]).filter((o) => !["start", "finish", "number", "handler_zone"].includes(o.type));
+  expect(competing).toHaveLength(6);
+  expect(competing.filter((o) => o.type === "weave_12")).toHaveLength(1);
+  await expect(page.getByRole("button", { name: /Regelkontroll — inga anmärkningar/ })).toBeVisible();
+});
+
+test("generera övningar: tre nivåer, välj nivåer och ångra", async ({ page }, testInfo) => {
+  const mobile = testInfo.project.name === "mobil";
+  await openPlanner(page);
+  await page.getByRole("button", { name: "Generera bana" }).first().click();
+  const gen = page.getByRole("dialog", { name: /Generera bana/ });
+  await gen.getByRole("button", { name: /^Tävlingsbana/ }).click();
+  await gen.getByRole("combobox").selectOption("agility_hopp_2");
+  await expect(gen.getByText("Regelkontroll utan anmärkningar")).toBeVisible({ timeout: 20_000 });
+  await gen.getByRole("button", { name: /Använd banan/ }).click();
+  await expect(gen).toBeHidden();
+  await expect.poll(async () => (await draft(page))?.classTemplate).toBe("agility_hopp_2");
+  const ids = new Set((await obstacles(page)).filter((o) => !["start", "finish", "number", "handler_zone"].includes(o.type)).map((o) => o.id));
+  expect(ids.size).toBeGreaterThanOrEqual(15);
+
+  await layerButton(page, mobile, "Övningar").click();
+  await visibleButton(page, mobile ? "Generera övningar: lätt, medel och svår" : /^Generera övningar/).click();
+  const dialog = page.getByRole("dialog", { name: /Generera övningar/ });
+  for (const level of ["easy", "medium", "hard"]) {
+    await expect(dialog.locator(`[data-generated-exercise="${level}"] svg[role="img"]`)).toBeVisible({ timeout: 20_000 });
+  }
+  await expect(dialog.getByRole("button", { name: "Lägg till 3 övningar" })).toBeEnabled();
+
+  // Slumpa nya ger andra förslag; välj bort medel.
+  const before = await dialog.locator('[data-generated-exercise] svg[role="img"]').first().innerHTML();
+  await dialog.getByRole("button", { name: /Slumpa nya/ }).click();
+  await expect.poll(async () => dialog.locator('[data-generated-exercise] svg[role="img"]').first().innerHTML(), { timeout: 20_000 }).not.toBe(before);
+  await dialog.getByRole("button", { name: "Ta med Medel" }).click();
+  await dialog.getByRole("button", { name: "Lägg till 2 övningar" }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(async () => (await draft(page))?.exercises?.map((e: { name: string }) => e.name)).toEqual(["Lätt", "Svår"]);
+  const exercises = (await draft(page)).exercises as Array<{ steps: string[] }>;
+  for (const ex of exercises) for (const id of ex.steps) expect(ids.has(id)).toBe(true);
+  // Första nya övningen visas direkt med egen hundlinje.
+  await expect(page.locator('[data-run-line="exercise"]')).toHaveCount(1);
+  await expect(page.locator("[data-exercise-badge]").first()).toBeVisible();
+
+  // Båda övningarna försvinner i ett och samma ångra-steg.
+  await page.getByRole("button", { name: "Ångra", exact: false }).first().click();
+  await expect.poll(async () => (await draft(page))?.exercises?.length ?? 0).toBe(0);
 });
 
 test("förarplan: rita förarlinje, korsningar, byte och anteckning", async ({ page }, testInfo) => {

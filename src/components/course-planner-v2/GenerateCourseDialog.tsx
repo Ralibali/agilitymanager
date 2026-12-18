@@ -1,10 +1,11 @@
 /**
  * Banplaneraren — "Generera bana".
  *
- * Välj sport, regelverk, klass, antal hinder och stil. Generatorn bygger en
- * bana i bakgrunden, kör den genom planerarens regelkontroll och visar en
- * förhandsvisning innan något ändras i editorn. "Slumpa ny" ger en ny bana
- * med samma inställningar.
+ * Tävlingsbana: välj sport, regelverk, klass, antal hinder och stil.
+ * Träningsbana: välj fokus (slalom, kontaktfält, tunnlar …), 4–14 hinder och
+ * yta. Generatorn bygger en bana i bakgrunden, kör den genom planerarens
+ * regelkontroll och visar en förhandsvisning innan något ändras i editorn.
+ * "Slumpa ny" ger en ny bana med samma inställningar.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
@@ -18,19 +19,32 @@ import type { ClassTemplateKey, SizeClassKey, Sport } from "@/features/course-pl
 import { getDefaultRuleSetIdForSport, getRuleSet, getRuleSetsForSport } from "@/features/course-planner-v2/rules";
 import { buildDogPath } from "@/features/course-planner-v2/dogPath";
 import {
-  GENERATOR_STYLES, defaultObstacleCount, defaultStyleFor,
-  type GeneratedCourse, type GeneratorStyle,
+  GENERATOR_STYLES, TRAINING_FOCUS, TRAINING_OBSTACLE_RANGE,
+  defaultObstacleCount, defaultStyleFor, defaultTrainingCount, trainingMaxObstacles,
+  type GeneratedCourse, type GeneratorStyle, type TrainingFocus,
 } from "@/features/course-planner-v2/generator";
 import { runGenerator } from "@/features/course-planner-v2/generatorClient";
 
 export interface GenerateSettings {
   sport: Sport;
   ruleSetId: string;
-  classTemplate: ClassTemplateKey;
+  /** `null` = träningsbana utan klassmall. */
+  classTemplate: ClassTemplateKey | null;
+  focus?: TrainingFocus;
+  /** Träningsbanans fokus i klartext ("Slalom"). */
+  focusLabel?: string;
   arenaWidthM: number;
   arenaHeightM: number;
   sizeClass: SizeClassKey;
 }
+
+type Mode = "competition" | "training";
+
+/** Vanliga träningsytor. */
+const TRAINING_ARENAS: Record<Sport, Array<[number, number]>> = {
+  agility: [[20, 20], [20, 30], [30, 40]],
+  hoopers: [[20, 20], [20, 30], [30, 30]],
+};
 
 interface Props {
   open: boolean;
@@ -51,6 +65,11 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 const segment = (active: boolean) =>
   `h-9 rounded-full border-2 px-3 text-xs font-bold transition-colors ${
     active ? "border-ink bg-ink text-paper" : "border-ink/15 bg-white text-ink/75 hover:border-ink hover:text-ink"
+  }`;
+
+const card = (active: boolean) =>
+  `rounded-xl border-2 px-2 py-2 text-left transition-colors ${
+    active ? "border-ink bg-tang shadow-hard-sm" : "border-ink/15 bg-white hover:border-ink"
   }`;
 
 function Preview({ obstacles, w, h }: { obstacles: PlacedObstacle[]; w: number; h: number }) {
@@ -79,15 +98,19 @@ function Preview({ obstacles, w, h }: { obstacles: PlacedObstacle[]; w: number; 
 
 export function GenerateCourseDialog(props: Props) {
   const { open, onOpenChange, replacing, onApply } = props;
+  const [mode, setMode] = useState<Mode>(props.classTemplate ? "competition" : "training");
   const [sport, setSport] = useState<Sport>(props.sport);
   const [ruleSetId, setRuleSetId] = useState<string>(props.ruleSetId ?? getDefaultRuleSetIdForSport(props.sport));
   const ruleSet = getRuleSet(ruleSetId) ?? getRuleSet(getDefaultRuleSetIdForSport(sport));
   const templates = useMemo(() => ruleSet?.classTemplates ?? [], [ruleSet]);
   const [classKey, setClassKey] = useState<ClassTemplateKey | null>(props.classTemplate);
   const template = templates.find((t) => t.key === classKey) ?? templates[0];
+  const [focus, setFocus] = useState<TrainingFocus>("mixed");
   const [count, setCount] = useState<number | null>(null);
   const [style, setStyle] = useState<GeneratorStyle | null>(null);
   const [useCurrentArena, setUseCurrentArena] = useState(false);
+  /** Träningsbanans yta — `null` = planerarens nuvarande yta. */
+  const [trainingArena, setTrainingArena] = useState<[number, number] | null>(null);
   const [seed, setSeed] = useState(newSeed);
   /** Senaste svaret och vilken förfrågan det hör till. */
   const [answer, setAnswer] = useState<{ key: string; result: GeneratedCourse | null } | null>(null);
@@ -98,58 +121,103 @@ export function GenerateCourseDialog(props: Props) {
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
+      setMode(props.classTemplate ? "competition" : "training");
       setSport(props.sport);
       const rsId = props.ruleSetId ?? getDefaultRuleSetIdForSport(props.sport);
       setRuleSetId(rsId);
       setClassKey(props.classTemplate);
+      setFocus("mixed");
       setCount(null);
       setStyle(null);
       setUseCurrentArena(false);
+      setTrainingArena(null);
       setSeed(newSeed());
       setAnswer(null);
     }
   }
 
-  const effectiveCount = template ? Math.min(Math.max(count ?? defaultObstacleCount(template), template.obstacleRange[0]), template.obstacleRange[1]) : 0;
-  const effectiveStyle = style ?? (template ? defaultStyleFor(template.key) : "balanced");
+  const training = mode === "training";
+  const focusOptions = TRAINING_FOCUS[sport];
+  const activeFocus = focusOptions.find((f) => f.key === focus) ?? focusOptions[0];
+
+  // ── Yta ──
   const templateArena = template ? { w: template.arenaWidthM, h: template.arenaHeightM } : { w: props.arenaWidthM, h: props.arenaHeightM };
-  const currentDiffers = template && (props.arenaWidthM !== templateArena.w || props.arenaHeightM !== templateArena.h) && props.sport === sport;
-  const arena = useCurrentArena && currentDiffers ? { w: props.arenaWidthM, h: props.arenaHeightM } : templateArena;
+  const currentDiffers = !!template && (props.arenaWidthM !== templateArena.w || props.arenaHeightM !== templateArena.h) && props.sport === sport;
+  const ownArena: [number, number] | null = props.sport === sport ? [props.arenaWidthM, props.arenaHeightM] : null;
+  const trainingDefault: [number, number] = ownArena ?? TRAINING_ARENAS[sport][sport === "hoopers" ? 0 : 1];
+  const [tw, th] = trainingArena ?? trainingDefault;
+  const arena = training
+    ? { w: tw, h: th }
+    : useCurrentArena && currentDiffers ? { w: props.arenaWidthM, h: props.arenaHeightM } : templateArena;
+  const arenaChoices: Array<{ size: [number, number]; label: string }> = [
+    ...(ownArena && !TRAINING_ARENAS[sport].some(([a, b]) => a === ownArena[0] && b === ownArena[1])
+      ? [{ size: ownArena, label: `Min yta ${ownArena[0]} × ${ownArena[1]}` }]
+      : []),
+    ...TRAINING_ARENAS[sport].map(([a, b]) => ({
+      size: [a, b] as [number, number],
+      label: ownArena && a === ownArena[0] && b === ownArena[1] ? `Min yta ${a} × ${b}` : `${a} × ${b}`,
+    })),
+  ];
+
+  // ── Antal och stil ──
+  const range: [number, number] = training
+    ? [TRAINING_OBSTACLE_RANGE[0], trainingMaxObstacles(sport, arena.w, arena.h, activeFocus.key)]
+    : template ? template.obstacleRange : [0, 0];
+  const defaultCount = training ? defaultTrainingCount(sport, arena.w, arena.h, activeFocus.key) : template ? defaultObstacleCount(template) : 0;
+  const effectiveCount = Math.min(Math.max(count ?? defaultCount, range[0]), range[1]);
+  const effectiveStyle = style ?? (training ? "balanced" : template ? defaultStyleFor(template.key) : "balanced");
   const sizeClass: SizeClassKey = sport === "hoopers"
     ? (props.sizeClass === "XS" || props.sizeClass === "S" ? "S" : "L")
     : props.sizeClass;
 
-  const requestKey = template && ruleSet
-    ? [sport, ruleSet.id, template.key, sizeClass, arena.w, arena.h, effectiveCount, effectiveStyle, seed].join("|")
+  const ready = !!ruleSet && (training || !!template);
+  const requestKey = ready
+    ? [mode, sport, ruleSet!.id, training ? activeFocus.key : template!.key, sizeClass, arena.w, arena.h, effectiveCount, effectiveStyle, seed].join("|")
     : "";
   const busy = open && !!requestKey && answer?.key !== requestKey;
   // Visa förra förslaget (dimmat) medan nästa byggs.
   const result = answer?.result ?? null;
   const failed = !busy && !!answer && answer.key === requestKey && !answer.result;
+  const shownArena = result && answer
+    ? { w: Number(answer.key.split("|")[5]), h: Number(answer.key.split("|")[6]) }
+    : arena;
 
   useEffect(() => {
-    if (!open || !template || !ruleSet || !requestKey) return;
+    if (!open || !ruleSet || !requestKey) return;
+    if (!training && !template) return;
     const run = ++runRef.current;
     const timer = setTimeout(() => {
       void runGenerator({
-        sport, ruleSetId: ruleSet.id, classTemplate: template.key, sizeClass,
-        arenaWidthM: arena.w, arenaHeightM: arena.h, obstacleCount: effectiveCount, style: effectiveStyle, seed,
+        sport, ruleSetId: ruleSet.id,
+        classTemplate: training ? null : template!.key,
+        ...(training ? { focus: activeFocus.key } : {}),
+        sizeClass, arenaWidthM: arena.w, arenaHeightM: arena.h,
+        obstacleCount: effectiveCount, style: effectiveStyle, seed,
       }).then((res) => {
         if (run !== runRef.current) return;
         setAnswer({ key: requestKey, result: res });
       });
     }, 120);
     return () => clearTimeout(timer);
-  }, [open, requestKey, sport, ruleSet, template, sizeClass, arena.w, arena.h, effectiveCount, effectiveStyle, seed]);
+  }, [open, requestKey, training, sport, ruleSet, template, activeFocus.key, sizeClass, arena.w, arena.h, effectiveCount, effectiveStyle, seed]);
 
   const switchSport = (s: Sport) => {
     if (s === sport) return;
     setSport(s);
     setRuleSetId(getDefaultRuleSetIdForSport(s));
     setClassKey(null);
+    setFocus("mixed");
     setCount(null);
     setStyle(null);
     setUseCurrentArena(false);
+    setTrainingArena(null);
+  };
+
+  const switchMode = (m: Mode) => {
+    if (m === mode) return;
+    setMode(m);
+    setCount(null);
+    setStyle(null);
   };
 
   const pathLength = useMemo(
@@ -160,9 +228,12 @@ export function GenerateCourseDialog(props: Props) {
   const clean = result && result.issues.length === 0;
 
   const apply = () => {
-    if (!result || !template || !ruleSet) return;
+    if (!result || !ruleSet || busy) return;
+    if (!training && !template) return;
     onApply(result, {
-      sport, ruleSetId: ruleSet.id, classTemplate: template.key,
+      sport, ruleSetId: ruleSet.id,
+      classTemplate: training ? null : template!.key,
+      ...(training ? { focus: activeFocus.key, focusLabel: activeFocus.label } : {}),
       arenaWidthM: arena.w, arenaHeightM: arena.h, sizeClass,
     });
   };
@@ -175,12 +246,25 @@ export function GenerateCourseDialog(props: Props) {
             <Sparkles className="h-6 w-6 text-forest" aria-hidden /> Generera bana
           </DialogTitle>
           <DialogDescription className="text-ink/75">
-            En regelriktig bana för vald klass på en sekund. Varje förslag körs genom regelkontrollen innan du ser det — bygg sedan vidare som vanligt.
+            {training
+              ? "En träningsbana med valt fokus på din yta — samma säkerhetsavstånd och hundlinje som tävlingsbanorna, utan klasskraven."
+              : "En regelriktig bana för vald klass på en sekund. Varje förslag körs genom regelkontrollen innan du ser det — bygg sedan vidare som vanligt."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <div className="space-y-4">
+            <div role="group" aria-label="Typ av bana" className="grid grid-cols-2 gap-1.5">
+              <button type="button" className={card(!training)} aria-pressed={!training} onClick={() => switchMode("competition")}>
+                <span className="block text-xs font-black">Tävlingsbana</span>
+                <span className="block text-[10px] font-semibold leading-tight text-ink/70">Klassens regler och antal hinder</span>
+              </button>
+              <button type="button" className={card(training)} aria-pressed={training} onClick={() => switchMode("training")}>
+                <span className="block text-xs font-black">Träningsbana</span>
+                <span className="block text-[10px] font-semibold leading-tight text-ink/70">4–14 hinder med fokus, valfri yta</span>
+              </button>
+            </div>
+
             <div>
               <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink/75">Sport</p>
               <div className="flex flex-wrap gap-1.5">
@@ -208,19 +292,39 @@ export function GenerateCourseDialog(props: Props) {
               </div>
             )}
 
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink/75">Klass</span>
-              <select
-                value={template?.key ?? ""}
-                onChange={(e) => { setClassKey(e.target.value as ClassTemplateKey); setCount(null); setStyle(null); }}
-                className="h-11 w-full rounded-xl border-2 border-ink/15 bg-white px-3 text-sm font-bold outline-none focus:border-ink"
-              >
-                {templates.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-              </select>
-              {template && <span className="mt-1 block text-xs text-ink/70">{template.description}</span>}
-            </label>
+            {training ? (
+              <div>
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink/75">Fokus</p>
+                <div role="group" aria-label="Fokus" className="grid grid-cols-2 gap-1.5">
+                  {focusOptions.map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => { setFocus(f.key); setCount(null); }}
+                      aria-pressed={activeFocus.key === f.key}
+                      className={card(activeFocus.key === f.key)}
+                    >
+                      <span className="block text-xs font-black">{f.label}</span>
+                      <span className="block text-[10px] font-semibold leading-tight text-ink/70">{f.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink/75">Klass</span>
+                <select
+                  value={template?.key ?? ""}
+                  onChange={(e) => { setClassKey(e.target.value as ClassTemplateKey); setCount(null); setStyle(null); }}
+                  className="h-11 w-full rounded-xl border-2 border-ink/15 bg-white px-3 text-sm font-bold outline-none focus:border-ink"
+                >
+                  {templates.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+                </select>
+                {template && <span className="mt-1 block text-xs text-ink/70">{template.description}</span>}
+              </label>
+            )}
 
-            {template && (
+            {ready && range[1] > range[0] && (
               <label className="block">
                 <span className="mb-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-ink/75">
                   <span>Antal hinder</span>
@@ -228,15 +332,15 @@ export function GenerateCourseDialog(props: Props) {
                 </span>
                 <input
                   type="range"
-                  min={template.obstacleRange[0]}
-                  max={template.obstacleRange[1]}
+                  min={range[0]}
+                  max={range[1]}
                   value={effectiveCount}
                   onChange={(e) => setCount(Number(e.target.value))}
                   className="w-full accent-forest"
                   aria-label="Antal hinder"
                 />
                 <span className="flex justify-between text-[11px] font-semibold text-ink/70">
-                  <span>{template.obstacleRange[0]}</span><span>{template.obstacleRange[1]}</span>
+                  <span>{range[0]}</span><span>{range[1]}</span>
                 </span>
               </label>
             )}
@@ -251,9 +355,7 @@ export function GenerateCourseDialog(props: Props) {
                     onClick={() => setStyle(s.key)}
                     aria-pressed={effectiveStyle === s.key}
                     title={s.hint}
-                    className={`rounded-xl border-2 px-2 py-2 text-left transition-colors ${
-                      effectiveStyle === s.key ? "border-ink bg-tang shadow-hard-sm" : "border-ink/15 bg-white hover:border-ink"
-                    }`}
+                    className={card(effectiveStyle === s.key)}
                   >
                     <span className="block text-xs font-black">{s.label}</span>
                     <span className="block text-[10px] font-semibold leading-tight text-ink/70">{s.hint}</span>
@@ -262,20 +364,42 @@ export function GenerateCourseDialog(props: Props) {
               </div>
             </div>
 
-            <div className="rounded-xl bg-cream px-3 py-2 text-xs font-semibold text-ink/75">
-              Banyta {arena.w} × {arena.h} m
-              {currentDiffers && (
-                <label className="mt-1.5 flex items-center gap-2 font-semibold text-ink">
-                  <input type="checkbox" checked={useCurrentArena} onChange={(e) => setUseCurrentArena(e.target.checked)} className="h-4 w-4 accent-forest" />
-                  Använd min nuvarande yta ({props.arenaWidthM} × {props.arenaHeightM} m)
-                </label>
-              )}
-            </div>
+            {training ? (
+              <div>
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ink/75">Yta (m)</p>
+                <div role="group" aria-label="Yta" className="flex flex-wrap gap-1.5">
+                  {arenaChoices.map(({ size, label }) => {
+                    const active = size[0] === arena.w && size[1] === arena.h;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        className={segment(active)}
+                        aria-pressed={active}
+                        onClick={() => { setTrainingArena(size); setCount(null); }}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-cream px-3 py-2 text-xs font-semibold text-ink/75">
+                Banyta {arena.w} × {arena.h} m
+                {currentDiffers && (
+                  <label className="mt-1.5 flex items-center gap-2 font-semibold text-ink">
+                    <input type="checkbox" checked={useCurrentArena} onChange={(e) => setUseCurrentArena(e.target.checked)} className="h-4 w-4 accent-forest" />
+                    Använd min nuvarande yta ({props.arenaWidthM} × {props.arenaHeightM} m)
+                  </label>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border-2 border-ink/15 bg-white p-2 sm:aspect-[5/6]">
-              {result && <Preview obstacles={result.obstacles} w={arena.w} h={arena.h} />}
+              {result && <Preview obstacles={result.obstacles} w={shownArena.w} h={shownArena.h} />}
               {busy && (
                 <div className="absolute inset-0 grid place-items-center bg-paper/70 backdrop-blur-[1px]" role="status" aria-live="polite">
                   <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper px-4 py-2 text-sm font-bold shadow-hard-sm">
@@ -286,7 +410,9 @@ export function GenerateCourseDialog(props: Props) {
               {failed && !busy && (
                 <div className="absolute inset-0 grid place-items-center p-6 text-center">
                   <p className="text-sm font-semibold text-ink/80">
-                    Hittade ingen bana som klarar alla regler med de här inställningarna. Slumpa igen, välj färre hinder eller en annan stil.
+                    {training
+                      ? "Hittade ingen bana med de här inställningarna. Slumpa igen, välj färre hinder eller en större yta."
+                      : "Hittade ingen bana som klarar alla regler med de här inställningarna. Slumpa igen, välj färre hinder eller en annan stil."}
                   </p>
                 </div>
               )}
@@ -301,6 +427,11 @@ export function GenerateCourseDialog(props: Props) {
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full bg-tang px-2.5 py-1 text-ink">
                     <AlertTriangle className="h-3.5 w-3.5" /> {result.issues.length} anmärkningar att se över
+                  </span>
+                )}
+                {result.mode === "training" && (
+                  <span className="rounded-full bg-cream px-2.5 py-1">
+                    {TRAINING_FOCUS[sport].find((f) => f.key === result.focus)?.label ?? "Träning"}
                   </span>
                 )}
                 <span className="rounded-full bg-cream px-2.5 py-1">{result.obstacleCount} hinder</span>

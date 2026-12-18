@@ -52,7 +52,8 @@ const SECTIONS: Section[] = [
   {
     title: "Banbyggarverktyg",
     items: [
-      { keys: ["G"], label: "Generera en regelriktig bana för vald klass" },
+      { keys: ["G"], label: "Generera en tävlings- eller träningsbana" },
+      { keys: ["Shift", "G"], label: "Generera övningar — lätt, medel och svår" },
       { keys: ["N"], label: "Numrera — klicka hindren i ordning (i en övning: bygg övningen)" },
       { keys: ["M"], label: "Måttband — dra mellan två punkter" },
       { keys: ["D"], label: "Visa / dölj avstånd mellan hinder" },

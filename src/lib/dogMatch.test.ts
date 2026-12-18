@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { SAGIK_2027_SIZES } from "@/features/course-planner-v2/rules/skk-agility-2027";
 import type { UnifiedCompetition } from "./competitionData";
 import {
   DEFAULT_DOG_PROFILE,
   filterMatching,
   hoopersSizeFor,
   jumpHeightLabel,
+  withersLabel,
   matchCompetition,
   explainMatch,
   matchScore,
@@ -95,12 +97,27 @@ describe("hoopersSizeFor", () => {
   });
 });
 
-describe("jumpHeightLabel (SAgiK 2022–2026 §4.5)", () => {
-  it("klass 1 använder undre halvan, klass 2–3 hela intervallet", () => {
-    expect(jumpHeightLabel("L", "Klass 1")).toBe("40–45 cm");
-    expect(jumpHeightLabel("L", "Klass 3")).toBe("40–50 cm");
-    expect(jumpHeightLabel("XL", "Klass 2")).toBe("50–60 cm");
-    expect(jumpHeightLabel("M", "Nollklass")).toBe("högst 30 cm");
+describe("hopphöjd och mankhöjd (SAgiK §2.1 och §4.5)", () => {
+  const lastDay2026 = new Date("2026-12-31T23:59:59+01:00");
+  const firstDay2027 = new Date("2027-01-01T00:00:00+01:00");
+
+  it("2022–2026: klass 1 använder undre halvan, klass 2–3 hela intervallet", () => {
+    expect(jumpHeightLabel("L", "Klass 1", lastDay2026)).toBe("40–45 cm");
+    expect(jumpHeightLabel("L", "Klass 3", lastDay2026)).toBe("40–50 cm");
+    expect(jumpHeightLabel("XL", "Klass 2", lastDay2026)).toBe("50–60 cm");
+    expect(jumpHeightLabel("M", "Nollklass", lastDay2026)).toBe("högst 30 cm");
+    expect(withersLabel("XL", lastDay2026)).toBe("43 cm och över");
+  });
+
+  it("2027–2031: samma höjder som banplanerarens regelverk", () => {
+    for (const size of ["XS", "S", "M", "L", "XL"] as const) {
+      const { jump1to2, jump3 } = SAGIK_2027_SIZES[size];
+      expect(jumpHeightLabel(size, "Klass 1", firstDay2027)).toBe(`${jump1to2[0]}–${jump1to2[1]} cm`);
+      expect(jumpHeightLabel(size, "Klass 2", firstDay2027)).toBe(`${jump1to2[0]}–${jump1to2[1]} cm`);
+      expect(jumpHeightLabel(size, "Klass 3", firstDay2027)).toBe(`${jump3[0]}–${jump3[1]} cm`);
+    }
+    expect(withersLabel("XL", firstDay2027)).toBe("48 cm och över");
+    expect(withersLabel("L", firstDay2027)).toBe("43–49,9 cm");
   });
 });
 

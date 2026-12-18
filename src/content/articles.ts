@@ -395,24 +395,43 @@ const BASE_ARTICLES: BlogArticle[] = [
   },
   {
     slug: "regelverk-agility-hoopers-sverige",
-    title: "Agilityregler och hoopers i Sverige – översikt",
+    title: "Agilityregler 2027 och regler för hoopers",
     description:
-      "Översikt över vilka organisationer som sätter reglerna för agility och hoopers i Sverige, hur klassystemen är uppbyggda — och var du hittar de officiella regelverken.",
+      "Nya agilityregler gäller från 1 januari 2027: lägre hopphöjder, 7–9 meter mellan hindren och ny gräns för Extra large. Se även reglerna för hoopers.",
     category: "Regler",
     publishedAt: "2025-12-16",
-    updatedAt: "2026-10-05",
-    rulesReviewedAt: "2026-10-07",
-    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/regler/" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
+    updatedAt: "2026-12-17",
+    rulesReviewedAt: "2026-12-17",
+    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/wp-content/uploads/2026/03/REGLER_AGILITY-_TAVLINGAR_2022_2026-1.pdf" }, { label: "SAgiK:s agilityregler 2027–2031", url: "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
     readingMinutes: 6,
     blocks: [
       {
         type: "callout",
-        text: "Viktigt: Den här artikeln är en översikt på produktnivå, skriven för att hjälpa dig hitta rätt. Det är inte en regelsammanfattning och inte en auktoritativ källa. Regler ändras — kontrollera alltid mot de officiella regelverken innan du tävlar eller dömer.",
+        text: "Det här är en översikt, inte det officiella regelverket. Kontrollera alltid mot reglerna hos SAgiK och SHoK innan du tävlar eller dömer.",
+      },
+      { type: "h2", text: "Vad ändras i agilityreglerna 2027?" },
+      {
+        type: "p",
+        text: "Svenska Agilityklubbens nya tävlingsregler gäller från 1 januari 2027 till och med 31 december 2031. Det här skiljer dem från reglerna för 2022–2026:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Hopphöjd: klass 2 får samma höjder som klass 1. Extra large hoppar 45–50 cm i klass 1 och 2 och 50–55 cm i klass 3. Tidigare var det 50–55 cm i klass 1 och 50–60 cm i klass 2 och 3.",
+          "Extra large: gränsen blir 48 cm i mankhöjd. Tidigare var den 43 cm. Mäter hunden 48–49,99 cm väljer föraren mellan large och extra large.",
+          "Uppflyttning till klass 3: ett felfritt lopp räknas om hunden är bland de 15 procent bästa av alla startande. Tidigare var det 10 procent. Det krävs tre sådana resultat, precis som förut.",
+          "Avstånd mellan hinder: 7–9 meter rakt mellan två följdhinder. Tidigare var det 6–8 meter längs hundens väg. Före första och efter sista hindret ska det fortfarande vara minst 6 meter längs hundens väg till banans gräns.",
+          "Fart: reglerna anger nu riktmärken på 3,0 m/s i klass 1, 3,6 m/s i klass 2 och 4,1 m/s i klass 3. Domaren får justera med 0,3 m/s åt båda håll.",
+        ],
+      },
+      {
+        type: "p",
+        text: "En bana på 180 meter vid 3,6 m/s ger 50 sekunders referenstid. Maxtiden är dubbelt så lång, här 100 sekunder. Tävlar din hund i extra large och är lägre än 48 cm? Fråga SAgiK vad som gäller för er innan du anmäler till en tävling 2027.",
       },
       { type: "h2", text: "Vem sätter reglerna?" },
       {
         type: "p",
-        text: "I Sverige administreras agility inom Svenska Kennelklubbens (SKK) paraply, med Svenska Agilityklubben (SAgiK) som verksamhetsklubb. De gällande tävlingsreglerna (2022-01-01–2026-12-31) finns på agilityklubben.se, och en regelrevidering pågår inför 2027 — kontrollera alltid vilken utgåva som gäller på tävlingsdagen. Sedan 1 november 2025 är hoopers en officiell hundsport inom SKK med Svenska Hoopersklubben (SHoK) som ansvarig klubb; reglerna (2025-11-01–2028-10-31) publiceras på svenskahoopersklubben.se.",
+        text: "I Sverige administreras agility inom Svenska Kennelklubbens (SKK) paraply, med Svenska Agilityklubben (SAgiK) som verksamhetsklubb. Reglerna för 2022–2026 gäller till och med 31 december 2026. Båda utgåvorna finns länkade ovan. Sedan 1 november 2025 är hoopers en officiell hundsport inom SKK med Svenska Hoopersklubben (SHoK) som ansvarig klubb; reglerna (2025-11-01–2028-10-31) publiceras på svenskahoopersklubben.se.",
       },
       {
         type: "p",
@@ -430,7 +449,7 @@ const BASE_ARTICLES: BlogArticle[] = [
       { type: "h2", text: "Vad betyder det här när du ritar banor?" },
       {
         type: "p",
-        text: "Banplaneraren har en förhandskontroll mot SAgiK:s agilityregler, Nollklassen, SHoK och FCI hoopers: avstånd längs hundens väg, antal hinder, start och mål, tillåtna hinder per klass och avstånd till bankanten. Den hjälper dig hitta vanliga fel, men den ersätter inte regelverket — det är alltid du som banbyggare som ansvarar för att ett upplägg följer de regler som gäller för ditt syfte.",
+        text: "Banplaneraren har en förhandskontroll mot SAgiK:s agilityregler, Nollklassen, SHoK och FCI hoopers: hinderavstånd enligt vald utgåva, antal hinder, start och mål, tillåtna hinder per klass och avstånd till bankanten. För 2027 är mätpunkterna vid bland annat tunnlar och kontakthinder preliminära. Kontrollera måtten mot reglerna inför tävling — det är alltid du som banbyggare som ansvarar för att ett upplägg följer de regler som gäller för ditt syfte.",
       },
       {
         type: "ul",
@@ -714,7 +733,7 @@ export const ARTICLES: BlogArticle[] = BASE_ARTICLES.map((article): BlogArticle 
   if (!resource) return article;
   return {
     ...article,
-    updatedAt: articleResources.updatedAt,
+    updatedAt: article.updatedAt > articleResources.updatedAt ? article.updatedAt : articleResources.updatedAt,
     readingMinutes: article.readingMinutes + 1,
     blocks: [
       ...article.blocks,

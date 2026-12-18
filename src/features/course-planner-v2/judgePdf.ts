@@ -12,7 +12,8 @@ import {
 } from "./config";
 import { computeCourseTimes, computeCourseLength, computeCourseLengthAlongPath, validateCourse, type ObstacleLite } from "./validation";
 import { analyzeCourse } from "./courseAnalysis";
-import { getRuleSet, getDefaultRuleSetIdForSport } from "./rules";
+import { getRuleSet, getDefaultRuleSetIdForSport, usesStraightAgilityGap } from "./rules";
+import { SAGIK_2027_SIZES } from "./rules/skk-agility-2027";
 import { PDF_BRAND, PDF_PAGE, drawArenaVector, drawHeaderBand, drawFooterAllPages, safeFileName, installPdfTextSanitizer, qrBesideArena } from "./pdfHelpers";
 
 export interface JudgePdfInput {
@@ -75,6 +76,7 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   /* Meta-rutor */
   let y = 30;
   const competingCount = input.obstacles.filter((o) => !["start", "finish", "number", "handler_zone"].includes(o.type)).length;
+  const straightAgility = usesStraightAgilityGap(ruleSetForTpl, input.classTemplate);
   const fixedTimes = !times.refTimeIsEstimate;
   const cols = [
     { label: "Hinder", value: `${competingCount}`, sub: tpl ? `klassen: ${tpl.obstacleRange[0]}–${tpl.obstacleRange[1]}` : "" },
@@ -239,7 +241,7 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   /* Tider per storleksklass */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text(fixedTimes ? "Tider enligt regelverket" : "Uppskattad referenstid per storleksklass", margin, sy);
+  doc.text(fixedTimes ? "Tider enligt regelverket" : straightAgility ? "Tidsriktmärke för vald klass" : "Uppskattad referenstid per storleksklass", margin, sy);
   sy += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
@@ -252,6 +254,15 @@ export async function exportJudgePdf(input: JudgePdfInput) {
       margin, ry + 4,
     );
     ry += 8;
+  } else if (straightAgility) {
+    const tolerance = ruleSetForTpl?.timeRules.speedToleranceMs ?? 0;
+    const sv = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    doc.text(times.refSpeedMs != null
+      ? `Riktmärke: ${sv(times.refSpeedMs)} m/s (±${sv(tolerance)}). Ref.tid ca ${times.refTimeS ?? "—"} s; maxtid ca ${times.maxTimeS ?? "—"} s.`
+      : "Inget riktmärke för vald mall. Välj individuell klass 1–3 för en uppskattning.",
+      margin, ry + 4);
+    doc.text("Domaren fastställer referenstiden. Maxtiden är två gånger referenstiden (SAgiK §3.4).", margin, ry + 9);
+    ry += 13;
   } else {
     // Planeringsstöd: domaren fastställer referenstiden på tävlingsdagen
     // (SAgiK §3.4). Hastigheterna nedan är AgilityManagers uppskattning.
@@ -378,9 +389,17 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   py += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
+  if (straightAgility) {
+    const size = SAGIK_2027_SIZES[input.sizeClass];
+    const range = ([min, max]: readonly [number, number]) => min === max ? String(min) : `${min}–${max}`;
+    doc.text(`Hopphöjd klass 1–2: ${range(size.jump1to2)} cm · klass 3: ${range(size.jump3)} cm`, margin, py); py += 5;
+    doc.text(`Däckhöjd: ${range(size.tire)} cm`, margin, py); py += 5;
+    doc.text(`Långhopp: ${range(size.longJumpParts)} delar, ${range(size.longJump)} cm`, margin, py); py += 5;
+  } else {
   doc.text(`Hopphöjd: ${sizeDef.jumpHeightCm[0]}–${sizeDef.jumpHeightCm[1]} cm`, margin, py); py += 5;
   doc.text(`Däckhöjd: ${sizeDef.tireHeightCm[0]}–${sizeDef.tireHeightCm[1]} cm`, margin, py); py += 5;
   doc.text(`Långhopp: ${sizeDef.longJumpPlanks} plankor, ${sizeDef.longJumpLengthCm[0]}–${sizeDef.longJumpLengthCm[1]} cm`, margin, py); py += 5;
+  }
   doc.text(`Min-avstånd kombination: ${sizeDef.comboDistanceM} m`, margin, py); py += 8;
 
   /* Banbyggar-koordinater */
@@ -425,7 +444,7 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   const protoY = pageH - 18;
   const lengthAlongPathFinal = computeCourseLengthAlongPath(input.obstacles);
   doc.text(
-    `Mätprotokoll: banlängd (hundens väg) ${lengthAlongPathFinal.toFixed(1)} m · ref ${times.refTimeS ?? "—"} s · max ${times.maxTimeS ?? "—"} s`,
+    `Mätprotokoll: banlängd (hundens väg) ${lengthAlongPathFinal.toFixed(1)} m · ${times.refTimeIsEstimate ? "uppskattad " : ""}ref ${times.refTimeS ?? "—"} s · max ${times.maxTimeS ?? "—"} s`,
     margin, protoY,
   );
   doc.text(

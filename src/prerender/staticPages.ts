@@ -12,7 +12,7 @@ import { SITE_ORIGIN } from "@/lib/firstByteSeo";
 import { PAGE_SEO, type StaticPageSeo } from "@/lib/pageSeo";
 import { blogArticlePath } from "@/lib/routes";
 import { COUNTIES } from "@/lib/swedishCounties";
-import { esc, type PrerenderedPage } from "./competitionPages";
+import { calendarTrainingHtml, esc, type PrerenderedPage } from "./competitionPages";
 
 const NAV = `<nav aria-label="Huvudmeny"><a href="/">AgilityManager</a> · <a href="/banplanerare">Banplaneraren</a> · <a href="/tavlingar">Tävlingar</a> · <a href="/banor">Banbibliotek</a> · <a href="/blogg">Blogg</a> · <a href="/funktioner">Funktioner</a></nav>`;
 
@@ -68,7 +68,7 @@ function competitionFallbacks(now: Date): PrerenderedPage[] {
   const calendar = calendarSeo(now);
   const clubs = clubsSeo();
   return [
-    page({ ...calendar, h1: "Hitta er nästa start.", intro: "Agility- och hooperstävlingar över hela Sverige med anmälningsstatus, klasser, domare och plats." }, `<p><a href="/klubbar">Alla klubbar som arrangerar tävlingar</a></p><h2>Tävlingar per län</h2>${counties}`),
+    page({ ...calendar, h1: "Hitta er nästa start.", intro: "Agility- och hooperstävlingar över hela Sverige med anmälningsstatus, klasser, domare och plats." }, `<p><a href="/klubbar">Alla klubbar som arrangerar tävlingar</a></p><h2>Tävlingar per län</h2>${counties}${calendarTrainingHtml()}`),
     page({ ...clubs, h1: "Hitta klubbarna.", intro: "Klubbar som arrangerar agility- och hooperstävlingar, län för län." }, `<h2>Tävlingar per län</h2>${counties}`),
   ];
 }

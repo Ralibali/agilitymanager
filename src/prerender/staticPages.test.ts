@@ -29,6 +29,14 @@ describe("förrenderade statiska sidor", () => {
     for (const a of ARTICLES) expect(blog.body).toContain(`href="/blogg/${a.slug}"`);
   });
 
+  it("visar vad banplaneraren erbjuder utan konto före JavaScript", () => {
+    const planner = pages.find((p) => p.canonicalPath === "/banplanerare")!;
+    expect(planner.body).toContain("0 kr");
+    expect(planner.body).toContain("rita, exportera och dela via länk utan konto");
+    expect(planner.body).toContain("gratis banprofil behövs");
+    expect(planner.body).toContain('href="/priser"');
+  });
+
   it("renderad HTML byter head men behåller delningsbilden", () => {
     const html = renderPage(TEMPLATE, pages.find((p) => p.canonicalPath === "/funktioner")!);
     expect(html).toContain('<link rel="canonical" href="https://agilitymanager.se/funktioner">');

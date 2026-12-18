@@ -3512,7 +3512,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
                     {[
                       "Välj hinder i hinderpaletten",
                       "Tryck på planen för att placera — dra för att flytta",
-                      "Spara & dela banan när du är nöjd",
+                      "Exportera en PDF eller dela via länk gratis utan konto",
                     ].map((step, i) => (
                       <li key={step} className="flex items-start gap-2.5 text-sm font-semibold leading-snug text-ink/70">
                         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-forest text-xs font-black text-paper">
@@ -3930,7 +3930,8 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
           <DialogHeader>
             <DialogTitle className="font-display text-3xl uppercase tracking-wide">Dela din bana</DialogTitle>
             <DialogDescription className="text-ink/75">
-              Hela banan kodas i länken — mottagaren behöver varken konto eller app.
+              Hela banan finns i länken. Du och mottagaren kan använda den gratis utan konto eller app.
+              För att spara på din profil eller publicera i communityn behöver du en gratis banprofil.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
@@ -4081,7 +4082,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
       <PlannerProfileDialog
         open={profileOpen}
         onOpenChange={(o) => { setProfileOpen(o); if (!o) setPendingSaveShare(false); }}
-        reason={pendingSaveShare ? "Ange namn och e-post för att spara och dela banan." : undefined}
+        reason={pendingSaveShare ? "Ange namn och e-post för att spara på din profil eller publicera i communityn. Du kan dela via länk utan konto." : undefined}
         onReady={() => { if (pendingSaveShare) { setPendingSaveShare(false); setSaveShareOpen(true); } }}
       />
 

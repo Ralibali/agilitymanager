@@ -32,6 +32,11 @@ describe("Swedish agility 2027–2031", () => {
     expect(gapIssues({ ...course(6.8, SAGIK_2027_RULESET_ID), classTemplate: "noll_slalom" })).toEqual([]);
   });
 
+  it("does not cite expired §3.1 as a confirmed 2027 Nollklass gap rule", () => {
+    const noll = { ...course(4, SAGIK_2027_RULESET_ID), classTemplate: "noll_slalom" as const };
+    expect(gapIssues(noll)).toContainEqual(expect.objectContaining({ code: "distance_too_short", basis: "safety_heuristic", message: expect.stringContaining("preliminär planeringsgräns") }));
+  });
+
   it("does not claim verified measurement anchors for extended obstacles", () => {
     const input = course(4, SAGIK_2027_RULESET_ID);
     input.obstacles[1] = { ...input.obstacles[1], type: "tunnel", lengthM: 2, curveDeg: 90 };
@@ -47,6 +52,14 @@ describe("Swedish agility 2027–2031", () => {
     });
     expect(computeCourseTimes({ ...input, classTemplate: "agility_hopplag" }).refSpeedMs).toBeNull();
     expect(computeCourseTimes({ ...input, ruleSetId: DEFAULT_RULESET_ID }).refSpeedMs).toBe(3);
+  });
+
+  it.each([DEFAULT_RULESET_ID, SAGIK_2027_RULESET_ID])("Nollklass has no reference time or maximum time (%s)", (id) => {
+    for (const classTemplate of ["noll_slalom", "noll_balans", "noll_mur"] as const) {
+      expect(computeCourseTimes({ ...course(180, id), classTemplate })).toMatchObject({
+        refSpeedMs: null, refTimeS: null, maxTimeS: null, refTimeIsEstimate: false,
+      });
+    }
   });
 
   it("uses the new XL and L dimensions for the judge sheet", () => {

@@ -7,6 +7,7 @@ import {
   jumpHeightLabel,
   SIZE_CLASS_KEYS,
   withersLabel,
+  xlProfileNotice,
   hoopersSizeFor,
   profileLabel,
   type DogProfile,
@@ -81,7 +82,7 @@ export function DogMatchPanel({
             <div>
               <h2 className="font-display text-2xl tracking-wide">Matcha mot din hund</h2>
               <p className="mt-1 text-sm font-semibold text-ink/75">
-                Ställ in klass och storlek så visas bara tävlingar din hund får starta i.
+                Ställ in klass och storlek för att hitta tävlingar som kan passa din hund.
               </p>
             </div>
           </div>
@@ -244,10 +245,10 @@ export function DogMatchPanel({
               : `${matchCount} tävlingar matchar ${profile.name.trim() || "din hund"}`}
           </span>
           <span className="text-ink/75">
-            Klassmatchningen bygger på arrangörernas klasslistor. Storlek påverkar hopphöjd och
-            hoopersklass — svenska tävlingar tar emot alla storlekar.
+            Klassmatchningen bygger på arrangörernas klasslistor och är inte en kontroll av startbehörighet.
           </span>
         </div>
+        {xlProfileNotice(profile) && <p className="mt-3 text-xs leading-relaxed text-ink/80" role="note">{xlProfileNotice(profile)}</p>}
       </div>
 
       <AlertDialog open={!!pendingDeleteId} onOpenChange={(open) => !open && setPendingDeleteId(null)}>

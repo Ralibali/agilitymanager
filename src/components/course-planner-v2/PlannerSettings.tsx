@@ -11,6 +11,7 @@ import {
   type ClassTemplate, type ClassTemplateKey, type SizeClassKey, type Sport,
 } from "@/features/course-planner-v2/config";
 import { getRuleSetsForSport, SAGIK_2027_RULESET_ID, type RuleSet } from "@/features/course-planner-v2/rules";
+import { agilityWithersLabel, individualAgilityLevel, individualJumpLabel, isNollklassTemplate, nollklassHeightLabel, XL_NOLLKLASS_NOTE, XL_TRANSITION_NOTE } from "@/features/course-planner-v2/rules/agilitySizeGuidance";
 import { ARENA_MAX_M, ARENA_MIN_M } from "@/lib/courseSafety";
 
 /** Hoopers har två storlekskategorier (SHoK: < 40 / ≥ 40 cm, FCI: ≤ 40 / > 40 cm). */
@@ -18,14 +19,6 @@ const HOOPERS_SIZES: Array<{ key: SizeClassKey; label: string; hint: string }> =
   { key: "S", label: "Small", hint: "upp till 40 cm" },
   { key: "L", label: "Large", hint: "över 40 cm" },
 ];
-
-const AGILITY_SIZE_HINT: Record<SizeClassKey, string> = {
-  XS: "under 28 cm",
-  S: "28–35 cm",
-  M: "35–43 cm",
-  L: "43–50 cm",
-  XL: "från 43 cm",
-};
 
 export interface PlannerViewToggles {
   showLine: boolean;
@@ -68,12 +61,15 @@ export function PlannerSettings({
   const templates: ClassTemplate[] = ruleSet?.classTemplates ?? [];
   const template = templates.find((t) => t.key === classTemplate);
   const presets = ARENA_PRESETS.filter((p) => p.sport.includes(sport));
+  const rules2027 = ruleSet?.id === SAGIK_2027_RULESET_ID;
+  const nollklass = sport === "agility" && isNollklassTemplate(classTemplate);
+  const level = individualAgilityLevel(classTemplate);
   const sizes = sport === "hoopers"
     ? HOOPERS_SIZES
     : SIZE_CLASSES.map((s) => ({
         key: s.key,
         label: s.label,
-        hint: s.key === "XL" && ruleSet?.id === SAGIK_2027_RULESET_ID ? "från 48 cm" : AGILITY_SIZE_HINT[s.key],
+        hint: agilityWithersLabel(s.key, rules2027),
       }));
 
   // Egna mått: skrivs in fritt och verkställs vid blur/Enter.
@@ -187,6 +183,16 @@ export function PlannerSettings({
           ))}
         </div>
       </div>
+
+      {sport === "agility" && (nollklass || level || (rules2027 && sizeClass === "XL")) && (
+        <div className="-mt-3 space-y-1 text-xs leading-relaxed text-ink/75">
+          {nollklass && <p>Hopphöjd: {nollklassHeightLabel(sizeClass, rules2027)}{sizeClass === "XS" && classTemplate === "noll_mur" ? " (mur högst 15 cm)" : ""}. Ingen tidtagning.</p>}
+          {!nollklass && level && <p>Hopphöjd: {individualJumpLabel(sizeClass, level, rules2027)}.</p>}
+          {rules2027 && sizeClass === "XL" && <p>{XL_TRANSITION_NOTE}</p>}
+          {rules2027 && sizeClass === "XL" && nollklass && <p>{XL_NOLLKLASS_NOTE}</p>}
+          {rules2027 && nollklass && <p>Avståndskontrollen 6–8 m är planeringsstöd, inte ett verifierat avståndskrav för Nollklass 2027.</p>}
+        </div>
+      )}
 
       {/* Banstorlek */}
       <div>

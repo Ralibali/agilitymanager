@@ -190,3 +190,22 @@ test("club pages index a verified organizer and keep arbitrary club names out of
   await expect(page.getByText(/Inga kommande tävlingar i Gotlands län/)).toBeVisible();
   await expect(robots).toHaveAttribute("content", "index,follow");
 });
+
+test("sparad XL-profil ändras inte vid årsskiftet och Nollklass-måttet markeras preliminärt", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-31T23:59:59+01:00"));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("am_match_dog_profiles")) localStorage.setItem("am_match_dog_profiles", JSON.stringify({
+      profiles: [{ id: "xl-dog", name: "XL-test", sport: "agility", size: "XL", agilityLevel: "Nollklass", hoopersLevel: "Startklass" }], activeId: "xl-dog",
+    }));
+  });
+  await mockCalendar(page, () => false);
+  await page.goto("/tavlingar");
+  await page.getByRole("button", { name: "Matcha min hund", exact: true }).click();
+  await expect(page.getByText("Hopphöjd högst 50 cm (XL, nollklass)", { exact: true })).toBeVisible();
+  await page.clock.setFixedTime(new Date("2027-01-01T00:00:00+01:00"));
+  await page.reload();
+  await page.getByRole("button", { name: "Matcha min hund", exact: true }).click();
+  await expect(page.getByText("Hopphöjd 45 cm (preliminärt tak) (XL, nollklass)", { exact: true })).toBeVisible();
+  await expect(page.getByText(/saknas ett bekräftat övergångsbesked/)).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("am_match_dog_profiles")!).profiles[0].size)).toBe("XL");
+});

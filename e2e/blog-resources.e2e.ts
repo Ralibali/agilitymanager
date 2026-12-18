@@ -37,3 +37,11 @@ test("article reading paths and contextual insurance links work without passive 
   expect(errors).toEqual([]);
   expect(affiliateRequests).toEqual([]);
 });
+
+test("2027 års regelguide skiljer huvudregel från obekräftade XL-övergångsregler och Nollklass", async ({ page }) => {
+  await page.goto("/blogg/regelverk-agility-hoopers-sverige");
+  await expect(page.getByRole("heading", { name: "Extra large under 48 cm och Nollklass 2027" })).toBeVisible();
+  await expect(page.getByText(/inte hittat ett publicerat övergångsbesked/)).toBeVisible();
+  await expect(page.getByText(/Nollklassidan anger fortfarande uttryckligen 50 cm/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "SAgiK:s nollklassregler" })).toHaveAttribute("href", "https://agilityklubben.se/agilityutovare/tavla/nollklass/");
+});

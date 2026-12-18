@@ -244,3 +244,17 @@ test("surfplatta: hinderpaletten och baninställningarna går att nå", async ({
     return [d?.sport, d?.ruleSetId, d?.classTemplate];
   }).toEqual(["hoopers", "hoopers-fci-2026", "hoopers_fci_h2"]);
 });
+
+test("XL Nollklass visar preliminärt tak 2027 och behåller 2026 års regler", async ({ page }, testInfo) => {
+  await page.clock.setFixedTime(new Date("2027-01-01T00:00:00+01:00"));
+  await openPlanner(page);
+  if (testInfo.project.name === "mobil") await page.getByRole("button", { name: "Bana & regler", exact: true }).click();
+  await page.getByLabel("Klassmall").filter({ visible: true }).selectOption("noll_mur");
+  await page.getByRole("button", { name: "XL", exact: true }).filter({ visible: true }).click();
+  await expect.poll(async () => (await draft(page))?.classTemplate).toBe("noll_mur");
+  await expect(page.getByText("Hopphöjd: 45 cm (preliminärt tak). Ingen tidtagning.", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText(/saknas ett bekräftat övergångsbesked/).filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: /SAgiK\/SKK.*2022–2026/ }).filter({ visible: true }).click();
+  await expect(page.getByText("Hopphöjd: högst 50 cm. Ingen tidtagning.", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
+});

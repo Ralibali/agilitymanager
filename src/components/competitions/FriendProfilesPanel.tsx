@@ -6,6 +6,7 @@ import {
   jumpHeightLabel,
   SIZE_CLASS_KEYS,
   withersLabel,
+  xlProfileNotice,
   hoopersSizeFor,
   profileLabel,
   type DogProfile,
@@ -170,6 +171,7 @@ export function FriendProfilesPanel({ state, owners, countFor, onUse, onEdit, on
                       </div>
                     )}
 
+                    {xlProfileNotice(p) && <p className="mt-2 text-xs leading-relaxed text-ink/80" role="note">{xlProfileNotice(p)}</p>}
                     <button
                       type="button"
                       onClick={() => onUse(p)}

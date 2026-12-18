@@ -12,7 +12,8 @@ import {
 } from "./config";
 import { computeCourseTimes, computeCourseLength, computeCourseLengthAlongPath, validateCourse, type ObstacleLite } from "./validation";
 import { analyzeCourse } from "./courseAnalysis";
-import { getRuleSet, getDefaultRuleSetIdForSport, usesStraightAgilityGap } from "./rules";
+import { getRuleSet, getDefaultRuleSetIdForSport, usesStraightAgilityGap, SAGIK_2027_RULESET_ID } from "./rules";
+import { individualAgilityLevel, individualJumpLabel, isNollklassTemplate, nollklassHeightLabel, XL_NOLLKLASS_NOTE, XL_TRANSITION_NOTE } from "./rules/agilitySizeGuidance";
 import { SAGIK_2027_SIZES } from "./rules/skk-agility-2027";
 import { PDF_BRAND, PDF_PAGE, drawArenaVector, drawHeaderBand, drawFooterAllPages, safeFileName, installPdfTextSanitizer, qrBesideArena } from "./pdfHelpers";
 
@@ -77,14 +78,17 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   let y = 30;
   const competingCount = input.obstacles.filter((o) => !["start", "finish", "number", "handler_zone"].includes(o.type)).length;
   const straightAgility = usesStraightAgilityGap(ruleSetForTpl, input.classTemplate);
+  const rules2027 = input.sport === "agility" && ruleSetForTpl?.id === SAGIK_2027_RULESET_ID;
+  const nollklass = input.sport === "agility" && isNollklassTemplate(input.classTemplate);
+  const level = input.sport === "agility" ? individualAgilityLevel(input.classTemplate) : null;
   const fixedTimes = !times.refTimeIsEstimate;
   const cols = [
     { label: "Hinder", value: `${competingCount}`, sub: tpl ? `klassen: ${tpl.obstacleRange[0]}–${tpl.obstacleRange[1]}` : "" },
     { label: "Banlängd", value: `${times.lengthAlongPathM.toFixed(1)} m`, sub: "längs hundens väg" },
     {
-      label: fixedTimes ? "Referenstid" : "Ref.tid (uppsk.)",
-      value: times.refTimeS != null ? `${times.refTimeS} s` : "—",
-      sub: fixedTimes ? (times.refTimeS != null ? "fast enligt regelverket" : "ingen referenstid") : "domaren fastställer",
+      label: nollklass ? "Tidtagning" : fixedTimes ? "Referenstid" : "Ref.tid (uppsk.)",
+      value: nollklass ? "Ingen" : times.refTimeS != null ? `${times.refTimeS} s` : "—",
+      sub: nollklass ? "clear round" : fixedTimes ? (times.refTimeS != null ? "fast enligt regelverket" : "ingen referenstid") : "domaren fastställer",
     },
     {
       label: "Maxtid",
@@ -241,13 +245,16 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   /* Tider per storleksklass */
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text(fixedTimes ? "Tider enligt regelverket" : straightAgility ? "Tidsriktmärke för vald klass" : "Uppskattad referenstid per storleksklass", margin, sy);
+  doc.text(nollklass ? "Nollklass — clear round" : fixedTimes ? "Tider enligt regelverket" : straightAgility ? "Tidsriktmärke för vald klass" : "Uppskattad referenstid per storleksklass", margin, sy);
   sy += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
 
   let ry = sy;
-  if (fixedTimes) {
+  if (nollklass) {
+    doc.text("Ingen tidtagning, inga tidsfel eller placeringar (SAgiK:s nollklassregler).", margin, ry + 4);
+    ry += 8;
+  } else if (fixedTimes) {
     // SHoK: 45/90 s i alla klasser. FCI: ingen referenstid, maxtid 180 s.
     doc.text(
       `Referenstid: ${times.refTimeS != null ? `${times.refTimeS} s` : "ingen (resultatet avgörs av fel)"} · Maxtid: ${times.maxTimeS != null ? `${times.maxTimeS} s` : "—"} — samma för alla storlekar.`,
@@ -389,18 +396,32 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   py += 6;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  if (straightAgility) {
+  const range = ([min, max]: readonly [number, number]) => min === max ? String(min) : `${min}–${max}`;
+  if (nollklass) {
+    doc.text(`Hopphöjd Nollklass: ${nollklassHeightLabel(input.sizeClass, rules2027)}${input.sizeClass === "XS" && input.classTemplate === "noll_mur" ? " · Mur högst 15 cm" : ""}`, margin, py); py += 5;
+    if (rules2027 && input.sizeClass === "XL") {
+      const lines = doc.splitTextToSize(XL_NOLLKLASS_NOTE, pageW - margin * 2);
+      doc.text(lines, margin, py); py += lines.length * 4 + 2;
+    }
+    if (input.classTemplate === "noll_mur") {
+      doc.text("Mur eller långhopp: kontrollera måtten mot SAgiK:s nollklassanvisningar.", margin, py); py += 5;
+    }
+  } else if (rules2027) {
     const size = SAGIK_2027_SIZES[input.sizeClass];
-    const range = ([min, max]: readonly [number, number]) => min === max ? String(min) : `${min}–${max}`;
-    doc.text(`Hopphöjd klass 1–2: ${range(size.jump1to2)} cm · klass 3: ${range(size.jump3)} cm`, margin, py); py += 5;
+    doc.text(level ? `Hopphöjd klass ${level}: ${individualJumpLabel(input.sizeClass, level, true)}` : `Individuella hopphöjder (referens): klass 1–2 ${range(size.jump1to2)} cm · klass 3 ${range(size.jump3)} cm`, margin, py); py += 5;
     doc.text(`Däckhöjd: ${range(size.tire)} cm`, margin, py); py += 5;
     doc.text(`Långhopp: ${range(size.longJumpParts)} delar, ${range(size.longJump)} cm`, margin, py); py += 5;
   } else {
-  doc.text(`Hopphöjd: ${sizeDef.jumpHeightCm[0]}–${sizeDef.jumpHeightCm[1]} cm`, margin, py); py += 5;
-  doc.text(`Däckhöjd: ${sizeDef.tireHeightCm[0]}–${sizeDef.tireHeightCm[1]} cm`, margin, py); py += 5;
-  doc.text(`Långhopp: ${sizeDef.longJumpPlanks} plankor, ${sizeDef.longJumpLengthCm[0]}–${sizeDef.longJumpLengthCm[1]} cm`, margin, py); py += 5;
+    doc.text(`Hopphöjd: ${level ? individualJumpLabel(input.sizeClass, level, false) : range(sizeDef.jumpHeightCm) + " cm"}`, margin, py); py += 5;
+    doc.text(`Däckhöjd: ${range(sizeDef.tireHeightCm)} cm`, margin, py); py += 5;
+    doc.text(`Långhopp: ${sizeDef.longJumpPlanks} plankor, ${range(sizeDef.longJumpLengthCm)} cm`, margin, py); py += 5;
   }
-  doc.text(`Min-avstånd kombination: ${sizeDef.comboDistanceM} m`, margin, py); py += 8;
+  if (rules2027 && input.sizeClass === "XL") {
+    const lines = doc.splitTextToSize(XL_TRANSITION_NOTE, pageW - margin * 2);
+    doc.text(lines, margin, py); py += lines.length * 4 + 2;
+  }
+  if (!nollklass) { doc.text(`Min-avstånd kombination: ${sizeDef.comboDistanceM} m`, margin, py); py += 5; }
+  py += 3;
 
   /* Banbyggar-koordinater */
   doc.setFont("helvetica", "bold");
@@ -424,7 +445,7 @@ export async function exportJudgePdf(input: JudgePdfInput) {
     .filter((o) => o.number != null && !["start", "finish", "number"].includes(o.type))
     .sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
   for (const ob of buildList) {
-    if (py > pageH - 24) break;
+    if (py > pageH - 32) break;
     const def = getObstacleDefV2(ob.type as ObstacleTypeV2);
     let cx2 = margin;
     const cells = [
@@ -441,10 +462,11 @@ export async function exportJudgePdf(input: JudgePdfInput) {
   /* Mätprotokoll-rad i botten */
   doc.setFontSize(7);
   doc.setTextColor(...PDF_BRAND.muted);
-  const protoY = pageH - 18;
+  // Reserve space above the recurring promotional footer (pageH − 14).
+  const protoY = pageH - 25;
   const lengthAlongPathFinal = computeCourseLengthAlongPath(input.obstacles);
   doc.text(
-    `Mätprotokoll: banlängd (hundens väg) ${lengthAlongPathFinal.toFixed(1)} m · ${times.refTimeIsEstimate ? "uppskattad " : ""}ref ${times.refTimeS ?? "—"} s · max ${times.maxTimeS ?? "—"} s`,
+    `Mätprotokoll: banlängd (hundens väg) ${lengthAlongPathFinal.toFixed(1)} m · ${nollklass ? "ingen tidtagning" : `${times.refTimeIsEstimate ? "uppskattad " : ""}ref ${times.refTimeS ?? "—"} s · max ${times.maxTimeS ?? "—"} s`}`,
     margin, protoY,
   );
   doc.text(

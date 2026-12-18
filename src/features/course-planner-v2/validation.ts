@@ -23,6 +23,7 @@ import {
   isRuleFieldVerified,
   type RuleSet,
 } from "./rules";
+import { isNollklassTemplate } from "./rules/agilitySizeGuidance";
 import { rotatedAabb, edgesOutsideArena, aabbsOverlap, type AABB } from "./geometry";
 import { normalizeCurveDeg, tunnelWorldAabb } from "./tunnelGeometry";
 import { obstacleSizeM } from "./obstacleSize";
@@ -195,6 +196,13 @@ export function computeCourseTimes(course: CourseLite): CourseTimes {
   const isProvisional = rs.verificationStatus !== "verified";
 
   const classKey = course.classTemplate;
+  if (course.sport === "agility" && isNollklassTemplate(classKey)) {
+    // SAgiK Nollklass: clear round, ingen tid eller placering.
+    return { lengthM, lengthAlongPathM, refTimeS: null, maxTimeS: null,
+      refSpeedMsByClass: null, maxTimeFactor: null, fixedMaxCourseTimeS: null,
+      refTimeIsEstimate: false, isProvisional, ruleSetId: rs.id,
+      ruleSetStatus: rs.verificationStatus, refSpeedMs: null };
+  }
   const fixedRef = rs.timeRules.fixedRefTimeS ?? null;
   const fixedMax = rs.timeRules.fixedMaxCourseTimeS ?? null;
   // Med fast referenstid finns ingen hastighetsmodell att visa.
@@ -434,6 +442,10 @@ function validateAgilityCourse(
   const rules = rs.courseRules;
   const straight = usesStraightAgilityGap(rs, tpl?.key);
   const gapRules = mode === "sagik_nollklass" ? SKK_AGILITY_2023 : rs;
+  // 2027: Nollklass has separate instructions and published course layouts.
+  // Keep the existing planning geometry, but do not cite the expired §3.1 as
+  // a verified Nollklass rule for a 2027 course.
+  const provisionalNollGap = mode === "sagik_nollklass" && rs.id !== SKK_AGILITY_2023.id;
   const minM = gapRules.safetyRules.minSafeM;
   const maxM = gapRules.courseRules?.maxConsecutiveM;
   const range = maxM != null ? `${formatM(minM)}–${formatM(maxM)} m` : `minst ${formatM(minM)} m`;
@@ -445,9 +457,11 @@ function validateAgilityCourse(
     const d = pair.distanceM;
     const approx = straight && sequence.some((o) =>
       (o.id === pair.fromId || o.id === pair.toId) && o.type !== "jump");
-    const refs = (field: string) => approx
-      ? { prefix: "ungefärliga mätpunkter", basis: "safety_heuristic" as const, ruleClause: undefined, sourceUrl: gapRules.sourceUrl }
-      : ruleRef(gapRules, field, "§3.1");
+    const refs = (field: string) => provisionalNollGap
+      ? { prefix: "preliminär planeringsgräns", basis: "safety_heuristic" as const, ruleClause: undefined, sourceUrl: "https://agilityklubben.se/agilityutovare/tavla/nollklass/" }
+      : approx
+        ? { prefix: "ungefärliga mätpunkter", basis: "safety_heuristic" as const, ruleClause: undefined, sourceUrl: gapRules.sourceUrl }
+        : ruleRef(gapRules, field, "§3.1");
     const minRef = refs("safetyRules.minSafeM");
     const maxRef = refs("courseRules.maxConsecutiveM");
     const method = straight ? "rakt mellan hindren" : "längs hundens väg";

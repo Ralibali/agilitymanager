@@ -1,6 +1,7 @@
 // ── Matchning av tävlingar mot hundens klass och storlek ───────────────────
 import { useCallback, useEffect, useState } from "react";
 import type { UnifiedCompetition } from "./competitionData";
+import { agilityWithersLabel, individualJumpLabel, nollklassHeightLabel, XL_NOLLKLASS_NOTE, XL_TRANSITION_NOTE } from "@/features/course-planner-v2/rules/agilitySizeGuidance";
 
 export type MatchSport = "agility" | "hoopers";
 export type SizeClass = "XS" | "S" | "M" | "L" | "XL";
@@ -35,44 +36,21 @@ export const DEFAULT_DOG_PROFILE: DogProfile = {
 const RULES_2027_START = Date.parse("2027-01-01T00:00:00+01:00");
 const usesRules2027 = (date: Date) => date.getTime() >= RULES_2027_START;
 
-type HeightRange = readonly [number, number];
-
-/**
- * Hopphöjder enligt SAgiK/SKK §4.5 (cm).
- * 2022–2026: `low` i klass 1 och `high` i klass 2–3.
- * 2027–2031: `low` i klass 1–2 och `high` i klass 3. Extra large sänks.
- * I Nollklass är storleksklassens lägsta officiella höjd maxhöjden.
- */
-const JUMP_HEIGHTS_CM: Record<SizeClass, { low: HeightRange; high: HeightRange }> = {
-  XS: { low: [10, 15], high: [10, 20] },
-  S: { low: [20, 25], high: [20, 30] },
-  M: { low: [30, 35], high: [30, 40] },
-  L: { low: [40, 45], high: [40, 50] },
-  XL: { low: [50, 55], high: [50, 60] },
-};
-const XL_JUMP_HEIGHTS_2027_CM = { low: [45, 50], high: [50, 55] } as const;
-
-/** Hopphöjden för storleksklass och klassnivå vid `date`, t.ex. "30–35 cm". */
+/** Hopphöjden för storleksklass och klassnivå vid `date`. */
 export function jumpHeightLabel(size: SizeClass, level: AgilityLevel = "Klass 2", date = new Date()): string {
   const rules2027 = usesRules2027(date);
-  const { low, high } = size === "XL" && rules2027 ? XL_JUMP_HEIGHTS_2027_CM : JUMP_HEIGHTS_CM[size] ?? JUMP_HEIGHTS_CM.M;
-  if (level === "Nollklass") return `högst ${low[0]} cm`;
-  const [min, max] = level === "Klass 3" || (level === "Klass 2" && !rules2027) ? high : low;
-  return `${min}–${max} cm`;
+  if (level === "Nollklass") return nollklassHeightLabel(size, rules2027);
+  return individualJumpLabel(size, level === "Klass 1" ? 1 : level === "Klass 2" ? 2 : 3, rules2027);
 }
 
-/** Mankhöjdsintervall per storleksklass (SAgiK 2022–2026 §2.1). */
-const SIZE_WITHERS: Record<SizeClass, string> = {
-  XS: "under 28 cm",
-  S: "28–34,9 cm",
-  M: "35–42,9 cm",
-  L: "43–49,9 cm",
-  XL: "43 cm och över",
-};
-
-/** Mankhöjden vid `date`. Från 2027 börjar extra large vid 48 cm. */
 export function withersLabel(size: SizeClass, date = new Date()): string {
-  return size === "XL" && usesRules2027(date) ? "48 cm och över" : SIZE_WITHERS[size];
+  return agilityWithersLabel(size, usesRules2027(date));
+}
+
+/** Profilen sparar vald storlek, inte ett verifierat mätintyg. Ändra den aldrig automatiskt. */
+export function xlProfileNotice(dog: DogProfile, date = new Date()): string | null {
+  if (dog.sport !== "agility" || dog.size !== "XL" || !usesRules2027(date)) return null;
+  return dog.agilityLevel === "Nollklass" ? `${XL_TRANSITION_NOTE} ${XL_NOLLKLASS_NOTE}` : XL_TRANSITION_NOTE;
 }
 
 /**
@@ -389,6 +367,12 @@ export interface MatchExplanation extends MatchResult {
   summary: string;
 }
 
+/** Matchningen gäller tävlingsdagen, inte dagen då kalendern öppnas. */
+function competitionRuleDate(comp: UnifiedCompetition): Date {
+  const date = comp.dateStart ? new Date(`${comp.dateStart.slice(0, 10)}T12:00:00+01:00`) : new Date();
+  return Number.isFinite(date.getTime()) ? date : new Date();
+}
+
 /** Bygger en läsbar förklaring till varför en tävling matchar hunden eller inte. */
 export function explainMatch(comp: UnifiedCompetition, dog: DogProfile): MatchExplanation {
   const result = matchCompetition(comp, dog);
@@ -397,6 +381,8 @@ export function explainMatch(comp: UnifiedCompetition, dog: DogProfile): MatchEx
   const classes = comp.classes.filter((c) => c.trim().length > 0);
 
   const sportOk = comp.sport === dog.sport;
+  const date = competitionRuleDate(comp);
+  const xlNotice = xlProfileNotice(dog, date);
   const reasons: MatchReason[] = [
     {
       key: "sport",
@@ -420,11 +406,11 @@ export function explainMatch(comp: UnifiedCompetition, dog: DogProfile): MatchEx
     },
     {
       key: "size",
-      state: "ok",
+      state: xlNotice ? "unknown" : "ok",
       label: "Storlek",
       detail:
         dog.sport === "agility"
-          ? `Storleksklass ${dog.size} (${withersLabel(dog.size)}) hoppar ${jumpHeightLabel(dog.size, dog.agilityLevel)} i ${dog.agilityLevel.toLowerCase()}. Svenska tävlingar tar emot alla storlekar.`
+          ? `Storleksklass ${dog.size} (${withersLabel(dog.size, date)}) — ${jumpHeightLabel(dog.size, dog.agilityLevel, date)} i ${dog.agilityLevel.toLowerCase()}. ${xlNotice ?? "Kontrollera storlek och mätintyg inför start."}`
           : `Storleksklass ${dog.size} motsvarar hoopersstorlek ${hoopersSizeFor(dog.size)}. Svenska tävlingar tar emot alla storlekar.`,
     },
   ];
@@ -474,9 +460,10 @@ export function matchScore(comp: UnifiedCompetition, dog: DogProfile): MatchScor
   }
 
   const result = matchCompetition(comp, dog);
-  // Sport 40 p, klass upp till 45 p, storlek 15 p (alla storlekar tas emot).
+  // Sport 40 p, klass upp till 45 p, storlek 15 p. XL 2027 kräver kontroll.
+  const xlNotice = xlProfileNotice(dog, competitionRuleDate(comp));
   const classPoints = result.unknownClasses ? 15 : result.matchedClasses.length > 0 ? 45 : 0;
-  const score = 40 + classPoints + 15;
+  const score = xlNotice ? 40 + Math.min(classPoints, 44) : 40 + classPoints + 15;
   const tier: MatchTier = score >= 85 ? "strong" : score >= 65 ? "likely" : "weak";
 
   const hint = result.unknownClasses
@@ -485,7 +472,7 @@ export function matchScore(comp: UnifiedCompetition, dog: DogProfile): MatchScor
       ? `${level} finns i tävlingen (${result.matchedClasses.join(", ")}).`
       : `${level} saknas bland klasserna.`;
 
-  return { score, tier, label: TIER_LABEL[tier], hint };
+  return { score, tier, label: TIER_LABEL[tier], hint: xlNotice ? `${hint} Kontrollera XL-storleken med SAgiK/Agida före start.` : hint };
 }
 
 /** Sorterar tävlingar efter matchstyrka, med datum som andrahandsordning. */

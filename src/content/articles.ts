@@ -400,9 +400,9 @@ const BASE_ARTICLES: BlogArticle[] = [
       "Nya agilityregler gäller från 1 januari 2027: lägre hopphöjder, 7–9 meter mellan hindren och ny gräns för Extra large. Se även reglerna för hoopers.",
     category: "Regler",
     publishedAt: "2025-12-16",
-    updatedAt: "2026-12-17",
-    rulesReviewedAt: "2026-12-17",
-    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/wp-content/uploads/2026/03/REGLER_AGILITY-_TAVLINGAR_2022_2026-1.pdf" }, { label: "SAgiK:s agilityregler 2027–2031", url: "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
+    updatedAt: "2026-12-18",
+    rulesReviewedAt: "2026-12-18",
+    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/wp-content/uploads/2026/03/REGLER_AGILITY-_TAVLINGAR_2022_2026-1.pdf" }, { label: "SAgiK:s agilityregler 2027–2031", url: "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf" }, { label: "SAgiK:s anvisningar om inofficiella tävlingar 2027", url: "https://agilityklubben.se/wp-content/uploads/2026/12/Anvisningar-om-inofficiella-tavlingar-2027.pdf" }, { label: "SAgiK:s nollklassregler", url: "https://agilityklubben.se/agilityutovare/tavla/nollklass/" }, { label: "SAgiK:s mätintyg", url: "https://agilityklubben.se/agilityutovare/tavla/matintyg/" }, { label: "SHoK:s regler 2025–2028", url: "https://www.svenskahoopersklubben.se/filarkiv/" }],
     readingMinutes: 6,
     blocks: [
       {
@@ -426,7 +426,16 @@ const BASE_ARTICLES: BlogArticle[] = [
       },
       {
         type: "p",
-        text: "En bana på 180 meter vid 3,6 m/s ger 50 sekunders referenstid. Maxtiden är dubbelt så lång, här 100 sekunder. Tävlar din hund i extra large och är lägre än 48 cm? Fråga SAgiK vad som gäller för er innan du anmäler till en tävling 2027.",
+        text: "En bana på 180 meter vid 3,6 m/s ger 50 sekunders referenstid. Maxtiden är dubbelt så lång, här 100 sekunder.",
+      },
+      { type: "h2", text: "Extra large under 48 cm och Nollklass 2027" },
+      {
+        type: "p",
+        text: "Enligt §2.1 är XL från 2027 tillåten från 48 cm; hundar från 43 till under 48 cm tillhör L enligt huvudregeln. Hundar från 48 till under 50 cm kan välja L eller XL. Vi har inte hittat ett publicerat övergångsbesked för hundar under 48 cm som redan tävlat i XL. Kontrollera mätintyg och tävlingsstorlek med SAgiK/Agida före start. AgilityManager ändrar inte sparade hundprofiler eller meriter automatiskt.",
+      },
+      {
+        type: "p",
+        text: "Nollklass är inofficiell och regleras separat. SAgiK:s nollklassida anger maxhöjderna 10, 20, 30, 40 och 50 cm (XS–XL), med 15 cm för muren i XS, och knyter dem till de lägsta officiella hopphöjderna. Eftersom XL:s lägsta klass 1-höjd blir 45 cm från 2027 är 45 cm ett försiktigt preliminärt planeringstak. Nollklassidan anger fortfarande uttryckligen 50 cm; vi har inte hittat ett särskilt besked från SAgiK som bekräftar 45 cm i Nollklass 2027. Kontrollera med SAgiK före tävling. Nollklass har inga tidsfel eller placeringar, och en inmätt hund kan välja lägre men inte högre höjd än sin storleksgrupp.",
       },
       { type: "h2", text: "Vem sätter reglerna?" },
       {

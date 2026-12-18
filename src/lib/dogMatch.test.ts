@@ -7,6 +7,8 @@ import {
   hoopersSizeFor,
   jumpHeightLabel,
   withersLabel,
+  xlProfileNotice,
+  sanitizeStore,
   matchCompetition,
   explainMatch,
   matchScore,
@@ -117,7 +119,28 @@ describe("hopphöjd och mankhöjd (SAgiK §2.1 och §4.5)", () => {
       expect(jumpHeightLabel(size, "Klass 3", firstDay2027)).toBe(`${jump3[0]}–${jump3[1]} cm`);
     }
     expect(withersLabel("XL", firstDay2027)).toBe("48 cm och över");
-    expect(withersLabel("L", firstDay2027)).toBe("43–49,9 cm");
+    expect(withersLabel("L", firstDay2027)).toBe("43 till under 50 cm");
+  });
+
+  it("skiljer publicerad Nollklass 2026 från preliminärt XL-tak 2027 exakt vid svenskt årsskifte", () => {
+    expect(jumpHeightLabel("XL", "Nollklass", lastDay2026)).toBe("högst 50 cm");
+    expect(jumpHeightLabel("XL", "Nollklass", firstDay2027)).toBe("45 cm (preliminärt tak)");
+    expect(jumpHeightLabel("L", "Nollklass", firstDay2027)).toBe("högst 40 cm");
+    expect(withersLabel("S", firstDay2027)).toBe("under 35 cm");
+  });
+
+  it("bevarar tidigare XL-profil och kräver kontroll utan att hitta på dispens", () => {
+    const xl = createProfile({ size: "XL", agilityLevel: "Nollklass" });
+    expect(sanitizeStore({ profiles: [xl], activeId: xl.id })?.profiles[0].size).toBe("XL");
+    expect(xlProfileNotice(xl, firstDay2027)).toContain("saknas ett bekräftat övergångsbesked");
+    expect(xlProfileNotice(xl, firstDay2027)).toContain("preliminärt");
+    expect(xlProfileNotice(xl, lastDay2026)).toBeNull();
+    expect(xlProfileNotice({ ...xl, sport: "hoopers" }, firstDay2027)).toBeNull();
+    const result = explainMatch(comp({ classes: ["Nollklass"], dateStart: "2027-01-01" }), xl);
+    expect(result.matches).toBe(true);
+    expect(matchScore(comp({ classes: ["Nollklass"], dateStart: "2027-01-01" }), xl).tier).not.toBe("strong");
+    expect(matchScore(comp({ classes: ["Nollklass"], dateStart: "2026-12-31" }), xl).tier).toBe("strong");
+    expect(result.reasons.find(r => r.key === "size")).toMatchObject({ state: "unknown", detail: expect.stringContaining("48 cm") });
   });
 });
 

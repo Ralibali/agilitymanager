@@ -29,6 +29,8 @@ export const SKK_AGILITY_2027: RuleSet = {
   validTo: "2031-12-31",
   sourceUrl: SAGIK_2027_PDF,
   sourceDocuments: [
+    { name: "Storleksgrupper och mätning", url: SAGIK_2027_PDF + "#page=14", section: "§2.1–2.2", notes: "XL från 48 cm; L/XL valbart från 48 till under 50 cm. Inget särskilt övergångsbesked för tidigare XL-hundar under 48 cm har bekräftats." },
+    { name: "Nollklass – separata anvisningar", url: "https://agilityklubben.se/agilityutovare/tavla/nollklass/", notes: "Sidan anger 50 cm för XL och den lägsta officiella höjden som tak. 45 cm för XL 2027 är preliminärt, inte uttryckligen bekräftat. Ingen tidtagning." },
     { name: "Bankonstruktion", url: SAGIK_2027_PDF + "#page=17", section: "§3.1", notes: "7–9 m rakt mellan följdhinder. Minst 6 m längs hundens väg från/till bankanten före/efter hindren." },
     { name: "Hopphöjder, långhopp och däck", url: SAGIK_2027_PDF + "#page=30", section: "§4.5, §4.7, §4.8", notes: "Måttabeller på s. 30, 34 och 36." },
     { name: "Referenstid och maxtid", url: SAGIK_2027_PDF + "#page=19", section: "§3.4", notes: "Klass 1–3: 3,0 / 3,6 / 4,1 m/s ±0,3 m/s. Domaren fastställer referenstiden. Maxtid är två gånger referenstiden." },

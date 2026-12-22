@@ -99,7 +99,9 @@ export interface SafetyRules {
  * med `courseRules` satt — fri planering kontrolleras inte mot dessa.
  */
 export interface CourseStructureRules {
-  /** Max avstånd (m) mellan på varandra följande hinder, mätt som hundens väg. */
+  /** Mått för följdhinder. Äldre regelverk använder hundens väg. */
+  consecutiveMetric?: "dog_path" | "straight";
+  /** Max avstånd (m) mellan på varandra följande hinder. */
   maxConsecutiveM: number;
   /** Minsta antal hoppassager i en tävlingsbana. */
   minJumpPassages: number;
@@ -120,6 +122,8 @@ export interface TimeRules {
    * I framtiden kan vi behöva "table_lookup" eller "class_specific".
    */
   model: "fixed_speed" | "class_specific";
+  /** Tillåtet avsteg från klassens riktmärke (m/s), när källan anger det. */
+  speedToleranceMs?: number;
   /** Referenshastighet per klassmall (m/s). */
   refSpeedMsByClass: Record<string, number>;
   /** Maxtid = referenstid × faktor. */

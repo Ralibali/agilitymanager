@@ -51,7 +51,7 @@ const entries = [
     ),
   ),
   ...articles.map((a) =>
-    url(`/blogg/${a.slug}`, `    <lastmod>${resources.articles[a.slug] ? resources.updatedAt : a.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n`),
+    url(`/blogg/${a.slug}`, `    <lastmod>${resources.articles[a.slug] && resources.updatedAt > a.updatedAt ? resources.updatedAt : a.updatedAt}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n`),
   ),
 ];
 

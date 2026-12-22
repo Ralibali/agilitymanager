@@ -14,12 +14,12 @@ import {
   type ClassTemplate, type ClassTemplateKey, type ObstacleTypeV2, type SizeClassKey, type Sport,
 } from "./config";
 import {
-  buildDogPath, computeDogPathPairDistances, type CourseDogPathOverride,
+  buildDogPath, computeDogPathPairDistances, computeStraightAgilityPairs, type CourseDogPathOverride,
 } from "./dogPath";
 import { computeApproachIssues } from "./courseAnalysis";
 import {
   getRuleSet,
-  getDefaultRuleSetIdForSport,
+  getDefaultRuleSetIdForSport, usesStraightAgilityGap, SKK_AGILITY_2023,
   isRuleFieldVerified,
   type RuleSet,
 } from "./rules";
@@ -200,7 +200,7 @@ export function computeCourseTimes(course: CourseLite): CourseTimes {
   // Med fast referenstid finns ingen hastighetsmodell att visa.
   const refSpeed = classKey && fixedRef == null && fixedMax == null
     ? (rs.timeRules.refSpeedMsByClass[classKey] ??
-        CLASS_TEMPLATES.find((t) => t.key === classKey)?.refSpeedMs ??
+        (rs.timeRules.speedToleranceMs == null ? CLASS_TEMPLATES.find((t) => t.key === classKey)?.refSpeedMs : null) ??
         null)
     : null;
   const maxFactor = classKey && fixedMax == null
@@ -432,23 +432,32 @@ function validateAgilityCourse(
   const mode = tpl?.courseRules;
   const strict = mode != null;
   const rules = rs.courseRules;
-  const minM = rs.safetyRules.minSafeM;
-  const maxM = rules?.maxConsecutiveM;
-  const minRef = ruleRef(rs, "safetyRules.minSafeM", "§3.1");
-  const maxRef = ruleRef(rs, "courseRules.maxConsecutiveM", "§3.1");
+  const straight = usesStraightAgilityGap(rs, tpl?.key);
+  const gapRules = mode === "sagik_nollklass" ? SKK_AGILITY_2023 : rs;
+  const minM = gapRules.safetyRules.minSafeM;
+  const maxM = gapRules.courseRules?.maxConsecutiveM;
   const range = maxM != null ? `${formatM(minM)}–${formatM(maxM)} m` : `minst ${formatM(minM)} m`;
 
-  // a) Avstånd mellan följdhinder längs hundens väg.
-  const pairs = computeDogPathPairDistances(sequence, course.dogPath);
-  for (const pair of pairs) {
+  // Behåll hundvägen för den separata säkerhetsheuristiken.
+  const pathPairs = computeDogPathPairDistances(sequence, course.dogPath);
+  const gapPairs = straight ? computeStraightAgilityPairs(sequence) : pathPairs;
+  for (const pair of gapPairs) {
     const d = pair.distanceM;
+    const approx = straight && sequence.some((o) =>
+      (o.id === pair.fromId || o.id === pair.toId) && o.type !== "jump");
+    const refs = (field: string) => approx
+      ? { prefix: "ungefärliga mätpunkter", basis: "safety_heuristic" as const, ruleClause: undefined, sourceUrl: gapRules.sourceUrl }
+      : ruleRef(gapRules, field, "§3.1");
+    const minRef = refs("safetyRules.minSafeM");
+    const maxRef = refs("courseRules.maxConsecutiveM");
+    const method = straight ? "rakt mellan hindren" : "längs hundens väg";
     if (d < minM - DISTANCE_TOLERANCE_M) {
       issues.push({
-        level: strict ? "error" : "warning",
+        level: strict && !approx ? "error" : "warning",
         code: "distance_too_short",
         message: strict
-          ? `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m längs hundens väg (${minRef.prefix}: ${range})`
-          : `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m längs hundens väg — kortare än tävlingsbanornas ${formatM(minM)} m`,
+          ? `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m ${method} (${minRef.prefix}: ${range})`
+          : `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m ${method} — kortare än tävlingsbanornas ${formatM(minM)} m`,
         obstacleId: pair.toId,
         basis: minRef.basis,
         ruleClause: minRef.ruleClause,
@@ -458,7 +467,7 @@ function validateAgilityCourse(
       issues.push({
         level: "warning",
         code: "distance_too_long",
-        message: `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m längs hundens väg (${maxRef.prefix}: ${range})`,
+        message: `Hinder ${pair.fromNumber}→${pair.toNumber}: ${formatM(d)} m ${method} (${maxRef.prefix}: ${range})`,
         obstacleId: pair.toId,
         basis: maxRef.basis,
         ruleClause: maxRef.ruleClause,
@@ -468,7 +477,7 @@ function validateAgilityCourse(
   }
 
   // b) Kontaktfält direkt efter tunnel — konservativ säkerhetsheuristik.
-  for (const pair of pairs) {
+  for (const pair of pathPairs) {
     const from = sequence.find((o) => o.id === pair.fromId);
     const to = sequence.find((o) => o.id === pair.toId);
     if (!from || !to || from.type !== "tunnel" || !CONTACT_TYPES.includes(to.type)) continue;

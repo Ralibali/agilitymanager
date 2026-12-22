@@ -6,6 +6,7 @@
  * ett versionerat regelverk via id.
  */
 
+import { SKK_AGILITY_2027 } from "./skk-agility-2027";
 import { SKK_AGILITY_2023 } from "./skk-agility-2023";
 import { HOOPERS_SHS_2022 } from "./hoopers-shs";
 import { HOOPERS_FCI_2026 } from "./hoopers-fci";
@@ -21,10 +22,11 @@ export type {
 } from "./types";
 
 export const DEFAULT_RULESET_ID = "skk-agility-2023";
+export const SAGIK_2027_RULESET_ID = SKK_AGILITY_2027.id;
 export const DEFAULT_HOOPERS_RULESET_ID = "hoopers-shs-2022";
 export const FCI_HOOPERS_RULESET_ID = "hoopers-fci-2026";
 
-const ALL_RULE_SETS: RuleSet[] = [SKK_AGILITY_2023, HOOPERS_SHS_2022, HOOPERS_FCI_2026];
+const ALL_RULE_SETS: RuleSet[] = [SKK_AGILITY_2023, SKK_AGILITY_2027, HOOPERS_SHS_2022, HOOPERS_FCI_2026];
 
 export function getAllRuleSets(): RuleSet[] {
   return ALL_RULE_SETS;
@@ -39,9 +41,11 @@ export function getRuleSetsForSport(sport: "agility" | "hoopers"): RuleSet[] {
   return ALL_RULE_SETS.filter((rs) => rs.sport === sport);
 }
 
+const stockholmDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" });
+
 /** Returnerar regelverk som är giltiga vid `date` (default: idag). */
 export function getActiveRuleSets(date: Date = new Date()): RuleSet[] {
-  const iso = date.toISOString().slice(0, 10);
+  const iso = stockholmDate.format(date);
   return ALL_RULE_SETS.filter((rs) => {
     if (rs.validFrom > iso) return false;
     if (rs.validTo && rs.validTo < iso) return false;
@@ -55,15 +59,25 @@ export function getActiveRuleSets(date: Date = new Date()): RuleSet[] {
  */
 export function isRuleSetExpired(rs: RuleSet, date: Date = new Date()): boolean {
   if (!rs.validTo) return false;
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return rs.validTo < `${y}-${m}-${d}`;
+  return rs.validTo < stockholmDate.format(date);
 }
 
 /** Default-regelverk per sport — används som fallback för gamla banor. */
 export function getDefaultRuleSetIdForSport(sport: "agility" | "hoopers"): string {
   return sport === "hoopers" ? DEFAULT_HOOPERS_RULESET_ID : DEFAULT_RULESET_ID;
+}
+
+/** New drafts pick the Swedish edition for today; legacy imports keep their original fallback. */
+export function getNewCourseRuleSetId(sport: "agility" | "hoopers", date = new Date()): string {
+  if (sport === "agility" && stockholmDate.format(date) >= SKK_AGILITY_2027.validFrom) {
+    return SAGIK_2027_RULESET_ID;
+  }
+  return getDefaultRuleSetIdForSport(sport);
+}
+
+/** Nollklass has separate instructions; keep its existing distance model. */
+export function usesStraightAgilityGap(rs?: RuleSet, classKey?: string | null): boolean {
+  return rs?.courseRules?.consecutiveMetric === "straight" && !classKey?.startsWith("noll_");
 }
 
 /**
@@ -76,4 +90,4 @@ export function isRuleFieldVerified(rs: RuleSet, fieldPath: string): boolean {
   return rs.verifiedFields.includes(fieldPath);
 }
 
-export { SKK_AGILITY_2023, HOOPERS_SHS_2022, HOOPERS_FCI_2026 };
+export { SKK_AGILITY_2023, SKK_AGILITY_2027, HOOPERS_SHS_2022, HOOPERS_FCI_2026 };

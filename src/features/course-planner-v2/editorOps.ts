@@ -14,7 +14,7 @@
  *  - Positioner hålls inom ytan med en marginal (samma som vid dragning).
  */
 import { uid, type PlacedObstacle } from "@/lib/course";
-import { buildDogPath, passageInsetM, type DogPathObstacle } from "./dogPath";
+import { buildDogPath, passageInsetM, straightAgilityGap, type DogPathObstacle } from "./dogPath";
 import { type ObstacleTypeV2 } from "./config";
 import { normalizeCurveDeg, tunnelGeometryLocal } from "./tunnelGeometry";
 import { obstacleSizeM } from "./obstacleSize";
@@ -389,6 +389,7 @@ export interface SegmentLabel {
   toNumber: number;
   /** Rakt avstånd mitt–mitt. */
   centerDistanceM: number;
+  straightDistanceM: number;
   /**
    * Längs den beräknade hundlinjen, från passagepunkt till passagepunkt
    * (ribba/ring/hinderände) — samma mått som regelkontrollen använder.
@@ -468,6 +469,7 @@ export function computeSegmentLabels(numbered: PlacedObstacle[]): SegmentLabel[]
       fromNumber: a.number as number,
       toNumber: b.number as number,
       centerDistanceM: Math.hypot(b.x - a.x, b.y - a.y),
+      straightDistanceM: straightAgilityGap(path.anchors[i], path.anchors[i + 1]),
       pathDistanceM: pathDistanceM + passageInsetM(a) + passageInsetM(b),
       x,
       y,

@@ -2,6 +2,10 @@
 
 ChatGPT skriver och källkontrollerar nya svenska artiklar. Grundtakt: högst en ny artikel per sajt varannan dag. En enda återkommande redaktionell uppgift samordnar de tre befintliga sajterna. Ingen extra Grok-bot och ingen extern betald modellnyckel krävs för denna arbetsväg.
 
+## Kontrollera sökningen före ett nytt artikelutkast
+
+Slå upp sökfrågan och närliggande formuleringar i Search Console och se vilka sidor som får visningar. Anteckna period, relevanta adresser, klick och visningar i artikelunderlaget. Om en befintlig sida svarar på samma fråga, förbättra den på samma adress. Skapa en ny sida när läsaren har ett annat behov. Om sökdata saknas, ange det och använd artikelinventeringen för beslutet.
+
 ## Före varje artikel
 
 Läs aktuellt main, denna instruktion, konfigurationen och hela artikelinventeringen i sajten. Jämför sökintentioner, inte bara rubriker. Prioritera frågor som hjälper rätt besökare att använda den befintliga produkten eller välja relevant utrustning. Skriv originaltext med en användbar mall, checklista eller tydligt arbetsflöde. Hitta inte på erfarenhet, tester, försäljning, ranking eller expertgranskning. Läs aktuella primärkällor och skriv ut källänkar i artikeln. Sätt verkliga datum för kontroller. Bevara gamla publiceringsdatum vid flytt.

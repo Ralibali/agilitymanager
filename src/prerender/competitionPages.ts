@@ -14,6 +14,7 @@ import {
   type PageSeo,
 } from "@/lib/competitionSeo";
 import { slugify } from "@/lib/competitionSlug";
+import { formatCompetitionFetch } from "@/lib/competitionFreshness";
 import { SITE_ORIGIN } from "@/lib/firstByteSeo";
 import { COUNTIES, countySlug } from "@/lib/swedishCounties";
 
@@ -130,7 +131,7 @@ function clubsDirectoryPage(comps: UnifiedCompetition[]): PrerenderedPage {
   };
 }
 
-function competitionPage(c: UnifiedCompetition): PrerenderedPage {
+function competitionPage(c: UnifiedCompetition, now: Date): PrerenderedPage {
   const seo = competitionSeo(c);
   const facts: [string, string][] = [
     ["Arrangör", c.club || "Ej angiven"],
@@ -141,6 +142,8 @@ function competitionPage(c: UnifiedCompetition): PrerenderedPage {
     ["Domare", c.judges.join(", ") || "Ej publicerad"],
     ["Sport", c.sport === "agility" ? "Agility" : "Hoopers"],
   ];
+  const lastFetch = formatCompetitionFetch(c.fetchedAt, now.getTime());
+  facts.push(["Senast hämtat", lastFetch ?? "Tidpunkt saknas"]);
   const clubSlug = slugify(c.club);
   const source = competitionRegistrationSource(c);
   if (source === "cancelled") facts.push(["Status", "Tävlingen är inställd"]);
@@ -166,7 +169,7 @@ export function buildCompetitionPages(comps: UnifiedCompetition[], now = new Dat
     clubsDirectoryPage(comps),
     ...countyPages(comps, now),
     ...clubPages(comps),
-    ...safe.map(competitionPage),
+    ...safe.map((c) => competitionPage(c, now)),
   ];
 }
 

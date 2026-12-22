@@ -3,6 +3,16 @@ export interface CompetitionFreshnessInput {
   fetchedAt?: string | null;
 }
 
+const sourceDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Stockholm", year: "numeric", month: "short", day: "numeric",
+  hour: "2-digit", minute: "2-digit",
+});
+
+export function formatCompetitionFetch(iso: string | null | undefined, now = Date.now()) {
+  const time = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(time) && time <= now + 5 * 60_000 ? sourceDate.format(time) : null;
+}
+
 /** A recent row does not imply the remaining rows were refreshed as well. */
 export function competitionFreshness(competitions: readonly CompetitionFreshnessInput[], now = Date.now()) {
   return (["agility", "hoopers"] as const).map((sport) => {

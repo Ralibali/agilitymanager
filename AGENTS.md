@@ -12,7 +12,7 @@ Sajten agilitymanager.se i React, Vite och TypeScript. Agility och hoopers på s
 
 ## Publicering
 
-- Vercel bygger `main` direkt. Slå bara ihop det som tål att synas på en gång.
+- agilitymanager.se visar det som Christoffer har publicerat i Lovable. Vercel bygger `main` till agilitymanager.vercel.app, men domänen pekar inte dit (kontrollerat 22 december 2026).
 - Kontrollera på agilitymanager.se att ändringen syns. Ett grönt bygge räcker inte.
 - Databasändringar och funktioner under `supabase/` följer inte med. Avsluta PR:en med det som ska köras för hand, eller skriv "inget".
 

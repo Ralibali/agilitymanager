@@ -38,6 +38,18 @@ try{
     console.log(JSON.stringify({geometry,imageOK}));
     assert.ok(geometry.every(([,w,sw,h])=>w>0&&sw<=w+2&&h>0));
     assert.ok(imageOK,'Juice hero asset');
+    if(theme.channel==="agility"){
+      const shortcut=p.locator(".shop-paths button").first();
+      await shortcut.click();
+      const group=theme.products.filter(item=>item.category===theme.products[0].category);
+      assert.equal(await p.locator(".shop-item").count(),group.length);
+      assert.equal(await shortcut.getAttribute("aria-pressed"),"true");
+      await p.locator(".shop-item .shop-photo").first().click();
+      assert.ok((await p.locator(".detail-sku").textContent()).includes(group[0].sku));
+      await p.keyboard.press("Escape");
+      await p.locator(".shop-cover button").first().click();
+      assert.equal(await p.locator(".shop-item").count(),theme.products.length);
+    }
     const q=p.locator('input[aria-label="Sök i butiken"]');
     await q.fill('osannolik-varunamn');
     assert.equal(await p.locator('.shop-item').count(),0);

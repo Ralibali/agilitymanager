@@ -15,7 +15,7 @@ import { ObstacleGlyph } from "@/components/ObstacleGlyph";
 import { gridTicks } from "@/lib/courseSafety";
 import type { PlacedObstacle } from "@/lib/course";
 import type { ClassTemplateKey, SizeClassKey, Sport } from "@/features/course-planner-v2/config";
-import { getDefaultRuleSetIdForSport, getRuleSet, getRuleSetsForSport } from "@/features/course-planner-v2/rules";
+import { getDefaultRuleSetIdForSport, getNewCourseRuleSetId, getRuleSet, getRuleSetsForSport } from "@/features/course-planner-v2/rules";
 import { buildDogPath } from "@/features/course-planner-v2/dogPath";
 import {
   GENERATOR_STYLES, defaultObstacleCount, defaultStyleFor,
@@ -145,7 +145,7 @@ export function GenerateCourseDialog(props: Props) {
   const switchSport = (s: Sport) => {
     if (s === sport) return;
     setSport(s);
-    setRuleSetId(getDefaultRuleSetIdForSport(s));
+    setRuleSetId(getNewCourseRuleSetId(s));
     setClassKey(null);
     setCount(null);
     setStyle(null);
@@ -175,7 +175,7 @@ export function GenerateCourseDialog(props: Props) {
             <Sparkles className="h-6 w-6 text-forest" aria-hidden /> Generera bana
           </DialogTitle>
           <DialogDescription className="text-ink/75">
-            En regelriktig bana för vald klass på en sekund. Varje förslag körs genom regelkontrollen innan du ser det — bygg sedan vidare som vanligt.
+            Skapa ett banförslag för vald klass. Förslaget förhandskontrolleras mot valt regelverk; kontrollera måtten inför tävling.
           </DialogDescription>
         </DialogHeader>
 
@@ -201,7 +201,7 @@ export function GenerateCourseDialog(props: Props) {
                       aria-pressed={rs.id === ruleSet?.id}
                       onClick={() => { setRuleSetId(rs.id); setClassKey(null); setCount(null); setStyle(null); }}
                     >
-                      {rs.organization ?? rs.name}
+                      {sport === "agility" ? rs.name : rs.organization ?? rs.name}
                     </button>
                   ))}
                 </div>

@@ -29,9 +29,9 @@ import {
   CLASS_TEMPLATES, OBSTACLES_V2,
   type ClassTemplate, type ClassTemplateKey, type ObstacleTypeV2, type SizeClassKey, type Sport,
 } from "./config";
-import { getDefaultRuleSetIdForSport, getRuleSet, type RuleSet } from "./rules";
+import { getDefaultRuleSetIdForSport, getRuleSet, usesStraightAgilityGap, SKK_AGILITY_2023, type RuleSet } from "./rules";
 import {
-  SAMPLES_PER_AIR_SEGMENT, catmullRom, getObstacleAnchors, passageInsetM,
+  SAMPLES_PER_AIR_SEGMENT, catmullRom, getObstacleAnchors, passageInsetM, straightAgilityGap,
   type DogPathObstacle, type ObstacleAnchors,
 } from "./dogPath";
 import { obstacleSizeM } from "./obstacleSize";
@@ -316,7 +316,7 @@ interface Constraints {
   dLo: number;
   dHi: number;
   /** Agility: avstånd längs hundens väg. Hoopers: mitt–mitt. */
-  metric: "path" | "center";
+  metric: "path" | "straight" | "center";
   borderM: number;
   runUpM: number;
   /** Minsta fria avstånd mellan hundlinjen och hinder som inte ingår i passagen. */
@@ -357,12 +357,13 @@ function constraintsFor(opts: GenerateOptions, rs: RuleSet, tpl: ClassTemplate, 
       offSequenceMinM: (s.hoopersMinM ?? 2) + 0.35,
     };
   }
-  const minM = rs.safetyRules.minSafeM;
-  const maxM = rs.courseRules?.maxConsecutiveM ?? minM + 2;
+  const gapRules = tpl.courseRules === "sagik_nollklass" ? SKK_AGILITY_2023 : rs;
+  const minM = gapRules.safetyRules.minSafeM;
+  const maxM = gapRules.courseRules?.maxConsecutiveM ?? minM + 2;
   return {
     sport: "agility", tpl, rs, w, h,
     dLo: minM + 0.25, dHi: maxM - 0.4,
-    metric: "path",
+    metric: usesStraightAgilityGap(rs, tpl.key) ? "straight" : "path",
     borderM: (rs.courseRules?.minBorderClearanceM ?? 1) + 0.1,
     runUpM: (rs.courseRules?.minRunUpM ?? 6) + 0.35,
     pathClearM: 1.0,
@@ -521,6 +522,7 @@ function makeGen(ob: PlacedObstacle, prev: GenObstacle | null, travel: V): GenOb
 /** Avstånd mellan följdhinder i regelkontrollens mått. */
 function pairDistance(c: Constraints, prev: GenObstacle, g: GenObstacle): number {
   if (c.metric === "center") return dist({ x: prev.ob.x, y: prev.ob.y }, { x: g.ob.x, y: g.ob.y });
+  if (c.metric === "straight") return straightAgilityGap(prev.anchors, g.anchors);
   return polyLen(g.air) + passageInsetM(toDogPathOb(prev.ob)) + passageInsetM(toDogPathOb(g.ob));
 }
 

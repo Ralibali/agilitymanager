@@ -31,35 +31,49 @@ export const DEFAULT_DOG_PROFILE: DogProfile = {
   size: "M",
 };
 
-/**
- * Hopphöjder enligt SAgiK/SKK 2022–2026 §4.5 (cm). Klass 2–3 använder hela
- * intervallet, klass 1 den undre halvan. I Nollklass är storleksklassens
- * lägsta officiella höjd maxhöjden.
- */
-const JUMP_HEIGHT_RANGE_CM: Record<SizeClass, [number, number]> = {
-  XS: [10, 20],
-  S: [20, 30],
-  M: [30, 40],
-  L: [40, 50],
-  XL: [50, 60],
-};
+/** SAgiK:s regler för 2027–2031 gäller från och med den 1 januari 2027, svensk tid. */
+const RULES_2027_START = Date.parse("2027-01-01T00:00:00+01:00");
+const usesRules2027 = (date: Date) => date.getTime() >= RULES_2027_START;
 
-/** Hopphöjden för storleksklass och klassnivå, t.ex. "30–35 cm". */
-export function jumpHeightLabel(size: SizeClass, level: AgilityLevel = "Klass 2"): string {
-  const [min, max] = JUMP_HEIGHT_RANGE_CM[size] ?? JUMP_HEIGHT_RANGE_CM.M;
-  if (level === "Nollklass") return `högst ${min} cm`;
-  if (level === "Klass 1") return `${min}–${min + 5} cm`;
+type HeightRange = readonly [number, number];
+
+/**
+ * Hopphöjder enligt SAgiK/SKK §4.5 (cm).
+ * 2022–2026: `low` i klass 1 och `high` i klass 2–3.
+ * 2027–2031: `low` i klass 1–2 och `high` i klass 3. Extra large sänks.
+ * I Nollklass är storleksklassens lägsta officiella höjd maxhöjden.
+ */
+const JUMP_HEIGHTS_CM: Record<SizeClass, { low: HeightRange; high: HeightRange }> = {
+  XS: { low: [10, 15], high: [10, 20] },
+  S: { low: [20, 25], high: [20, 30] },
+  M: { low: [30, 35], high: [30, 40] },
+  L: { low: [40, 45], high: [40, 50] },
+  XL: { low: [50, 55], high: [50, 60] },
+};
+const XL_JUMP_HEIGHTS_2027_CM = { low: [45, 50], high: [50, 55] } as const;
+
+/** Hopphöjden för storleksklass och klassnivå vid `date`, t.ex. "30–35 cm". */
+export function jumpHeightLabel(size: SizeClass, level: AgilityLevel = "Klass 2", date = new Date()): string {
+  const rules2027 = usesRules2027(date);
+  const { low, high } = size === "XL" && rules2027 ? XL_JUMP_HEIGHTS_2027_CM : JUMP_HEIGHTS_CM[size] ?? JUMP_HEIGHTS_CM.M;
+  if (level === "Nollklass") return `högst ${low[0]} cm`;
+  const [min, max] = level === "Klass 3" || (level === "Klass 2" && !rules2027) ? high : low;
   return `${min}–${max} cm`;
 }
 
 /** Mankhöjdsintervall per storleksklass (SAgiK 2022–2026 §2.1). */
-export const SIZE_WITHERS: Record<SizeClass, string> = {
+const SIZE_WITHERS: Record<SizeClass, string> = {
   XS: "under 28 cm",
   S: "28–34,9 cm",
   M: "35–42,9 cm",
   L: "43–49,9 cm",
   XL: "43 cm och över",
 };
+
+/** Mankhöjden vid `date`. Från 2027 börjar extra large vid 48 cm. */
+export function withersLabel(size: SizeClass, date = new Date()): string {
+  return size === "XL" && usesRules2027(date) ? "48 cm och över" : SIZE_WITHERS[size];
+}
 
 /**
  * Hoopers har bara Small (under 40 cm) och Large (SHoK §2.1). Medium-hundar
@@ -410,7 +424,7 @@ export function explainMatch(comp: UnifiedCompetition, dog: DogProfile): MatchEx
       label: "Storlek",
       detail:
         dog.sport === "agility"
-          ? `Storleksklass ${dog.size} (${SIZE_WITHERS[dog.size]}) hoppar ${jumpHeightLabel(dog.size, dog.agilityLevel)} i ${dog.agilityLevel.toLowerCase()}. Svenska tävlingar tar emot alla storlekar.`
+          ? `Storleksklass ${dog.size} (${withersLabel(dog.size)}) hoppar ${jumpHeightLabel(dog.size, dog.agilityLevel)} i ${dog.agilityLevel.toLowerCase()}. Svenska tävlingar tar emot alla storlekar.`
           : `Storleksklass ${dog.size} motsvarar hoopersstorlek ${hoopersSizeFor(dog.size)}. Svenska tävlingar tar emot alla storlekar.`,
     },
   ];

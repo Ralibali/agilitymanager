@@ -11,6 +11,7 @@ import {
   getRuleSet,
   getActiveRuleSets,
   getDefaultRuleSetIdForSport,
+  getNewCourseRuleSetId, isRuleSetExpired, SAGIK_2027_RULESET_ID,
   getRuleSetsForSport,
   isRuleFieldVerified,
   SKK_AGILITY_2023,
@@ -35,10 +36,22 @@ describe("RuleSet registry", () => {
     expect(getRuleSet("nonsens-id")).toBeUndefined();
   });
 
-  it("getRuleSetsForSport returnerar båda hoopersverken men bara ett agilityverk", () => {
+  it("getRuleSetsForSport returnerar båda hoopersverken och båda agilityutgåvorna", () => {
     expect(getRuleSetsForSport("hoopers").map((rs) => rs.id).sort())
       .toEqual(["hoopers-fci-2026", "hoopers-shs-2022"]);
-    expect(getRuleSetsForSport("agility")).toHaveLength(1);
+    expect(getRuleSetsForSport("agility").map((rs) => rs.id)).toEqual(["skk-agility-2023", SAGIK_2027_RULESET_ID]);
+  });
+
+  it("switches new agility drafts at midnight in Sweden without changing legacy fallback", () => {
+    const before = new Date("2026-12-31T22:59:59Z");
+    const after = new Date("2026-12-31T23:00:00Z");
+    expect(getNewCourseRuleSetId("agility", before)).toBe("skk-agility-2023");
+    expect(getNewCourseRuleSetId("agility", after)).toBe(SAGIK_2027_RULESET_ID);
+    expect(getDefaultRuleSetIdForSport("agility")).toBe("skk-agility-2023");
+    expect(getNewCourseRuleSetId("hoopers", after)).toBe("hoopers-shs-2022");
+    expect(isRuleSetExpired(SKK_AGILITY_2023, before)).toBe(false);
+    expect(isRuleSetExpired(SKK_AGILITY_2023, after)).toBe(true);
+    expect(getActiveRuleSets(after).map((rs) => rs.id)).toContain(SAGIK_2027_RULESET_ID);
   });
 
   it("getActiveRuleSets respekterar giltighetsperioder", () => {

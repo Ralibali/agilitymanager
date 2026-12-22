@@ -18,6 +18,9 @@ import { COURSE_BANK } from "@/features/course-planner-v2/courseBank";
 import { listLocalCourses } from "@/features/course-planner-v2/localCourses";
 import { fmtDate } from "@/lib/format";
 import { useAuth } from "@/hooks/useAuth";
+import { profileLabel, useDogProfile } from "@/lib/dogMatch";
+import { useDogResults } from "@/lib/dogResults";
+import { suggestNextSession } from "@/features/training/nextSession";
 import { draftOwner } from "@/features/training/trainingDrafts";
 import { useTrainingDrafts } from "@/features/training/useTrainingDrafts";
 import {
@@ -83,6 +86,37 @@ export default function TrainingPage() {
     </div>
   );
   return <TrainingWorkspace key={owner} owner={owner} allowHandoff={owner === handoffOwner} />;
+}
+
+function ResultSuggestion({ disabled, onUse }: {
+  disabled: boolean;
+  onUse: (session: TrainingSession) => void;
+}) {
+  const { activeId, profile, profiles } = useDogProfile();
+  const { store } = useDogResults();
+  const plan = suggestNextSession(store.results, activeId, localToday());
+  if (!plan) return null;
+  const dog = profileLabel(profile, profiles.findIndex((p) => p.id === activeId));
+
+  return (
+    <section aria-label="Passförslag från resultatloggen" className="mb-6 rounded-[14px] border border-ink/15 bg-white p-5 print:hidden">
+      <p className="am-card-kicker text-forest">Förslag för {dog}</p>
+      <h2 className="mt-2 text-xl font-medium">{plan.title}</h2>
+      <p className="mt-2 max-w-2xl">{plan.goal}</p>
+      <div className="mt-3 text-sm text-ink/75">
+        <p>{plan.basis}</p>
+        <p>{plan.detail}</p>
+        {plan.focus === "baseline" && <p className="mt-1">Färre än tre kända utfall. Det här är en grundövning.</p>}
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <button type="button" className={buttonClass} disabled={disabled}
+          onClick={() => onUse({ ...blankSession(), dog, title: plan.title, goal: plan.goal })}>
+          Skapa utkast av förslaget
+        </button>
+        <Link to="/resultat" className="font-medium underline">Se lopp eller byt hund</Link>
+      </div>
+    </section>
+  );
 }
 
 function TrainingWorkspace({ owner, allowHandoff }: { owner: string; allowHandoff: boolean }) {
@@ -278,6 +312,10 @@ function TrainingWorkspace({ owner, allowHandoff }: { owner: string; allowHandof
             }}
           />
         </div>
+        <ResultSuggestion
+          disabled={Boolean(storageError) || !recovery.ready || recovery.busy}
+          onUse={(value) => { void openDraft(value); }}
+        />
         {!recovery.ready && !recovery.error && <p role="status">Läser lokala utkast…</p>}
         {recovery.error && <div role="alert" className="mb-5 rounded-xl border border-ink/20 bg-white p-4 text-sm">
           <p>{recovery.error}</p>

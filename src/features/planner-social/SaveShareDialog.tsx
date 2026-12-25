@@ -51,6 +51,8 @@ export function SaveShareDialog({
     if (open) {
       setName(courseName || "Min bana");
       setSavedId(courseId);
+      // En avbruten delning får inte göra nästa nya kopia publik.
+      if (!courseId) setIsPublic(false);
       setCopied(false);
     }
   }

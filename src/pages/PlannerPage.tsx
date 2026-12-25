@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import {
   ArrowLeftRight, ArrowUpDown, BookOpen, Box, Check,
   ChevronDown, ChevronUp, ClipboardPaste, CloudCheck, Command, Copy, Download, Eraser, Footprints,
@@ -315,11 +315,6 @@ function draftFromLibraryCourse(c: LibraryCourse): Draft | null {
 }
 
 function loadInitial(search: URLSearchParams): Draft {
-  const shared = search.get("bana");
-  if (shared) {
-    const d = decodeCourse(shared);
-    if (d) return d;
-  }
   const templateKey = search.get("template");
   if (templateKey) {
     const entry = COURSE_BANK.find((c) => c.key === templateKey);
@@ -363,8 +358,11 @@ function parseStoredDraft(raw: string | null): Draft | null {
 
 export default function PlannerPage() {
   const [search] = useSearchParams();
-  // A client-side change of template is a new board, including its undo history.
-  const source = JSON.stringify(["bana", "template", "delad", "sport"].map((key) => search.get(key)));
+  // Även två besök på samma banlänk ska få skilda utkast och ångrahistorik.
+  const { key } = useLocation();
+  const source = search.has("bana") && !search.has("delad")
+    ? key
+    : JSON.stringify(["bana", "template", "delad", "sport"].map((key) => search.get(key)));
   return <PlannerEditor key={source} search={search} />;
 }
 
@@ -373,19 +371,23 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   const navigate = useNavigate();
   const { profile: plannerProfile } = usePlannerProfile();
   const isExternalCopy = search.has("bana") || search.has("template") || search.has("delad");
-  const template = search.has("bana") || search.has("delad")
-    ? undefined
+  const [linkedCourse] = useState(() => {
+    const encoded = search.get("bana");
+    return encoded ? decodeCourse(encoded) : null;
+  });
+  // Besöks-id:t skiljer länkar åt. Lägg aldrig länkinnehållet i lagringsnyckeln.
+  const copyKey = search.has("delad") ? undefined
+    : linkedCourse ? "link"
     : COURSE_BANK.find((entry) => entry.key === search.get("template"))?.key;
   const [resumed] = useState(() => {
-    const raw = template && readTemplateDraft(template);
+    const raw = copyKey && readTemplateDraft(copyKey);
     if (!raw) return null;
     const draft = parseStoredDraft(raw);
     return draft ? { draft, local: readTemplateLocalCourse(raw) } : null;
   });
-  const [draft, setDraft] = useState<Draft>(() => resumed?.draft ?? loadInitial(search));
-  // Externa kopior (?bana=/?template=/?delad=) får aldrig skriva över
-  // användarens egen autosparade bana förrän hen faktiskt redigerar kopian.
-  // Referensen håller exakt det innehåll som kom utifrån.
+  const [draft, setDraft] = useState<Draft>(() => resumed?.draft ?? linkedCourse ?? loadInitial(search));
+  // Alla externa kopior börjar utan autosparning. En redigerad mall eller
+  // banlänk har därefter ett eget utkast för just detta besök.
   const externalSnapshotRef = useRef<string | null>(null);
   if (isExternalCopy && externalSnapshotRef.current === null) {
     externalSnapshotRef.current = JSON.stringify(draft);
@@ -537,15 +539,15 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   // "Spara & dela" ska uppdatera. Delade länkar/mallar är alltid nya kopior.
   const resetCourseIdentity = useCallback((nextSocialId: string | null = null) => {
     setSocialCourseId(nextSocialId);
-    // En mall i en annan flik får inte koppla om det ordinarie utkastet.
-    if (template) return;
+    // En kopia i en annan flik får inte koppla om det ordinarie utkastet.
+    if (copyKey) return;
     try {
       if (nextSocialId) localStorage.setItem(SOCIAL_ID_KEY, nextSocialId);
       else localStorage.removeItem(SOCIAL_ID_KEY);
     } catch {
       /* localStorage kan vara avstängt */
     }
-  }, [template]);
+  }, [copyKey]);
 
   // Produktmätning: en händelse när planeraren öppnas (no-op utan mätsnutt).
   useEffect(() => {
@@ -755,7 +757,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
 
   const persistDraft = useCallback((d: Draft, id = localCourseId) => {
     const current = withCurrentNumbers(d);
-    const res = template ? saveTemplateDraft(template, current, id) : saveDraftToStorage(STORAGE_KEY, current);
+    const res = copyKey ? saveTemplateDraft(copyKey, current, id) : saveDraftToStorage(STORAGE_KEY, current);
     if (res.ok) {
       setSaveState("saved");
       setSaveError(null);
@@ -764,24 +766,24 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
       setSaveError(res.message);
     }
     return res.ok;
-  }, [template, localCourseId]);
+  }, [copyKey, localCourseId]);
 
-  const templateStarted = useRef(Boolean(resumed));
+  const copyStarted = useRef(Boolean(resumed));
   useEffect(() => {
     // En oredigerad extern kopia (delad länk/mall) får aldrig skriva över
     // användarens egen autosparade bana.
     if (isExternalUnedited) return;
     // Knyt första ändringen till besöket medan sidan ännu är aktiv.
     // Vid pagehide kan det redan vara för sent att ändra historikposten.
-    if (template && !templateStarted.current) {
-      templateStarted.current = true;
+    if (copyKey && !copyStarted.current) {
+      copyStarted.current = true;
       persistDraft(draftRef.current);
       return;
     }
     setSaveState((s) => (s === "error" ? s : "saving"));
     const saveTimer = setTimeout(() => persistDraft(draftRef.current), 600);
     return () => clearTimeout(saveTimer);
-  }, [draft, isExternalUnedited, persistDraft, saveAttempt, template]);
+  }, [draft, isExternalUnedited, persistDraft, saveAttempt, copyKey]);
 
   // Skriv direkt när sidan göms/stängs, så att ändringar inom debouncefönstret
   // inte tappas om användaren lämnar sidan.
@@ -2124,7 +2126,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
         data: withCurrentNumbers(nextDraft),
       });
       setLocalCourseId(id);
-      if (template) persistDraft(nextDraft, id);
+      if (copyKey) persistDraft(nextDraft, id);
       setSavedSnapshot(JSON.stringify(nextDraft));
       setLastSavedAt(new Date().toISOString());
       toast.success(`"${targetName}" sparad i den här webbläsaren`);
@@ -2586,7 +2588,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
                   av skärmläsare och syns i breda vyer. */}
               <span aria-hidden className="h-2 w-2 rounded-full bg-current 2xl:hidden" />
               <span className="sr-only 2xl:not-sr-only">
-                {template && saveState === "saved" ? "Utkast sparat i fliken" : draftSaveStatusLabel(saveState)}
+                {copyKey && saveState === "saved" ? "Utkast sparat i fliken" : draftSaveStatusLabel(saveState)}
               </span>
             </span>
 
@@ -2712,7 +2714,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
         </div>
       </header>
 
-      {template && !socialCourseId && !localCourseId && saveState !== "error" && (
+      {copyKey && !socialCourseId && !localCourseId && saveState !== "error" && (
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-ink/15 bg-cream px-3 text-xs font-semibold sm:justify-center sm:px-5">
           <span>{isExternalUnedited ? "Du redigerar en kopia" : "Utkast i den här fliken"}</span>
           <button type="button" className="min-h-11 font-bold underline underline-offset-2" onClick={openSaveShare} disabled={!obstacles.length}>
@@ -4148,7 +4150,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
         courseId={socialCourseId}
         onSaved={({ id }) => {
           resetCourseIdentity(id);
-          if (template) persistDraft(draftRef.current);
+          if (copyKey) persistDraft(draftRef.current);
         }}
       />
 

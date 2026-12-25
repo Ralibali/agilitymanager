@@ -73,28 +73,36 @@ test("vald gren på startsidan öppnar rätt bana och förbereder ett träningsp
 test("en ändrad bana följer med genom träningsloggen även efter omladdning", async ({ page }) => {
   await page.goto("/banplanerare?template=hoopers_1_basic");
   await expectBoard(page, hoopers);
+  const ownDraft = () => page.evaluate((key) => localStorage.getItem(key), plannerKey);
+  expect(await ownDraft()).toBe(JSON.stringify(savedDraft));
   const editedName = "Hoopers i omvänd ordning";
   await page.getByRole("textbox", { name: "Banans namn" }).fill(editedName);
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Sök kommando" }).fill("Vänd banordningen");
   await page.getByRole("option", { name: "Vänd banordningen", exact: true }).click();
+  const visit = await page.evaluate(() => history.state.amTemplateVisit);
+  expect(visit).toBeTruthy();
+  const templateKey = `am-template-draft:hoopers_1_basic:${visit}`;
   await page.evaluate((key) => {
     const original = Storage.prototype.setItem;
     const blockSave = function (this: Storage, item: string, value: string) {
-      if (item === key) throw new DOMException("Lagringen är full", "QuotaExceededError");
+      if (this === sessionStorage && item === key) throw new DOMException("Lagringen är full", "QuotaExceededError");
       return original.call(this, item, value);
     };
     Storage.prototype.setItem = blockSave;
     window.addEventListener("test:restore-storage", () => { Storage.prototype.setItem = original; }, { once: true });
-  }, plannerKey);
+  }, templateKey);
   await planTraining(page);
   await expect(page.getByRole("textbox", { name: "Banans namn" })).toHaveValue(editedName);
   await expect(page.getByText("Kunde inte spara", { exact: true }).first()).toBeAttached();
+  await expect(page.getByRole("alert")).toContainText("Webbläsarens lagring är full");
+  expect(await ownDraft()).toBe(JSON.stringify(savedDraft));
   expect(await page.evaluate((key) => localStorage.getItem(key), trainingKey)).toBeNull();
   await page.evaluate(() => window.dispatchEvent(new Event("test:restore-storage")));
   await planTraining(page);
   const courseLink = page.getByRole("link", { name: "Öppna banan", exact: true });
   await expect(courseLink).toHaveAttribute("href", /^\/banplanerare\?bana=/);
+  expect(await ownDraft()).toBe(JSON.stringify(savedDraft));
   const href = (await courseLink.getAttribute("href"))!;
   const encoded = new URL(href, "https://agilitymanager.se").searchParams.get("bana")!;
   const snapshot = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
@@ -109,4 +117,5 @@ test("en ändrad bana följer med genom träningsloggen även efter omladdning",
   await page.reload();
   await page.getByRole("link", { name: "Öppna " + editedName, exact: true }).click();
   await expectBoard(page, { ...hoopers, label: editedName });
+  expect(await ownDraft()).toBe(JSON.stringify(savedDraft));
 });

@@ -1,4 +1,5 @@
 import { saveDraftToStorage } from "./draftStorage";
+import { getLocalCourse } from "./localCourses";
 
 // En ny öppning från biblioteket börjar på originalet. Bara omladdning
 // eller Tillbaka till samma historikpost ska återuppta redigeringen.
@@ -23,8 +24,21 @@ export function readTemplateDraft(template: string): string | null {
   }
 }
 
-export function saveTemplateDraft(template: string, draft: unknown) {
-  return saveDraftToStorage(template, draft, {
+// Bara en befintlig lokal bana kan återkopplas till besökets utkast.
+// Id:t är metadata i fliken och följer inte med banan vid export eller delning.
+export function readTemplateLocalCourse(raw: string) {
+  try {
+    const id = JSON.parse(raw)?.localCourseId;
+    return typeof id === "string" && /^local-[a-z0-9]+-[a-z0-9]+$/.test(id) ? getLocalCourse(id) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTemplateDraft(template: string, draft: object, localCourseId?: string | null) {
+  // Skriv utkast och koppling i samma anrop så att de inte går isär vid kvotfel.
+  const value = localCourseId ? { ...draft, localCourseId } : draft;
+  return saveDraftToStorage(template, value, {
     setItem(key, text) {
       // Även fel när historik eller fliklagring blockeras går till
       // planerarens vanliga felmeddelande, nytt försök och JSON-export.

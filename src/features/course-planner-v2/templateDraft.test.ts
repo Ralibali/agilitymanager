@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readTemplateDraft, saveTemplateDraft } from "./templateDraft";
+import { readTemplateDraft, readTemplateLocalCourse, saveTemplateDraft } from "./templateDraft";
 
 function setup() {
   const values = new Map<string, string>();
@@ -53,6 +53,22 @@ describe("egen kopia av en biblioteksmall", () => {
     saveTemplateDraft("hopp", draft);
     vi.spyOn(sessionStorage, "setItem").mockImplementationOnce(() => { throw new DOMException("Full", "QuotaExceededError"); });
     expect(saveTemplateDraft("hopp", {})).toMatchObject({ ok: false, reason: "quota" });
+    expect(readTemplateDraft("hopp")).toBe(JSON.stringify(draft));
+  });
+
+  it("återkopplar bara en befintlig lokal bana och lägger aldrig id:t i historiken", () => {
+    const { history } = setup();
+    const id = "local-abc-123";
+    const courses = [{ id, data: draft }, { id: "profil-id", data: draft }];
+    vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(courses) });
+    saveTemplateDraft("hopp", draft, id);
+    const raw = readTemplateDraft("hopp")!;
+    expect(readTemplateLocalCourse(raw)?.id).toBe(id);
+    expect(JSON.stringify(history.state)).not.toContain(id);
+    expect(readTemplateLocalCourse(JSON.stringify({ ...draft, localCourseId: "profil-id" }))).toBeNull();
+    courses.shift();
+    expect(readTemplateLocalCourse(raw)).toBeNull();
+    saveTemplateDraft("hopp", draft);
     expect(readTemplateDraft("hopp")).toBe(JSON.stringify(draft));
   });
 });

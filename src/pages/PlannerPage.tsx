@@ -70,7 +70,7 @@ import {
 import {
   draftSaveStatusLabel, saveDraftToStorage, type DraftSaveState,
 } from "@/features/course-planner-v2/draftStorage";
-import { readTemplateDraft, saveTemplateDraft } from "@/features/course-planner-v2/templateDraft";
+import { readTemplateDraft, readTemplateLocalCourse, saveTemplateDraft } from "@/features/course-planner-v2/templateDraft";
 import {
   applySnapshot, pushHistory, snapshotDraft, snapshotsEqual, type DraftSnapshot,
 } from "@/features/course-planner-v2/plannerHistory";
@@ -376,8 +376,13 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   const template = search.has("bana") || search.has("delad")
     ? undefined
     : COURSE_BANK.find((entry) => entry.key === search.get("template"))?.key;
-  const [resumed] = useState(() => template ? parseStoredDraft(readTemplateDraft(template)) : null);
-  const [draft, setDraft] = useState<Draft>(() => resumed ?? loadInitial(search));
+  const [resumed] = useState(() => {
+    const raw = template && readTemplateDraft(template);
+    if (!raw) return null;
+    const draft = parseStoredDraft(raw);
+    return draft ? { draft, local: readTemplateLocalCourse(raw) } : null;
+  });
+  const [draft, setDraft] = useState<Draft>(() => resumed?.draft ?? loadInitial(search));
   // Externa kopior (?bana=/?template=/?delad=) får aldrig skriva över
   // användarens egen autosparade bana förrän hen faktiskt redigerar kopian.
   // Referensen håller exakt det innehåll som kom utifrån.
@@ -475,9 +480,10 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   });
   const [canvasPx, setCanvasPx] = useState({ w: 800, h: 600 });
   const [openCourseOpen, setOpenCourseOpen] = useState(false);
-  const [localCourseId, setLocalCourseId] = useState<string | null>(null);
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
+  const [localCourseId, setLocalCourseId] = useState<string | null>(resumed?.local?.id ?? null);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(resumed?.local?.updatedAt ?? null);
+  const [savedSnapshot, setSavedSnapshot] = useState<string | null>(() =>
+    resumed?.local ? JSON.stringify(draftFromRawCourse(resumed.local.data)) : null);
   // Bekräftelsedialoger (ersätter window.confirm/prompt för a11y + tydlighet)
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [confirmNewOpen, setConfirmNewOpen] = useState(false);
@@ -747,9 +753,9 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   const isExternalUnedited =
     isExternalCopy && !externalEditedRef.current && JSON.stringify(draft) === externalSnapshotRef.current;
 
-  const persistDraft = useCallback((d: Draft) => {
+  const persistDraft = useCallback((d: Draft, id = localCourseId) => {
     const current = withCurrentNumbers(d);
-    const res = template ? saveTemplateDraft(template, current) : saveDraftToStorage(STORAGE_KEY, current);
+    const res = template ? saveTemplateDraft(template, current, id) : saveDraftToStorage(STORAGE_KEY, current);
     if (res.ok) {
       setSaveState("saved");
       setSaveError(null);
@@ -758,7 +764,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
       setSaveError(res.message);
     }
     return res.ok;
-  }, [template]);
+  }, [template, localCourseId]);
 
   const templateStarted = useRef(Boolean(resumed));
   useEffect(() => {
@@ -1825,6 +1831,9 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   // ── Bibliotek ───────────────────────────────────────────────
   const applyLibraryPick = (kind: "prebuilt" | "saved", payload: PrebuiltCourse | LibraryCourse, next: Draft) => {
     setDraft(next);
+    setLocalCourseId(null);
+    setSavedSnapshot(null);
+    setLastSavedAt(null);
     setPast([]);
     resetModes();
     setFuture([]);
@@ -2115,7 +2124,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
         data: withCurrentNumbers(nextDraft),
       });
       setLocalCourseId(id);
-      if (template) persistDraft(nextDraft);
+      if (template) persistDraft(nextDraft, id);
       setSavedSnapshot(JSON.stringify(nextDraft));
       setLastSavedAt(new Date().toISOString());
       toast.success(`"${targetName}" sparad i den här webbläsaren`);

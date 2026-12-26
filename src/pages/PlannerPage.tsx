@@ -55,7 +55,7 @@ import { useCoursePlayback } from "@/components/course-planner-v2/useCoursePlayb
 import LazyCoursePlanner3D from "@/features/course-planner/3d/LazyCoursePlanner3D";
 import { mapAllToObstacle3D } from "@/features/course-planner-v2/to3DCoords";
 import { makeQrDataUrl, QR_MAX_CHARS } from "@/lib/qrDataUrl";
-import { usePlannerProfile } from "@/lib/plannerProfile";
+import { readProfile, usePlannerProfile } from "@/lib/plannerProfile";
 import PlannerProfileDialog from "@/features/planner-social/PlannerProfileDialog";
 import SaveShareDialog from "@/features/planner-social/SaveShareDialog";
 import FeedbackDialog from "@/features/planner-social/FeedbackDialog";
@@ -363,10 +363,20 @@ export default function PlannerPage() {
   const source = search.has("bana") && !search.has("delad")
     ? key
     : JSON.stringify(["bana", "template", "delad", "sport"].map((key) => search.get(key)));
-  return <PlannerEditor key={source} search={search} />;
+  const { profile } = usePlannerProfile();
+  const copy = search.has("delad") ? null : search.has("bana") ? "link" : search.get("template");
+  const owner = copy ? profile?.id ?? null : null;
+  const [visit, setVisit] = useState({ owner, generation: 0 });
+  if (visit.owner !== owner) {
+    // Behåll pågående redigering vid första inloggningen, men återanvänd
+    // aldrig en annan profils bana, markerade hinder, dialog eller ångrahistorik.
+    const resumeGuest = !visit.owner && owner && copy && !readTemplateDraft(copy, owner);
+    setVisit({ owner, generation: visit.generation + (resumeGuest ? 0 : 1) });
+  }
+  return <PlannerEditor key={JSON.stringify([source, visit.generation])} search={search} owner={owner} />;
 }
 
-function PlannerEditor({ search }: { search: URLSearchParams }) {
+function PlannerEditor({ search, owner }: { search: URLSearchParams; owner: string | null }) {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { profile: plannerProfile } = usePlannerProfile();
@@ -380,7 +390,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
     : linkedCourse ? "link"
     : COURSE_BANK.find((entry) => entry.key === search.get("template"))?.key;
   const [resumed] = useState(() => {
-    const raw = copyKey && readTemplateDraft(copyKey);
+    const raw = copyKey && readTemplateDraft(copyKey, owner);
     if (!raw) return null;
     const draft = parseStoredDraft(raw);
     return draft ? { draft, local: readTemplateLocalCourse(raw) } : null;
@@ -757,7 +767,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
 
   const persistDraft = useCallback((d: Draft, id = localCourseId) => {
     const current = withCurrentNumbers(d);
-    const res = copyKey ? saveTemplateDraft(copyKey, current, id) : saveDraftToStorage(STORAGE_KEY, current);
+    const res = copyKey ? saveTemplateDraft(copyKey, current, id, owner) : saveDraftToStorage(STORAGE_KEY, current);
     if (res.ok) {
       setSaveState("saved");
       setSaveError(null);
@@ -766,17 +776,15 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
       setSaveError(res.message);
     }
     return res.ok;
-  }, [copyKey, localCourseId]);
+  }, [copyKey, localCourseId, owner]);
 
-  const copyStarted = useRef(Boolean(resumed));
   useEffect(() => {
     // En oredigerad extern kopia (delad länk/mall) får aldrig skriva över
     // användarens egen autosparade bana.
     if (isExternalUnedited) return;
-    // Knyt första ändringen till besöket medan sidan ännu är aktiv.
-    // Vid pagehide kan det redan vara för sent att ändra historikposten.
-    if (copyKey && !copyStarted.current) {
-      copyStarted.current = true;
+    // Bakåt i appen byter historikpost utan pagehide. Spara kopian
+    // medan vi fortfarande står på rätt besök, även efter första flytten.
+    if (copyKey) {
       persistDraft(draftRef.current);
       return;
     }
@@ -4149,6 +4157,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
         courseData={socialCourseData()}
         courseId={socialCourseId}
         onSaved={({ id }) => {
+          if (copyKey && readProfile()?.id !== owner) return;
           resetCourseIdentity(id);
           if (copyKey) persistDraft(draftRef.current);
         }}

@@ -71,4 +71,16 @@ describe("egen kopia av en biblioteksmall", () => {
     saveTemplateDraft("hopp", draft);
     expect(readTemplateDraft("hopp")).toBe(JSON.stringify(draft));
   });
+
+  it("håller två profiler och gästen åtskilda under samma besök", () => {
+    const { values, history } = setup();
+    saveTemplateDraft("hopp", draft, null, "profil-ett");
+    expect(readTemplateDraft("hopp", "profil-två")).toBeNull();
+    expect(readTemplateDraft("hopp")).toBeNull();
+    saveTemplateDraft("hopp", { name: "Nästa kopia" }, null, "profil-två");
+    expect(readTemplateDraft("hopp", "profil-ett")).toBe(JSON.stringify(draft));
+    expect(readTemplateDraft("hopp", "profil-två")).toBe(JSON.stringify({ name: "Nästa kopia" }));
+    expect(JSON.stringify([history.state, ...values.keys()])).not.toContain("profil-ett");
+    expect(readTemplateDraft("hopp")).toBeNull();
+  });
 });

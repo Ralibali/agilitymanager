@@ -81,3 +81,38 @@ test("Spara bana uppdaterar samma lokala mallkopia efter omladdning, Spara som s
   await save();
   expect(await courses()).toHaveLength(3);
 });
+
+test("snabba flyttar följer med genom historiken utan att följa med till nästa banprofil", async ({ page }) => {
+  const template = "/banplanerare?template=sv_hopp_1_flow_01";
+  await page.goto("/banor");
+  await page.getByRole("button", { name: "Endast nödvändiga", exact: true }).click();
+  const switchProfile = (id: string) => page.evaluate((id) => {
+    localStorage.setItem("am-planner-profile", JSON.stringify({ id, name: id, token: "test-token" }));
+    window.dispatchEvent(new Event("am-planner-profile-changed"));
+  }, id);
+  await switchProfile("Test A");
+  await page.locator(`a[href="${template}"]`).click();
+  const obstacle = page.locator("[data-obstacle-id]").first();
+  await expect(obstacle).toBeVisible();
+  const original = await obstacle.getAttribute("transform");
+  await obstacle.click();
+  await page.keyboard.press("ArrowRight");
+  await expect(obstacle).not.toHaveAttribute("transform", original!);
+  const first = await obstacle.getAttribute("transform");
+  await page.keyboard.press("ArrowRight");
+  await expect(obstacle).not.toHaveAttribute("transform", first!);
+  const second = await obstacle.getAttribute("transform");
+  await page.goBack();
+  await expect(page.locator(`a[href="${template}"]`)).toBeVisible();
+  await page.goForward();
+  await expect(obstacle).toHaveAttribute("transform", second!);
+  await page.getByRole("button", { name: "Spara på banprofilen" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await switchProfile("Test B");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(obstacle).toHaveAttribute("transform", original!);
+  await page.reload();
+  await expect(obstacle).toHaveAttribute("transform", original!);
+  await switchProfile("Test A");
+  await expect(obstacle).toHaveAttribute("transform", second!);
+});

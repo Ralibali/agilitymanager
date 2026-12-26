@@ -103,6 +103,7 @@ describe("startsidan före JavaScript", () => {
     expect(html).toMatch(/<h1\b[^>]*>.+?<\/h1>/);
     expect(html).toContain('href="/banplanerare"');
     expect(html).toContain('href="/tavlingar"');
+    expect(html).toContain('href="/blogg/regelverk-agility-hoopers-sverige"');
     expect(html).toContain('href="https://agilitymanager.se/"');
     expect(latestArticles).toHaveLength(3);
     for (const card of latestArticles) {

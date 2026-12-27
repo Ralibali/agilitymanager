@@ -57,7 +57,7 @@ export function createMirrorCourse(course: PrebuiltCourse): CourseBankEntry {
     focus: [...(course.focus ?? []), "spegelträning", "båda handlingssidor"],
     qualityLabel: noll
       ? "Kontrollerad mot SAgiK:s Nollklassram 2026 · spegel · AgilityManager-original"
-      : "Kontrollerad mot svenska klassregler · spegel",
+      : "Kontrollerad mot reglerna 2022–2026 och 2027–2031 · spegel",
     bankKind: "mirror",
     sourceKey: course.key,
     obstacles: course.obstacles.map((obstacle) => mirrorObstacle(obstacle, course.arenaWidthM)),

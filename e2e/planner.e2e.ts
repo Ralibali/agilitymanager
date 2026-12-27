@@ -136,6 +136,17 @@ test("en bana ritad efter 2022 års regler kontrolleras mot 2027 års regler med
   await expect(page.getByRole("button", { name: "Kontrollera mot reglerna 2027–2031" })).toHaveCount(0);
 });
 
+test("banbibliotekets mall öppnas med 2027 års regler efter årsskiftet utan anmärkningar", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-04T09:00:00Z"));
+  await openPlanner(page);
+  await page.goto("/banplanerare?template=sv_hopp_2_teknik_01", { waitUntil: "domcontentloaded" });
+  const check = page.getByRole("button", { name: /^Regelkontroll —/ });
+  await expect(check).toHaveAccessibleName("Regelkontroll — inga anmärkningar");
+  await check.click();
+  await expect(page.getByText(/Följdhinder mäts rakt/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kontrollera mot reglerna 2027–2031" })).toHaveCount(0);
+});
+
 test("misslyckad manuell sparning visar fel och behåller osparad status tills nytt försök lyckas", async ({ page }) => {
   await openPlanner(page);
   await importCourse(page);

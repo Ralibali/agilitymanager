@@ -296,7 +296,7 @@ function draftFromPrebuilt(p: PrebuiltCourse): Draft {
     arenaHeightM: p.arenaHeightM,
     classTemplate: p.classTemplate,
     obstacles: normalizeObstacles(instantiatePrebuilt(p)),
-    ruleSetId: getDefaultRuleSetIdForSport(p.sport),
+    ruleSetId: getNewCourseRuleSetId(p.sport),
   };
 }
 

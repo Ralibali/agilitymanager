@@ -14,6 +14,8 @@
 
 ## Domain Behavior Guardrails
 1. **[2026-12-27] Old courses keep the rules they were drawn with**
-   Do instead: never switch `ruleSetId` on load. Let the user do it with the button in the rule check.
+   Do instead: never switch `ruleSetId` on load for saved or imported courses. Library templates are new courses and use `getNewCourseRuleSetId`.
 2. **[2026-12-27] Default rules depend on today's date**
    Do instead: set the clock in tests that touch rules.
+3. **[2026-12-27] Library courses must pass every selectable agility rule edition**
+   Do instead: after moving an obstacle in `templates.ts`, run `courseBank.test.ts`.

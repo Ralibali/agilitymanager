@@ -1,17 +1,20 @@
 /**
  * Kvalitetsgrind för banbanken: varje färdig bana som visas i biblioteket
  * (original och spegelvänd) ska klara planerarens egen regelkontroll utan
- * fel eller varningar. Det är det som etiketten "Kontrollerad mot svenska
- * klassregler" i biblioteket utlovar.
+ * fel eller varningar. Det är det som etiketten "Kontrollerad mot
+ * reglerna …" i biblioteket utlovar. Varje regelutgåva som kan väljas prövas.
  */
 import { describe, expect, it } from "vitest";
 import { COURSE_BANK } from "./courseBank";
 import { validateCourse } from "./validation";
-import { getDefaultRuleSetIdForSport } from "./rules";
+import { DEFAULT_RULESET_ID, getDefaultRuleSetIdForSport, SAGIK_2027_RULESET_ID } from "./rules";
 
 describe("banbanken klarar regelkontrollen", () => {
-  for (const course of COURSE_BANK) {
-    it(`${course.key} (${course.classTemplate})`, () => {
+  const cases = COURSE_BANK.flatMap((course) =>
+    (course.sport === "agility" ? [DEFAULT_RULESET_ID, SAGIK_2027_RULESET_ID] : [getDefaultRuleSetIdForSport(course.sport)])
+      .map((ruleSetId) => ({ course, ruleSetId })));
+  for (const { course, ruleSetId } of cases) {
+    it(`${course.key} (${course.classTemplate}, ${ruleSetId})`, () => {
       const issues = validateCourse({
         sport: course.sport,
         sizeClass: course.defaultSize,
@@ -19,7 +22,7 @@ describe("banbanken klarar regelkontrollen", () => {
         arenaHeightM: course.arenaHeightM,
         classTemplate: course.classTemplate,
         obstacles: course.obstacles.map((o, i) => ({ ...o, id: `${course.key}-${i}` })),
-        ruleSetId: getDefaultRuleSetIdForSport(course.sport),
+        ruleSetId,
       });
       const problems = issues
         .filter((i) => i.level !== "info")

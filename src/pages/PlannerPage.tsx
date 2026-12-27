@@ -30,7 +30,7 @@ import {
   type ClassTemplateKey, type ObstacleTypeV2, type SizeClassKey,
 } from "@/features/course-planner-v2/config";
 import {
-  getRuleSet, getDefaultRuleSetIdForSport, getNewCourseRuleSetId, isRuleSetExpired, usesStraightAgilityGap,
+  getRuleSet, getDefaultRuleSetIdForSport, getNewCourseRuleSetId, isRuleSetExpired, SAGIK_2027_RULESET_ID, SKK_AGILITY_2023, usesStraightAgilityGap,
 } from "@/features/course-planner-v2/rules";
 import {
   validateCourse, computeCourseTimes, type ValidationIssue,
@@ -2505,6 +2505,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
   })();
   const straightAgility = usesStraightAgilityGap(ruleSet, draft.classTemplate);
   const ruleSetExpired = ruleSet ? isRuleSetExpired(ruleSet) : false;
+  const hasNewerAgilityRules = ruleSet?.id === SKK_AGILITY_2023.id;
 
   return (
     <div className="flex h-[calc(100dvh-var(--cookie-banner-height,0px))] flex-col overflow-hidden bg-paper text-ink">
@@ -3133,12 +3134,12 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
                   ? `Regelkontroll — ${issueCounts.error} fel, visa lista`
                   : issueCounts.warning > 0
                     ? `Regelkontroll — ${issueCounts.warning} varningar, visa lista`
-                    : "Regelkontroll — inga anmärkningar"
+                    : ruleSetExpired ? "Regelkontroll — banan är kontrollerad mot äldre regler" : "Regelkontroll — inga anmärkningar"
               }
               className={`absolute right-3 ${toolMode || activeExercise ? "top-[4.6rem] sm:top-[2.2rem]" : showRulers ? "top-[2.2rem]" : "top-3"} z-30 inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-2 text-xs font-bold shadow-hard-sm transition-all ${
                 issueCounts.error > 0
                   ? "border-ink bg-ember text-paper"
-                  : issueCounts.warning > 0
+                  : issueCounts.warning > 0 || ruleSetExpired
                     ? "border-ink bg-tang text-ink"
                     : "border-ink bg-forest text-paper"
               }`}
@@ -3148,7 +3149,7 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
                 ? `${issueCounts.error} fel`
                 : issueCounts.warning > 0
                   ? `${issueCounts.warning} varningar`
-                  : straightAgility ? "Förhandskontroll" : "Regelkontroll ✓"}
+                  : ruleSetExpired ? "Äldre regler" : straightAgility ? "Förhandskontroll" : "Regelkontroll ✓"}
             </button>
 
             {/* Regelkontroll-panel */}
@@ -3163,11 +3164,23 @@ function PlannerEditor({ search }: { search: URLSearchParams }) {
                     ×
                   </button>
                 </div>
-                {ruleSetExpired && ruleSet && (
-                  <p className="mb-3 rounded-xl border-2 border-tang bg-tang/10 px-3 py-2 text-xs font-semibold leading-relaxed text-ink/80">
-                    {ruleSet.name} gällde t.o.m. {ruleSet.validTo}. Kontrollera banan mot den senaste
-                    utgåvan hos {ruleSet.organization ?? ruleSet.authority} innan du använder den i tävling.
-                  </p>
+                {ruleSet && (ruleSetExpired || hasNewerAgilityRules) && (
+                  <div className="mb-3 rounded-xl border-2 border-tang bg-tang/10 px-3 py-2 text-xs font-semibold leading-relaxed text-ink/80">
+                    <p>
+                      {ruleSetExpired
+                        ? `${ruleSet.name} gällde t.o.m. ${ruleSet.validTo}. Kontrollera banan mot den senaste utgåvan hos ${ruleSet.organization ?? ruleSet.authority} innan du använder den i tävling.`
+                        : `${ruleSet.name} gäller t.o.m. ${ruleSet.validTo}. Ska banan användas 2027 behöver den följa de nya måtten.`}
+                    </p>
+                    {hasNewerAgilityRules && (
+                      <button
+                        type="button"
+                        onClick={() => switchRuleSet(SAGIK_2027_RULESET_ID)}
+                        className="mt-2 min-h-11 w-full rounded-xl border-2 border-ink bg-tang px-3 py-2 font-bold text-ink shadow-hard-sm"
+                      >
+                        Kontrollera mot reglerna 2027–2031
+                      </button>
+                    )}
+                  </div>
                 )}
                 {straightAgility && (
                   <p className="mb-3 text-xs leading-relaxed text-ink/75">

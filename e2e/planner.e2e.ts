@@ -110,6 +110,32 @@ test("nya banor byter 2027 vid svensk midnatt men importerade och sparade behål
   await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
 });
 
+test("en bana ritad efter 2022 års regler kontrolleras mot 2027 års regler med ett tryck", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-04T09:00:00Z"));
+  await openPlanner(page);
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "2026.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({
+      ...importedCourse, name: "Bana från 2026", sport: "agility", sizeClass: "L", classTemplate: null, ruleSetId: "skk-agility-2023",
+      obstacles: [
+        { id: "a", type: "jump", x: 10, y: 15, rotation: 90, number: 1 },
+        { id: "b", type: "jump", x: 16.5, y: 15, rotation: 90, number: 2 },
+      ],
+    })),
+  });
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2023");
+
+  const check = page.getByRole("button", { name: /^Regelkontroll —/ });
+  await expect(check).not.toHaveAccessibleName(/inga anmärkningar/);
+  await check.click();
+  await expect(page.getByText(/rakt mellan hindren/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Kontrollera mot reglerna 2027–2031", exact: true }).click();
+  await expect.poll(async () => (await draft(page))?.ruleSetId).toBe("skk-agility-2027");
+  await expect(page.getByText(/rakt mellan hindren/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kontrollera mot reglerna 2027–2031" })).toHaveCount(0);
+});
+
 test("misslyckad manuell sparning visar fel och behåller osparad status tills nytt försök lyckas", async ({ page }) => {
   await openPlanner(page);
   await importCourse(page);

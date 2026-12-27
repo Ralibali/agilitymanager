@@ -7,7 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { plannerApi, usePlannerProfile } from "@/lib/plannerProfile";
+import { plannerApi, readProfile, usePlannerProfile } from "@/lib/plannerProfile";
 
 export interface SavedCourseRef {
   id: string;
@@ -51,6 +51,8 @@ export function SaveShareDialog({
     if (open) {
       setName(courseName || "Min bana");
       setSavedId(courseId);
+      // En avbruten delning får inte göra nästa nya kopia publik.
+      if (!courseId) setIsPublic(false);
       setCopied(false);
     }
   }
@@ -58,6 +60,12 @@ export function SaveShareDialog({
   const shareUrl = savedId ? `${window.location.origin}/bana/${savedId}` : "";
 
   const save = async () => {
+    // Lagringen kan redan ha bytt profil innan fliken fått händelsen.
+    if (!profile || readProfile()?.id !== profile.id) {
+      onOpenChange(false);
+      toast.error("Banprofilen har ändrats. Öppna sparningen på nytt.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await plannerApi<{ course: { id: string; is_public: boolean } }>("save-course", {
@@ -67,6 +75,7 @@ export function SaveShareDialog({
         isPublic,
         courseData,
       });
+      if (readProfile()?.id !== profile.id) return;
       setSavedId(res.course.id);
       onSaved({ id: res.course.id, isPublic: res.course.is_public });
       toast.success(isPublic ? "Bana sparad och publik" : "Bana sparad privat");

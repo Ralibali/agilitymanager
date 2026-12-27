@@ -13,7 +13,7 @@ AgilityManager samlar:
   - **Övningar**: flera sekvenser på samma uppställning (ett hinder får tas flera gånger) med egen hundlinje,
     förarplan, uppspelning och en sida per övning i tränings-PDF:en.
   - **Smarta stödlinjer** och live-avstånd när hinder dras (Alt = fri placering).
-  - Regelkontroll mot SAgiK/SKK 2022–2026 (klass 1–3, hopp, lag och Nollklass), SHoK hoopers och FCI hoopers:
+  - Regelkontroll mot SAgiK/SKK 2022–2026 och 2027–2031 (klass 1–3, hopp, lag och Nollklass), SHoK hoopers och FCI hoopers:
     6–8 m längs hundens väg, hinderantal, start och mål med hopp/hoop, slalom med 12 pinnar, bankant och ansats.
   - Hinder i verklig storlek (balansbom ≈ 10,7 m, A-hinder ≈ 4,2 m) och tunnlar 2–6 m som kan böjas till U.
   - Banbyggarverktyg: numreringsläge (klicka hindren i ordning), flerval med markeringsruta, gruppflytt/-rotation,

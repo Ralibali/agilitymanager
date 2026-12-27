@@ -106,6 +106,7 @@
 .home-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px; border: 1px solid var(--home-line); border-radius: 12px; background: #fff; font-size: 15px; }
 .home-results-link { margin-top: 8px; }
 .home-log-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 28px; }
+.home-rules-link { grid-template-columns: minmax(0,1fr); }
 .home-log-links a { display: flex; align-items: center; gap: 14px; padding: 20px; background: #e8eae3; }
 .home-log-links svg { width: 20px; height: 20px; color: var(--home-forest); }
 .home-log-links svg:last-child { margin-left: auto; width: 16px; }

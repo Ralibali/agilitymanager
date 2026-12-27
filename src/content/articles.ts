@@ -223,9 +223,9 @@ const BASE_ARTICLES: BlogArticle[] = [
       "Praktisk guide till säkra träningsbanor i agility: planmått, hinderavstånd, underlag och hur du testar flödet innan hunden springer.",
     category: "Banbyggande",
     publishedAt: "2025-11-04",
-    updatedAt: "2026-10-05",
-    rulesReviewedAt: "2026-10-07",
-    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/regler/" }],
+    updatedAt: "2026-12-26",
+    rulesReviewedAt: "2026-12-26",
+    rulesSources: [{ label: "SAgiK:s agilityregler 2022–2026", url: "https://agilityklubben.se/regler/" }, { label: "SAgiK:s agilityregler 2027–2031", url: "https://agilityklubben.se/wp-content/uploads/2026/11/Agilityregler-2027-2031-1.pdf" }],
     readingMinutes: 6,
     blocks: [
       {
@@ -248,7 +248,7 @@ const BASE_ARTICLES: BlogArticle[] = [
       { type: "h2", text: "Avstånd som hunden hinner läsa" },
       {
         type: "p",
-        text: "Mellan två hinder ska hunden hinna landa, samla sig och läsa nästa hinder. Exakta avstånd beror på hinderkombination, hundens storlek och fart. En bra referens är tävlingsreglerna: i svenska agilitytävlingar ska avståndet mellan hindren vara 6–8 meter mätt som hundens väg, med minst 1 meter till bankanten. Testa flödet på ritningen först: i banplaneraren ritas hundens linje automatiskt genom hindren, avstånden visas längs linjen och du ser direkt om ett upplägg blir onödigt tvärt.",
+        text: "Mellan två hinder ska hunden hinna landa, samla sig och läsa nästa hinder. Exakta avstånd beror på hinderkombination, hundens storlek och fart. En bra referens är tävlingsreglerna. Från 1 januari 2027 ska det vara 7–9 meter rakt mellan två följdhinder i svenska agilitytävlingar. I reglerna för 2022–2026 är det 6–8 meter längs hundens väg. Håll minst 1 meter till bankanten. Fler ändringar finns i [agilityreglerna 2027 i korthet](/blogg/regelverk-agility-hoopers-sverige). Testa flödet på ritningen först: i banplaneraren ritas hundens linje automatiskt genom hindren, avstånden visas längs linjen och du ser direkt om ett upplägg blir onödigt tvärt.",
       },
       {
         type: "callout",

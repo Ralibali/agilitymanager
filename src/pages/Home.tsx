@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, CalendarDays, ChevronRight, Flag, Search, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, ChevronRight, Flag, Search, Trophy } from "lucide-react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { HomeCoursePreview } from "@/components/HomeCoursePreview";
@@ -71,6 +71,10 @@ export default function Home() {
                 <Link to="/traning" className="home-text-link">Öppna träningsloggen <ArrowRight size={16} aria-hidden="true" /></Link>
               </section>
             </div>
+          </div>
+
+          <div className="home-log-links home-rules-link">
+            <Link to="/blogg/regelverk-agility-hoopers-sverige"><BookOpen aria-hidden="true" /><div><strong>Agilityregler 2027</strong><span>Lägre hopphöjder, 7–9 meter mellan hindren och ny gräns för extra large. Gäller från 1 januari 2027.</span></div><ArrowRight aria-hidden="true" /></Link>
           </div>
 
           <section className="home-section" aria-labelledby="home-calendar-title">
